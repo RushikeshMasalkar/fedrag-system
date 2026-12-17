@@ -1,0 +1,7 @@
+clients: 5
+encoder: small
+generator: endpoint
+disclose: true
+lr: 0.00002
+dataset: hotpot
+limit: 200

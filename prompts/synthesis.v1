@@ -1,0 +1,1 @@
+Combine compatible approved claims to answer the question. Identify conflicts, preserve uncertainty and abstain if insufficient. Never invent evidence. Output JSON claims with key, value and sources using only supplied handles. Use key answer for the final answer. Return empty claims to abstain. /no_think

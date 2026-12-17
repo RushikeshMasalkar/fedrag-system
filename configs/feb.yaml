@@ -1,0 +1,5 @@
+dataset: feb
+clients: 16
+encoder: small
+retrieval: hybrid
+limit: 100

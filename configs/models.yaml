@@ -1,0 +1,5 @@
+base: [BAAI/bge-base-en-v1.5, a5beb1e3e68b9ab74eb54cfd186867f64f240e1a, MIT, 768, 512]
+small: [BAAI/bge-small-en-v1.5, 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a, MIT, 384, 512]
+embedding: [Qwen/Qwen3-Embedding-0.6B, 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3, Apache-2.0, 1024, 32768]
+reranker: [Qwen/Qwen3-Reranker-0.6B, e61197ed45024b0ed8a2d74b80b4d909f1255473, Apache-2.0, 1024, 40960]
+generator: [Qwen/Qwen3-8B, b968826d9c46dd6066d109eabc6255188de91218, Apache-2.0, 4096, 40960]

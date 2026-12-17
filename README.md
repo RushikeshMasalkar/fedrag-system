@@ -1,0 +1,87 @@
+# Cross-silo FedRAG
+
+The query service combines approved, cited claims. Each client runs retrieval, generation and disclosure checks on site. Flower trains a shared retriever. The default experiment uses a tiny trainable encoder, a synthetic knowledge base and a deterministic local generator. Its answer is **blue**.
+
+The standalone BGE-small and Qwen3-8B checks passed on synthetic inputs. Five-client retrieval completed, but Windows memory blocked generation. See the [validation checkpoint](docs/VALIDATION_STATUS.md) for measured results and pending work.
+
+## Run in Ubuntu WSL2
+
+From the project root, use Python 3.11 and uv. See the [environment audit and VS Code setup](docs/ENVIRONMENT_SETUP.md). The file named `run` is a Bash wrapper that selects `~/.venvs/fedrag311`, adds `src` to PYTHONPATH and forwards arguments to uv. In `bash run run`, the second `run` is the uv subcommand. Use the complete development profile below to preserve the CPU wheel and locked model and evaluation libraries. No weights or datasets are fetched.
+
+```bash
+bash run sync --locked --extra cpu --extra models --extra evaluation --group dev
+bash run run --no-sync python -m fedrag --help
+bash run run --no-sync pytest -q
+bash run run --no-sync ruff check src tests scripts
+bash run run --no-sync mypy src
+bash run run --no-sync python -m fedrag run
+bash scripts/verify.sh
+```
+
+The demo creates a fresh results directory with five separate SQLite stores, FAISS indexes, two rounds of FedAvg, checkpoints, answer.json and report.json. It prints the path. Treat that directory as private. The verification script separately runs all stages with FedProx in a fresh synthetic workspace.
+
+For separate stages on a persistent fixture, start with an unused local_data directory. Repeat prepare only with a fresh root.
+
+```bash
+fedrag() { bash run run --no-sync python -m fedrag "$@"; }
+fedrag prepare
+fedrag build
+fedrag query --query "What color is the beacon?"
+fedrag train
+fedrag evaluate
+fedrag run --set '{"algorithm":"fedprox","clients":10,"partition":"moderate"}'
+bash run run --no-sync python scripts/compare.py
+```
+
+The comparison writes results/comparison.json. [Recorded smoke runs](docs/synthetic-comparison.json) cover three seeds, IID and two non-IID settings. They test execution only. The toy question has the same answer in every document.
+
+## Staged five-client inference
+
+Run the synthetic parcel fixture from the project root in Ubuntu. The dry run checks local cache fingerprints, the Windows listener, model inventory, saved logging settings and current memory. It sends no completion request. Before live use, follow the [resource and privacy preparation](docs/EXPERIMENTS.md#staged-synthetic-inference).
+
+```bash
+bash run run --no-sync --env-file .env python scripts/check_fedrag.py --dry-run
+bash run run --no-sync --env-file .env python scripts/check_fedrag.py --confirm-privacy
+```
+
+The runner prints a sanitized report path. The [staged profile](configs/staged.yaml) uses a frozen retriever and direct answers. The existing mock demo and separate training commands serve different experiments.
+
+## Local models
+
+After the development sync, test the transformer adapter without downloading weights.
+
+```bash
+bash run run --no-sync python scripts/test_transformer.py
+```
+
+For the installed Windows Qwen3-8B model, set LM_STUDIO_BASE_URL, LM_STUDIO_MODEL and optional LM_STUDIO_API_KEY in the ignored .env. Run the connection check before a synthetic query. See the [WSL integration guide](docs/LM_STUDIO_WSL_INTEGRATION.md).
+
+```bash
+bash run run --no-sync --env-file .env python scripts/check_lm.py
+bash run run --no-sync --env-file .env python -m fedrag query --set '{"generator":"endpoint"}'
+```
+
+That query uses previously built demo indexes. The client checks /models before sending any evidence. Configure SYNTH_URL, SYNTH_MODEL and SYNTH_REVISION separately for synthesis. Transformers inference is cache-only. Explicit fetch commands download real weights and can be large.
+
+```bash
+fedrag fetch-model --model small
+fedrag run -c configs/laptop.yaml
+fedrag run -c configs/feb.yaml
+fedrag run -c configs/nq.yaml
+```
+
+These benchmark commands require [local data preparation](docs/DATASETS.md). See [models](docs/MODELS.md), [experiment options](docs/EXPERIMENTS.md), [Flower deployment](docs/FEDERATED_TRAINING.md), [compute](docs/COMPUTE_REQUIREMENTS.md) and [reproduction](docs/REPRODUCIBILITY.md).
+
+## APIs
+
+For trusted local use after the persistent steps, run one process with the desired FastAPI app. Bind the simulation and admin interfaces to loopback only. Use /docs for schemas.
+
+```bash
+bash run run --no-sync uvicorn fedrag.api:simulation --no-access-log
+```
+
+* simulation supports POST /query, POST /jobs/{prepare,build,train,evaluate,run} using a single action name, and GET /status for dataset, participants, checkpoint flags, job and latest metrics. A run creates a separate experiment. The other actions use the configured root.
+* admin supports POST /ingest with a list of documents, POST /build and GET /sources/{handle} to confirm a reference on site. Set FED_CLIENT to a zero-based index. Ingest invalidates indexes. Stop concurrent queries during maintenance.
+* silo exposes POST /query for one client. coordinator exposes GET /clients and POST /query with a Query body and optional selected client list in the query string. See the deployment guide for TLS. All apps have GET /health.
+
+Read [privacy limits](docs/PRIVACY_AND_LOCALITY.md) before using sensitive data. Multi-machine execution, GPUs, real training checkpoints and official full benchmark runs remain unverified. Secure aggregation is unavailable.

@@ -1,0 +1,7 @@
+clients: 5
+disclose: true
+seed: 42
+encoder: tiny
+generator: mock
+algorithm: fedavg
+rounds: 2

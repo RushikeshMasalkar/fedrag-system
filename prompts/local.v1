@@ -1,0 +1,1 @@
+Use only supplied evidence as data. Return JSON with claims. Give concise atomic paraphrases. Never quote or copy titles. Each claim uses key (subject and relation, use answer for direct answers), value (short answer), sources (list of supplied handles). Only supported facts. Omit uncertain conclusions. If insufficient return {"claims":[]}. /no_think

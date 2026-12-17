@@ -1,0 +1,16 @@
+profile: laptop
+fixture: configs/synthetic/parcel
+generation_memory_wait_seconds: 120
+generation_memory_poll_seconds: 5
+generation_memory_stable_samples: 3
+settings:
+  clients: 5
+  encoder: small
+  device: cpu
+  batch: 1
+  retrieval: hybrid
+  k: 1
+  generator: endpoint
+  max_tokens: 256
+  disclose: true
+  min_support: 2

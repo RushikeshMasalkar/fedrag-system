@@ -1,0 +1,12 @@
+clients: 10
+encoder: base
+device: cuda
+generator: transformers
+disclose: true
+algorithm: fedprox
+lr: 0.00002
+rounds: 5
+dataset: hotpot
+partition: moderate
+limit: null
+fullwiki: true
