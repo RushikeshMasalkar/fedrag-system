@@ -1,0 +1,24 @@
+# The existing single-service research profile, with a runner-owned endpoint.
+profile: research
+fixture: configs/synthetic/parcel
+workers: 1
+threads: 1
+services:
+  - url: http://127.0.0.1:8080/v1
+    model: qwen3-8b
+    revision: 07ebe812301319d9947477e3a94ab8aa587bb3af
+    key_env: FEDRAG_SESSION_KEY
+settings:
+  clients: 5
+  encoder: small
+  device: cpu
+  batch: 1
+  retrieval: hybrid
+  k: 1
+  candidates: 20
+  chunk: 180
+  overlap: 30
+  generator: endpoint
+  max_tokens: 256
+  disclose: true
+  min_support: 2

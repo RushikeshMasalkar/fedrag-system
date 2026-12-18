@@ -4,6 +4,11 @@ The query service combines approved, cited claims. Each client runs retrieval, g
 
 The standalone BGE-small and Qwen3-8B checks passed on synthetic inputs. Five-client retrieval completed, but Windows memory blocked generation. See the [validation checkpoint](docs/VALIDATION_STATUS.md) for measured results and pending work.
 
+## Run the synthetic pilot
+
+- **Windows / WSL2** — use the [staged LM Studio instructions](#staged-five-client-inference). The Windows memory gate still applies.
+- **Kaggle / Linux** — follow the [setup guide](docs/KAGGLE_SETUP.md) and import the [GPU notebook](notebooks/FedRAG_Kaggle.ipynb). The locked CPU retriever hands off to a loopback CUDA llama.cpp server. Offline integration tests cover the new profile. Live GPU execution and five-client answer quality remain unverified.
+
 ## Run in Ubuntu WSL2
 
 From the project root, use Python 3.11 and uv. See the [environment audit and VS Code setup](docs/ENVIRONMENT_SETUP.md). The file named `run` is a Bash wrapper that selects `~/.venvs/fedrag311`, adds `src` to PYTHONPATH and forwards arguments to uv. In `bash run run`, the second `run` is the uv subcommand. Use the complete development profile below to preserve the CPU wheel and locked model and evaluation libraries. No weights or datasets are fetched.
