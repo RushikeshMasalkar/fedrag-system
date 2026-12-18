@@ -1,6 +1,6 @@
 # Five-client GPU pilot on Kaggle
 
-This is one synthetic parcel query across five logical clients on a **single cloud machine**. Only synthetic inputs and the approved public weights belong here. A shared kernel, filesystem and generator provide no physical institutional isolation, secure aggregation or formal privacy. The real Kaggle experiment is pending. Offline tests substitute model and GPU boundaries.
+This is one synthetic parcel query across five logical clients on a **single cloud machine**. Only synthetic inputs and the approved public weights belong here. A shared kernel, filesystem and generator provide no physical institutional isolation, secure aggregation or formal privacy. One real five-client synthetic pilot passed on a Tesla T4; see the [pilot report](results/KAGGLE_FIVE_CLIENT_PILOT.md). A fresh reproduction of the permanent fixes remains pending. Offline tests also cover model and GPU boundaries.
 
 ## First run
 

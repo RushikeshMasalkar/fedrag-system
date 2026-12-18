@@ -134,6 +134,8 @@ def test_backend_and_launch(monkeypatch, tmp_path):
     }.items():
         assert args[args.index("--" + name) + 1] == value
     assert "--no-webui" in args and "--offline" in args
+    assert args[args.index("--log-verbosity") + 1] == "4"
+    assert args[args.index("--log-colors") + 1] == "off"
     monkeypatch.setenv("LLAMA_ARG_HOST", "0.0.0.0")
     binary = tmp_path / "llama-server"
     assert "LLAMA_ARG_HOST" not in kg.server_env(binary, "GPU-test")
@@ -149,6 +151,14 @@ def test_backend_and_launch(monkeypatch, tmp_path):
     ]:
         with pytest.raises(kg.Blocked):
             kg.offload(layers, delta)
+    assert kg.record_offload(
+        b"[INFO]  offloaded   37 / 37  layers to GPU\n", []
+    )
+    lines = []
+    assert kg.record_offload(
+        b"[INFO]  offloaded   37 / 37  layers  to  GPU\n", lines
+    )
+    assert lines == [(37, 37)]
 
 
 def test_health_and_cleanup(pilot, tmp_path, monkeypatch):
@@ -312,6 +322,30 @@ def test_notebook_structure():
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and cell["outputs"] == []
             compile(source, str(BOOK), "exec")
+    result_source = "".join(cells[11]["source"])
+    for field in (
+        "Total queries",
+        "Correct queries",
+        "Successful calls",
+        "Failed calls",
+        "Valid packets",
+        "Citation validity count",
+        "Egress validation count",
+        "Total tokens",
+        "Mean index build latency s",
+        "Mean retrieval latency s",
+        "Mean generation latency s",
+        "Mean aggregation latency s",
+        "Experiment duration s",
+        "Model loading duration s",
+        "Peak process RSS GiB",
+        "Peak GPU VRAM MiB",
+        "GPU layers offloaded",
+        "Simulated query bytes",
+        "Simulated response bytes",
+        "Total simulated communication bytes",
+    ):
+        assert field in result_source
 
 
 def test_notebook_reuse_and_export(tmp_path):
@@ -414,3 +448,70 @@ def test_consent_and_interrupt(pilot, monkeypatch):
     monkeypatch.setattr(pilot, "execute", interrupt)
     assert pilot.run(args)["status"] == "interrupted"
     assert not folders[0].exists()
+
+
+def test_uv_discovery_layouts_and_reuse(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import setup_kaggle
+
+    bootstrap = tmp_path / "bootstrap"
+    standard = bootstrap / "bin/uv"
+    standard.parent.mkdir(parents=True)
+    standard.write_text("uv")
+    standard.chmod(0o755)
+    monkeypatch.setattr(setup_kaggle, "uv_version", lambda p: "0.13.9")
+    assert setup_kaggle.resolve_uv(tmp_path) == standard
+
+    standard.unlink()
+    alternate = bootstrap / "local/bin/uv"
+    alternate.parent.mkdir(parents=True)
+    alternate.write_text("uv")
+    alternate.chmod(0o755)
+    resolved = setup_kaggle.resolve_uv(tmp_path)
+    assert resolved == bootstrap / "bin/uv"
+    assert resolved.is_symlink()
+    assert resolved.resolve() == alternate.resolve()
+
+    assert setup_kaggle.resolve_uv(tmp_path) == resolved
+
+
+def test_uv_discovery_rejects_missing_wrong_and_outside(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import setup_kaggle
+
+    bootstrap = tmp_path / "bootstrap"
+    bootstrap.mkdir()
+    assert setup_kaggle.resolve_uv(tmp_path) is None
+
+    wrong = bootstrap / "bin/uv"
+    wrong.parent.mkdir()
+    wrong.write_text("uv")
+    wrong.chmod(0o755)
+    monkeypatch.setattr(setup_kaggle, "uv_version", lambda p: "0.12.0")
+    assert setup_kaggle.resolve_uv(tmp_path) is None
+    wrong.unlink()
+
+    outside = tmp_path.parent / ("outside-" + tmp_path.name)
+    outside.mkdir(exist_ok=True)
+    outside_uv = outside / "uv"
+    outside_uv.write_text("uv")
+    outside_uv.chmod(0o755)
+    (bootstrap / "escape").symlink_to(outside_uv)
+    monkeypatch.setattr(setup_kaggle, "uv_version", lambda p: "0.13.9")
+    assert setup_kaggle.resolve_uv(tmp_path) is None
+
+
+def test_uv_stage_failures_are_sanitized(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import setup_kaggle
+
+    monkeypatch.setattr(
+        setup_kaggle.subprocess,
+        "run",
+        lambda *a, **k: (_ for _ in ()).throw(
+            subprocess.SubprocessError("authorization=secret private prompt")
+        ),
+    )
+    with pytest.raises(SystemExit, match="uv sync failed") as exc:
+        setup_kaggle.run_stage("uv sync", ["uv", "sync"])
+    assert "secret" not in str(exc.value)

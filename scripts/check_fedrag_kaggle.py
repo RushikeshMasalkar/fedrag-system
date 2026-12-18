@@ -283,6 +283,7 @@ def experiment(p: staged.Profile, root: Path, stage: dict, report: dict) -> None
     report.update(
         successful_calls=successful,
         failed_calls=calls - successful,
+        egress_valid_count=sum(m["egress_valid"] is True for m in rows),
         communication_bytes=report["query_bytes"] + report["response_bytes"],
         total_tokens=None
         if prompt is None or completion is None

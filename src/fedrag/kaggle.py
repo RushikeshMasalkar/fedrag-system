@@ -365,6 +365,10 @@ def flags(port: int) -> list[str]:
         "--cache-ram",
         "0",
         "--no-cache-prompt",
+        "--log-verbosity",
+        "4",
+        "--log-colors",
+        "off",
     ]
 
 
@@ -391,14 +395,32 @@ def health(proc: subprocess.Popen, service: Service, timeout: float) -> None:
 
 
 def offload(layers: list[tuple[int, int]], delta: int) -> int:
-    if (
-        not layers
-        or layers[-1][0] <= 0
-        or layers[-1][0] != layers[-1][1]
-        or delta < 4096
-    ):
-        raise Blocked("Full GPU layer offload and 4 GiB VRAM growth not confirmed.")
-    return layers[-1][0]
+    if not layers:
+        raise Blocked(
+            "GPU offload layer evidence missing; full GPU offload not confirmed."
+        )
+    observed, expected = layers[-1]
+    if observed <= 0 or observed != expected:
+        raise Blocked(
+            "Partial GPU offload observed; full GPU offload not confirmed."
+        )
+    if delta < 4096:
+        raise Blocked(
+            "Required 4096 MiB VRAM growth not confirmed."
+        )
+    return observed
+
+
+def record_offload(line: bytes, layers: list[tuple[int, int]]) -> bool:
+    hit = re.search(
+        rb"(?i)\boffloaded\s+(\d+)\s*/\s*(\d+)\s+layers?\s+to\s+GPU\b",
+        line,
+    )
+    if not hit:
+        return False
+    observed, expected = int(hit[1]), int(hit[2])
+    layers.append((observed, expected))
+    return True
 
 
 @contextmanager
@@ -416,6 +438,8 @@ def serving(
     before = resources(root, device=device)["gpu"]
     report["server_flags"] = flags(port)
     layers: list[tuple[int, int]] = []
+    layer_lock = threading.Lock()
+    layer_evidence = threading.Event()
     start = time.perf_counter()
     proc = subprocess.Popen(
         [binary, "-m", model, "--api-key-file", key, *flags(port)],
@@ -427,19 +451,35 @@ def serving(
     def drain() -> None:
         assert proc.stdout is not None
         for line in proc.stdout:
-            hit = re.search(rb"offloaded (\d+)/(\d+) layers to GPU", line)
-            if hit:
-                layers.append((int(hit[1]), int(hit[2])))
+            with layer_lock:
+                if record_offload(line, layers):
+                    layer_evidence.set()
 
     old = os.environ.get(service.key_env)
+    drain_thread = threading.Thread(target=drain, daemon=True)
     try:
         os.environ[service.key_env] = key.read_text()
-        threading.Thread(target=drain, daemon=True).start()
+        drain_thread.start()
         health(proc, service, 300)
+        layer_evidence.wait(timeout=10)
         report["cuda_runtime_api"] = runtime_version(proc.pid)
         report["model_load_s"] = time.perf_counter() - start
         delta = gpu(device)["used_mib"] - before["used_mib"]
-        report.update(vram_growth_mib=delta, layers_offloaded=offload(layers, delta))
+        report["vram_growth_mib"] = delta
+        try:
+            count = offload(layers, delta)
+            report["layers_offloaded"] = count
+        except Blocked as exc:
+            with layer_lock:
+                observed, expected = layers[-1] if layers else (None, None)
+            report.update(
+                layers_offloaded_observed=observed,
+                layers_offloaded_expected=expected,
+                vram_growth_mib=delta,
+                vram_growth_required_mib=4096,
+                gpu_validation_failure=str(exc),
+            )
+            raise
         yield
         if proc.poll() is not None:
             raise Blocked("Server exited unexpectedly.")
@@ -455,6 +495,7 @@ def serving(
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+        drain_thread.join(timeout=2)
 
 
 @contextmanager

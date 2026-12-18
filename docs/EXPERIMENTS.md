@@ -22,6 +22,8 @@ Aggregation A normalizes key/value pairs, counts unique clients, retains opaque 
 
 ## Staged synthetic inference
 
+A Kaggle Linux pilot completed one synthetic parcel query across five logical clients using real BGE-small retrieval and real Qwen3-8B Q4_K_M generation. This is documented in [KAGGLE_FIVE_CLIENT_PILOT.md](results/KAGGLE_FIVE_CLIENT_PILOT.md). It establishes engineering integration for that fixture only, not benchmark generalization or formal privacy. The reported success used commit `c9ee0e19a04d3d7168c6dc9d7b0fd4a93d7a9f3f` with temporary notebook fixes; the permanent fixes still require a fresh Kaggle reproduction.
+
 Run from the project root using Ubuntu and the existing linked environment. Use only synthetic client files. Keep the verified BGE-small cache, Qwen3-8B Q4_K_M file, and ignored environment file available. The laptop profile expects LM_STUDIO_MODEL=qwen3-8b and LM_STUDIO_BASE_URL=http://127.0.0.1:1234/v1. Set FEDRAG_GGUF if the verified file moved from /mnt/e/AI_Models/lmstudio-community/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf. Start the Windows LM Studio loopback server with Qwen unloaded. Confirm redaction on and sensitive-content, token, verbose and disk logging, LAN access, CORS and both MCP options off. The confirmation flag attests to the desktop controls. Preflight also checks the saved server preferences and listener.
 
 ```bash

@@ -9,13 +9,85 @@ from pathlib import Path
 UV = "0.13.9"
 
 
+def uv_version(executable: Path) -> str | None:
+    try:
+        if (
+            not executable.is_file()
+            or not os.access(executable, os.X_OK)
+        ):
+            return None
+        output = subprocess.check_output(
+            [executable, "--version"],
+            text=True,
+            timeout=20,
+            stderr=subprocess.DEVNULL,
+        )
+        parts = output.strip().split()
+        if len(parts) >= 2 and parts[0] == "uv":
+            return parts[1]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def resolve_uv(root: Path) -> Path | None:
+    bootstrap = (root / "bootstrap").resolve()
+    if not bootstrap.is_dir():
+        return None
+    expected = bootstrap / "bin/uv"
+    candidates = [expected]
+    candidates.extend(
+        sorted(
+            (
+                candidate
+                for candidate in bootstrap.rglob("uv")
+                if candidate != expected
+            ),
+            key=lambda candidate: str(candidate),
+        )
+    )
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve(strict=True)
+        except OSError:
+            continue
+        if not resolved.is_relative_to(bootstrap):
+            continue
+        if not resolved.is_file() or not os.access(resolved, os.X_OK):
+            continue
+        if uv_version(resolved) != UV:
+            continue
+        if resolved != expected.resolve(strict=False):
+            expected.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                expected.unlink(missing_ok=True)
+                expected.symlink_to(resolved)
+            except OSError:
+                continue
+        return expected if expected.is_file() else resolved
+    return None
+
+
+def run_stage(stage: str, command: list, env: dict | None = None) -> None:
+    try:
+        subprocess.run(
+            command,
+            env=env,
+            check=True,
+            timeout=300 if stage == "install" else 1800,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise SystemExit(f"Blocked: {stage} failed during isolated Kaggle setup.") from None
+
+
 def setup(root: Path) -> None:
     root.mkdir(parents=True, mode=0o700, exist_ok=True)
-    uv = root / "bootstrap/bin/uv"
-    if not uv.exists():
+    uv = resolve_uv(root)
+    if uv is None:
         if shutil.disk_usage(root).free < 4 * 2**30:
             raise SystemExit("Blocked: need 4 GiB free for the isolated environment.")
-        subprocess.run(
+        run_stage(
+            "uv install",
             [
                 sys.executable,
                 "-m",
@@ -28,9 +100,10 @@ def setup(root: Path) -> None:
                 root / "bootstrap",
                 f"uv=={UV}",
             ],
-            check=True,
-            timeout=300,
         )
+        uv = resolve_uv(root)
+        if uv is None:
+            raise SystemExit("Blocked: uv install did not provide the pinned executable.")
     env = dict(
         os.environ,
         UV_PROJECT_ENVIRONMENT=str(root / "venv"),
@@ -40,10 +113,11 @@ def setup(root: Path) -> None:
     )
     for name in ("VIRTUAL_ENV", "PYTHONPATH", "PYTHONHOME", "CONDA_PREFIX"):
         env.pop(name, None)
-    installed = subprocess.check_output([uv, "--version"], text=True)
-    if installed.split()[:2] != ["uv", UV]:
+    installed = uv_version(uv)
+    if installed != UV:
         raise SystemExit("Unexpected uv version. Start a fresh session.")
-    subprocess.run(
+    run_stage(
+        "uv sync",
         [
             uv,
             "sync",
@@ -57,14 +131,11 @@ def setup(root: Path) -> None:
             "models",
         ],
         env=env,
-        timeout=1800,
-        check=True,
     )
-    subprocess.run(
+    run_stage(
+        "dependency check",
         [uv, "pip", "check", "--python", root / "venv/bin/python"],
         env=env,
-        timeout=60,
-        check=True,
     )
 
 

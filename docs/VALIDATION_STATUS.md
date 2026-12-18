@@ -2,12 +2,13 @@
 
 **17 December 2026** · Synthetic data, logical silos, Windows 11 and Ubuntu WSL2 with mirrored networking, Python 3.11.18 and uv 0.13.9.
 
-Five-client retrieval completed in two live trials. Both stopped at the Windows memory check before generation. End-to-end real five-client answer quality is pending.
+Five-client retrieval completed in live Windows trials; both stopped at the Windows memory check before generation. A real five-client synthetic inference pilot subsequently passed on Kaggle. Windows integrated generation remains constrained, and generalization evaluation remains pending.
 
 | Scope | Observed result |
 |---|---|
-| Offline regression suite | 106 passed with three dependency deprecation warnings. Ruff and mypy passed. |
+| Offline regression suite | 126 passed with three dependency deprecation warnings. Ruff and mypy passed. |
 | Mocked integration | Five separate local stores and indexes, staged handoff, citation isolation, egress checks, conflicts, abstentions, stale state rejection and bounded memory recovery were exercised with substituted model boundaries. |
+| Kaggle five-client pilot | One synthetic parcel query passed across five logical clients with real BGE-small retrieval and real Qwen3-8B CUDA generation. It recorded 5/5 successful calls, 5/5 valid packets and 1/1 correct global answer. The result is not a benchmark-quality evaluation. |
 | Real CPU retrieval | Six synthetic passages and three queries. Dense FAISS and hybrid RRF each returned 3/3 at Recall@1 and Recall@3. BM25 returned 2/3 at both cutoffs. FAISS agreed with NumPy and the incompatible index was rejected. Peak process RSS was 742.46 MiB. |
 | Real standalone generation | One Qwen3-8B instance with 2,048 tokens and one prediction slot. All three completions finished with stop. Direct answer, initial and changed evidence, opaque citations and zero-call empty-evidence abstention passed. The two structured requests averaged 9.18 seconds. Minimum sampled Windows availability was 383 MiB. |
 | Real staged retrieval | Both trials recorded five retrieval clients and zero generation attempts. The second trial sampled 23 times over 120.5 seconds. Available Windows RAM peaked at 7.35 GiB during that wait, below the 8.5 GiB floor. |

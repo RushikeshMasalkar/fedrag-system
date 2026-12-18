@@ -2,12 +2,12 @@
 
 The query service combines approved, cited claims. Each client runs retrieval, generation and disclosure checks on site. Flower trains a shared retriever. The default experiment uses a tiny trainable encoder, a synthetic knowledge base and a deterministic local generator. Its answer is **blue**.
 
-The standalone BGE-small and Qwen3-8B checks passed on synthetic inputs. Five-client retrieval completed, but Windows memory blocked generation. See the [validation checkpoint](docs/VALIDATION_STATUS.md) for measured results and pending work.
+The standalone BGE-small and Qwen3-8B checks passed on synthetic inputs. A real five-client synthetic inference pilot passed on Kaggle, while Windows end-to-end generation remains constrained by memory. See the [validation checkpoint](docs/VALIDATION_STATUS.md) and [Kaggle pilot report](docs/results/KAGGLE_FIVE_CLIENT_PILOT.md).
 
 ## Run the synthetic pilot
 
 - **Windows / WSL2** — use the [staged LM Studio instructions](#staged-five-client-inference). The Windows memory gate still applies.
-- **Kaggle / Linux** — follow the [setup guide](docs/KAGGLE_SETUP.md) and import the [GPU notebook](notebooks/FedRAG_Kaggle.ipynb). The locked CPU retriever hands off to a loopback CUDA llama.cpp server. Offline integration tests cover the new profile. Live GPU execution and five-client answer quality remain unverified.
+- **Kaggle / Linux** — follow the [setup guide](docs/KAGGLE_SETUP.md) and import the [GPU notebook](notebooks/FedRAG_Kaggle.ipynb). The locked CPU retriever hands off to a loopback CUDA llama.cpp server. One successful real-model synthetic five-client pilot is recorded; a fresh reproduction of the permanent fixes and generalization evaluation remain pending.
 
 ## Run in Ubuntu WSL2
 
