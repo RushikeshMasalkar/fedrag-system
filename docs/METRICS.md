@@ -4,7 +4,7 @@ One instance is a seed, scenario, independent corpus version and question number
 
 ## Denominators
 
-JSON null and empty CSV cells mean unavailable, undefined or inapplicable. A missing table indicates no observations. The suffix `_n` counts non-null observations for a mean or distribution. A boolean mean is the fraction true. Primary summaries pool eligible observations. Scenario macro summaries give equal weight to each category with a defined score. Different eligibility sets can produce different denominators. The comparison tables retain the same instance identifiers.
+JSON null and empty CSV cells mean unavailable, undefined or inapplicable. A missing table indicates no observations. A retrieval-only archive has no generation, communication or aggregation table. A run interrupted before the first saved query has zero recorded instances and no inferred performance scores. Resource rows reflect the current invocation even in these cases. The suffix `_n` counts non-null observations for a mean or distribution. A boolean mean is the fraction true. Primary summaries pool eligible observations. Scenario macro summaries give equal weight to each category with a defined score. Different eligibility sets can produce different denominators. The comparison tables retain the same instance identifiers.
 
 ## Retrieval
 

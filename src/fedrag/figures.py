@@ -179,7 +179,7 @@ def figures(folder: Path, summary: dict, tables: dict, manifest: dict) -> list[P
                 r["generation_stage_s_n"],
             )
             for r in tables["client"]
-            if r["generation_stage_s_n"]
+            if r.get("generation_stage_s_n")
         ],
     )
     if summary["generation"]:

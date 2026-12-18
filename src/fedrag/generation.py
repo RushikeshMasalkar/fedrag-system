@@ -130,6 +130,26 @@ def reranker(c: Settings):
     return score
 
 
+def system_prompt(
+    schema: dict, *, synthesis: bool, direct_answer: bool, qwen: bool
+) -> str:
+    template = Path(
+        "prompts", ("synthesis.v1" if synthesis else "local.v2")
+    ).read_text()
+    system = template
+    if direct_answer:
+        system += (
+            "\nDirect-answer contract "
+            + DIRECT_ANSWER_CONTRACT_VERSION
+            + ': return at most one claim with key "answer", or empty claims '
+            "when the evidence is insufficient."
+        )
+    system += "\n" + json.dumps(schema)
+    if qwen and not synthesis:
+        system += "\n/no_think"
+    return system
+
+
 def generator(
     c: Settings,
     synthesis: bool = False,
@@ -149,19 +169,7 @@ def generator(
             return validated_output(mock(q, evidence), direct_answer=True)
 
         return generate_mock
-    template = Path(
-        "prompts", ("synthesis.v1" if synthesis else "local.v2")
-    ).read_text()
     schema = generation_schema(direct_answer)
-    system = template
-    if direct_answer:
-        system += (
-            "\nDirect-answer contract "
-            + DIRECT_ANSWER_CONTRACT_VERSION
-            + ': return at most one claim with key "answer", or empty claims '
-            "when the evidence is insufficient."
-        )
-    system += "\n" + json.dumps(schema)
     remote = synthesis or c.generator == "endpoint"
     if remote:
         api = local_api if local_api is not None else endpoint.client(synthesis)
@@ -174,10 +182,15 @@ def generator(
             raise ValueError(
                 "Configured model unavailable. Use the exact listed model ID."
             )
-        if not synthesis and "qwen3" in model_id.casefold():
-            system += "\n/no_think"
     else:
         tok, model = causal("generator", c.device)
+
+    system = system_prompt(
+        schema,
+        synthesis=synthesis,
+        direct_answer=direct_answer,
+        qwen=remote and "qwen3" in model_id.casefold(),
+    )
 
     @torch.inference_mode()
     def generate(q: str, evidence: list[dict]) -> dict:

@@ -105,7 +105,7 @@ class Recovery:
             for qid, r in data["records"].items():
                 validate(qid, r, self.plan, self.allowed)
                 if r["query"]["complete"]:
-                    self.records[qid] = r
+                    self.records.setdefault(qid, r)
 
     def envelope(self, records: dict) -> dict:
         return dict(signature=self.signature, digest=hashed(records), records=records)
@@ -326,6 +326,11 @@ def analyze(plan: Plan, groups: list[Group], records: dict) -> tuple[dict, dict]
     return summary, tables
 
 
+def resource_row(manifest: dict) -> dict:
+    resource_keys = "stage_a_s encoder_load_s model_load_s elapsed_s setup_s peak_rss_bytes peak_host_used_bytes peak_vram_mib peak_gpu_utilization_pct".split()
+    return {k: manifest.get(k) for k in resource_keys}
+
+
 def export(
     folder: Path, manifest: dict, recovery: Recovery, groups: list[Group]
 ) -> Path:
@@ -344,6 +349,19 @@ def export(
     )
     if set(manifest) - public:
         raise ValueError("Unreviewed manifest field")
+    nested = {
+        "backend": "tag commit kind binary binary_sha256 library_sha256 cuda_toolkit compute",
+        "generator": "repo revision filename sha256 size_bytes alias context parallel temperature",
+        "resources": "gpu cpu_capacity cuda_driver_api ram_available_bytes cpu_affinity_count disk_total_bytes disk_free_bytes",
+    }
+    for key, fields in nested.items():
+        if set(manifest.get(key, {})) - set(fields.split()):
+            raise ValueError("Unreviewed runtime field")
+    gpu = manifest.get("resources", {}).get("gpu", {})
+    if set(gpu) - set(
+        "name compute driver total_mib free_mib used_mib utilization_pct".split()
+    ):
+        raise ValueError("Unreviewed device field")
     folder.mkdir(parents=True, exist_ok=False)
     allowed = []
 
@@ -374,8 +392,7 @@ def export(
         ),
     ]:
         write(name + ".json", json.dumps(data, allow_nan=False, indent=2))
-    resource_keys = "stage_a_s encoder_load_s model_load_s elapsed_s setup_s peak_rss_bytes peak_host_used_bytes peak_vram_mib peak_gpu_utilization_pct".split()
-    tables["resource"] = [{k: manifest.get(k) for k in resource_keys}]
+    tables["resource"] = [resource_row(manifest)]
     for name, rows in tables.items():
         if not rows:
             continue

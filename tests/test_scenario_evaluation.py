@@ -343,7 +343,73 @@ def test_offline_runner_control_flow(simulation, tmp_path, monkeypatch):
     with zipfile.ZipFile(args.output / manifest["archive"]) as z:
         assert json.loads(z.read("summary.json"))["primary"]["correct"] == 10
         assert json.loads(z.read("manifest.json"))["resumed"] == 0
+    args.resume_from = args.output / "test-only" / "checkpoint.json"
+    resumed = dict(run_id="test-resume", _start=cli.time.perf_counter())
+    cli.execute(args, tmp_path / "repeat", resumed)
+    assert resumed["resumed"] == 16 and len(calls) == 78
+    assert resumed["system_prompt_sha256"] == manifest["system_prompt_sha256"]
+    assert resumed["signature"] == manifest["signature"]
+    assert len(events) == 2  # Only the original encoder ran. Serving is mocked.
     args.profile = "standard"
     args.allow_large = False
     with pytest.raises(cli.kg.Blocked):
         cli.execute(args, tmp_path / "b", {})
+
+
+def test_retrieval_archive_without_generation(simulation, tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import analyze_evaluation
+
+    run, calls, _, _ = simulation
+    plan = Plan.read("pilot", retrieval_only=True, compare=True)
+    groups = generate(plan, tmp_path / "fixtures")
+    recovery, meta = run(groups, plan, "session", tmp_path / "ck")
+    archive = export(tmp_path / "retrieval", meta, recovery, groups)
+    summary = analyze_evaluation.verify(archive)
+    assert not calls and summary["completed"] == 16
+    assert all(r["pairs"] == 80 for r in summary["retrieval"].values())
+    with zipfile.ZipFile(archive) as z:
+        assert "figures/retrieval.svg" in z.namelist()
+        assert "figures/latency.svg" not in z.namelist()
+        assert "generation_metrics.csv" not in z.namelist()
+    altered = tmp_path / "altered.zip"
+    with zipfile.ZipFile(archive) as z, zipfile.ZipFile(altered, "w") as copy:
+        for name in z.namelist():
+            data = z.read(name)
+            if name == "query_metrics.csv":
+                data = data.replace(b"S01", b"S99", 1)
+            copy.writestr(name, data)
+    with pytest.raises(ValueError, match="Different metric"):
+        analyze_evaluation.verify(altered)
+    with zipfile.ZipFile(archive, "a") as z:
+        z.writestr("private/local.db", "PRIVATE_MARKER")
+    with pytest.raises(ValueError, match="Unexpected archive"):
+        analyze_evaluation.verify(archive)
+
+
+def test_interrupted_before_first_record(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import analyze_evaluation
+
+    plan = Plan.read("pilot")
+    groups = generate(plan, tmp_path / "fixtures")
+    recovery = Recovery(tmp_path / "ck", "test-only", plan, groups)
+    meta = dict(
+        run_id="mock",
+        status="interrupted",
+        phase="retrieval",
+        signature="test-only",
+        plan=plan.model_dump(),
+        budget=estimate(plan, groups),
+    )
+    for private in (
+        {"backend": {"logs": "PRIVATE_MARKER"}},
+        {"resources": {"gpu": {"uuid": "PRIVATE_MARKER"}}},
+    ):
+        with pytest.raises(ValueError, match="Unreviewed"):
+            export(tmp_path / "rejected", meta | private, recovery, groups)
+        assert not (tmp_path / "rejected").exists()
+    archive = export(tmp_path / "interrupted", meta, recovery, groups)
+    summary = analyze_evaluation.verify(archive)
+    assert summary["pending"] == 16 and summary["recorded"] == 0
+    assert summary["primary"] is summary["generation"] is None

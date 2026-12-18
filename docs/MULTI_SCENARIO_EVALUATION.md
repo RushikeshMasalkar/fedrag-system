@@ -70,7 +70,7 @@ bash run run --no-sync pytest -q tests/test_scenarios.py tests/test_scenario_eva
 bash run run --no-sync python scripts/analyze_evaluation.py results/YOUR_RUN.zip
 ```
 
-The analysis command recomputes the summary from the checkpoint after checking the generated dataset fingerprint. It never executes model inference. The notebook handles live orchestration. In its prepared Kaggle environment the equivalent workload command after regression is
+Section 22 runs the same analysis command before displaying the download link. It checks ZIP integrity and permitted filenames, compares the generated dataset fingerprint, recomputes the summary and compares the CSV tables with checkpoint records and resource metadata. This checks internal consistency. It cannot establish the authenticity of an archive or validate real model behavior. It never executes model inference. The notebook handles live orchestration. In its prepared Kaggle environment the equivalent workload command after regression is
 
 ```bash
 cd /kaggle/working/fedrag-system
@@ -79,7 +79,7 @@ PYTHONPATH=src HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 /tmp/fe
 
 ## Recovery and artifacts
 
-Each instance is saved atomically under the session's evaluation-checkpoints directory. The signature includes Git commit, configuration, dataset, model hashes, dependency versions, backend pin, template and schema. Incomplete or failed instances are retried. Successful predictions are reused once. Partially finished groups can rebuild their private indexes. A changed signature starts a separate default cache. An explicitly supplied incompatible checkpoint is rejected. Set RESUME to False and clear RESUME_FROM for an independent new run.
+Each instance is saved atomically under the session's evaluation-checkpoints directory. The signature includes Git commit, configuration, dataset, model hashes, dependency versions, backend pin, template, schema and the complete system prompt digest for generation. If both local and imported checkpoints contain a completed instance, the session copy takes precedence. An imported checkpoint fills gaps. Incomplete or failed instances are retried. Successful predictions are reused once. Partially finished groups can rebuild their private indexes. A changed signature starts a separate default cache. An explicitly supplied incompatible checkpoint is rejected. Set RESUME to False and clear RESUME_FROM for an independent new run.
 
 After a normal interruption, rerun section 14 if prerequisites are intact. Otherwise rerun from section 2. Local temporary storage may disappear when the session ends. For cross-session resume download the ZIP, extract only your trusted `checkpoint.json`, attach it as a private Kaggle input, pin REF to the same commit, set RESUME_FROM to its path and repeat the same settings. Digests detect inconsistency and do not authenticate an untrusted archive. Without a saved checkpoint, restart. Private evidence, model outputs and source mappings cannot be recovered from this artifact.
 

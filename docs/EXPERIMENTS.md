@@ -4,6 +4,10 @@
 
 See the [Phase 3F protocol](MULTI_SCENARIO_EVALUATION.md) and [scoring rules](METRICS.md). Compare retrieval methods on matched client-query pairs and replay support thresholds on identical approved packets. Keep regression, smoke and evaluation costs separate. The first real multi-scenario run is pending.
 
+For a complete pilot, verify 16 recorded and completed instances, 80 primary retrieval routes and at most 78 attempted completions. The optional paired retrieval sweep produces 240 ranking rows. The three-threshold replay produces 48 decisions when every route succeeds. Inspect any discrepancy before interpreting scores.
+
+## Other repository experiments
+
 Use the fedrag shell function in README. Print configurations without running them with fedrag matrix -c configs/research.yaml > matrix.jsonl. Use one line as a JSON --set argument to fedrag run. Select the appropriate dataset and explicit downloads first. Five seeds are listed. The frozen embedding profile cannot train. FeB4RAG retains official resources and skips QA synthesis. Avoid interpreting repeated equivalent configurations as independent trials.
 
 ```bash

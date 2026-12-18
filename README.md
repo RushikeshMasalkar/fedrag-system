@@ -4,7 +4,7 @@
 
 [Run the Kaggle notebook](notebooks/FedRAG_MultiScenario_Kaggle.ipynb) · [First-run instructions](docs/MULTI_SCENARIO_EVALUATION.md) · [Metric definitions](docs/METRICS.md)
 
-The default pilot covers 15 synthetic categories with 16 query instances, including a matched evidence update. It checks the original parcel regression first. Offline tests exercise the evaluation framework. Live multi-scenario results are pending.
+The default pilot covers 15 synthetic categories with 16 query instances, including a matched evidence update. It checks the original parcel regression first and verifies the exported ZIP before offering it for download. Offline tests exercise the evaluation framework. Live multi-scenario results are pending.
 
 The query service combines approved, cited claims. Each client runs retrieval, generation and disclosure checks on site. Flower trains a shared retriever. The default experiment uses a tiny trainable encoder, a synthetic knowledge base and a deterministic local generator. Its answer is **blue**.
 

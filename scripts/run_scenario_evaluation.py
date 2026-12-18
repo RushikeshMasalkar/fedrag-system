@@ -16,9 +16,11 @@ import check_fedrag_kaggle as pilot
 from fedrag import kaggle as kg
 from fedrag import staged
 from fedrag.evaluation_runner import pipeline
+from fedrag.generation import generation_schema, system_prompt
 from fedrag.reporting import Recovery, atomic, export
 from fedrag.retrieval import checksum
 from fedrag.scenarios import Plan, estimate, generate, hashed
+from fedrag.schema import digest
 
 
 def parse() -> argparse.Namespace:
@@ -135,6 +137,11 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
     if args.action == "preflight":
         manifest.update(status="completed", phase="preflight")
         return
+    if not plan.retrieval_only:
+        prompt = system_prompt(
+            generation_schema(True), synthesis=False, direct_answer=True, qwen=True
+        )
+        manifest["system_prompt_sha256"] = digest(prompt.encode())
     identity = hashed(
         [
             commit,
@@ -144,6 +151,7 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
             manifest.get("generator"),
             kg.COMMIT,
             manifest["template_sha256"],
+            manifest.get("system_prompt_sha256"),
             manifest["contract"],
             manifest["schema_sha256"],
             manifest["dependencies"],
@@ -156,12 +164,13 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
     if not args.resume:
         checkpoint = checkpoint / manifest["run_id"]
     recovery = Recovery(checkpoint, identity, plan, groups)
-    if args.resume_from:
-        recovery.load(args.resume_from)
-        for qid in recovery.records:
-            recovery.save(qid)
     if args.resume:
         recovery.load()
+    if args.resume_from:
+        existing = set(recovery.records)
+        recovery.load(args.resume_from)
+        for qid in recovery.records.keys() - existing:
+            recovery.save(qid)
     initial = len(recovery.records)
     manifest["resumed"] = initial
     start = time.perf_counter()
