@@ -153,10 +153,17 @@ def binding(p: Profile, run_id: str, i: int, qs: list[Query]) -> dict:
     )
 
 
-def retrieve(p: Profile, run_id: str, root: Path) -> dict:
+def retrieve(
+    p: Profile,
+    run_id: str,
+    root: Path,
+    *,
+    shared_encoder: Encoder | None = None,
+    methods: tuple[str, ...] = (),
+) -> dict:
     """Child process owns a single frozen encoder and one open index at a time."""
     torch.set_num_threads(p.threads)
-    encoder = Encoder(p.settings)
+    encoder = shared_encoder if shared_encoder is not None else Encoder(p.settings)
     version = encoder.version()
     qs = p.queries()
     receipts = []
@@ -172,17 +179,39 @@ def retrieve(p: Profile, run_id: str, root: Path) -> dict:
             raise ValueError("Duplicate local document")
         store = Store(path, p.settings)
         with closing(store.db):
+            started = time.perf_counter()
             store.ingest(docs)
+            ingestion = time.perf_counter() - started
             start = time.perf_counter()
             store.build(encoder)
             build = time.perf_counter() - start
             handles = []
             latencies = []
-            for q in qs:
-                start = time.perf_counter()
-                rows = store.search(q.query)[: p.settings.k]
-                handles.append([row["handle"] for row in rows])
-                latencies.append(time.perf_counter() - start)
+            extra: dict = {}
+            if methods:
+                # Deeper rankings stay inside the sealed client state. Reuse this index.
+                state["rankings"] = {method: [] for method in methods}
+                extra = dict(ingest_s=ingestion, documents=len(docs), timings={})
+            for method in methods or (p.settings.retrieval,):
+                store.c = p.settings.model_copy(update={"retrieval": method})
+                timings = []
+                for q in qs:
+                    timing: dict = {}
+                    start = time.perf_counter()
+                    rows = (
+                        store.search(q.query, timing=timing)
+                        if methods
+                        else store.search(q.query)
+                    )
+                    timing["retrieval_s"] = time.perf_counter() - start
+                    timings.append(timing)
+                    if methods:
+                        state["rankings"][method].append([r["handle"] for r in rows])
+                    if method == p.settings.retrieval:
+                        handles.append([r["handle"] for r in rows[: p.settings.k]])
+                        latencies.append(timing["retrieval_s"])
+                if methods:
+                    extra["timings"][method] = timings
             index = store.active
         state.update(
             handles=handles,
@@ -202,6 +231,7 @@ def retrieve(p: Profile, run_id: str, root: Path) -> dict:
                 index=index,
                 build_s=build,
                 retrieval_s=latencies,
+                **extra,
             )
         )
         del store, docs, payload, rows

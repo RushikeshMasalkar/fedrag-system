@@ -1,5 +1,13 @@
 # FedRAG validation checkpoint
 
+## Phase 3F · Offline checkpoint
+
+The full offline suite passed 137 tests, up from 126. Ruff and mypy passed. The [multi-scenario framework](MULTI_SCENARIO_EVALUATION.md) exercised all 15 categories, including both versions of the changed-evidence query. Tests used a tiny encoder, controlled ranking and simulated endpoint responses to check reduction, failed routes, recovery, CSV and ZIP integrity and scoring arithmetic. These checks provide no estimate of live model accuracy.
+
+The original Kaggle result used two temporary fixes. A clean reproduction of the integrated fixes and the first multi-scenario GPU execution are pending.
+
+## Prior checkpoint
+
 **17 December 2026** · Synthetic data, logical silos, Windows 11 and Ubuntu WSL2 with mirrored networking, Python 3.11.18 and uv 0.13.9.
 
 Five-client retrieval completed in live Windows trials; both stopped at the Windows memory check before generation. A real five-client synthetic inference pilot subsequently passed on Kaggle. Windows integrated generation remains constrained, and generalization evaluation remains pending.

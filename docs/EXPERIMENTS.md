@@ -1,5 +1,9 @@
 # Experiment protocol
 
+## Controlled synthetic evaluation
+
+See the [Phase 3F protocol](MULTI_SCENARIO_EVALUATION.md) and [scoring rules](METRICS.md). Compare retrieval methods on matched client-query pairs and replay support thresholds on identical approved packets. Keep regression, smoke and evaluation costs separate. The first real multi-scenario run is pending.
+
 Use the fedrag shell function in README. Print configurations without running them with fedrag matrix -c configs/research.yaml > matrix.jsonl. Use one line as a JSON --set argument to fedrag run. Select the appropriate dataset and explicit downloads first. Five seeds are listed. The frozen embedding profile cannot train. FeB4RAG retains official resources and skips QA synthesis. Avoid interpreting repeated equivalent configurations as independent trials.
 
 ```bash

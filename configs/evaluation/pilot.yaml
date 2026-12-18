@@ -1,0 +1,13 @@
+profile: pilot
+per_category: 1
+seeds: [42]
+clients: 5
+retrieval: hybrid
+k: 1
+candidates: 20
+chunk: 180
+overlap: 30
+min_support: 2
+compare: false
+ablate: false
+retrieval_only: false

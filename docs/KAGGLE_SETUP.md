@@ -1,5 +1,9 @@
 # Five-client GPU pilot on Kaggle
 
+## Multi-scenario notebook
+
+For Phase 3F use the [23-section notebook](../notebooks/FedRAG_MultiScenario_Kaggle.ipynb) and [workflow](MULTI_SCENARIO_EVALUATION.md). It reuses the verified model pins, bootstrap and offload checks. The steps below refer to the original single-query notebook.
+
 This is one synthetic parcel query across five logical clients on a **single cloud machine**. Only synthetic inputs and the approved public weights belong here. A shared kernel, filesystem and generator provide no physical institutional isolation, secure aggregation or formal privacy. One real five-client synthetic pilot passed on a Tesla T4; see the [pilot report](results/KAGGLE_FIVE_CLIENT_PILOT.md). A fresh reproduction of the permanent fixes remains pending. Offline tests also cover model and GPU boundaries.
 
 ## First run

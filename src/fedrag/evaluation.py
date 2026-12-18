@@ -111,3 +111,45 @@ def judgments(path: Path):
             q, _, item, grade = line.split()
             result[q][item] = float(grade)
     return result
+
+
+def ranked_metrics(ids: list[str], gold: set[str], k: int) -> dict:
+    """Binary document judgments, with unjudged pairs excluded from ranking means."""
+    unique = list(dict.fromkeys(ids))
+    ranks = [i for i, key in enumerate(unique, 1) if key in gold]
+    result: dict = dict(
+        gold_count=len(gold),
+        retrieved=len(unique),
+        empty=not ids,
+        available=bool(gold),
+        selected_hits=sum(i <= k for i in ranks),
+    )
+    result.update(
+        hit=bool(result["selected_hits"]) if gold else None,
+        precision=result["selected_hits"] / k if gold else None,
+        mrr=(1 / ranks[0] if ranks else 0.0) if gold else None,
+    )
+    for depth in (1, 3, 5):
+        hits = sum(i <= depth for i in ranks)
+        result[f"hits{depth}"] = hits
+        result[f"recall{depth}"] = hits / len(gold) if gold else None
+    for depth in {k, 5}:
+        ideal = sum(1 / math.log2(i + 1) for i in range(1, min(depth, len(gold)) + 1))
+        score = sum(1 / math.log2(i + 1) for i in ranks if i <= depth)
+        result["ndcg" if depth == k else "ndcg5"] = score / ideal if ideal else None
+    if k == 5:
+        result["ndcg5"] = result["ndcg"]
+    return result
+
+
+def score_answer(text: str, aliases: list[str]) -> dict:
+    """Abstention and unanswerable questions have separate denominators."""
+    predicted = normalize(text)
+    gold = [normalize(alias) for alias in aliases]
+    return dict(
+        answerable=bool(gold),
+        answered=bool(text),
+        em=predicted in gold if gold else None,
+        f1=max((f1(predicted, a) for a in gold), default=None),
+        selective_correct=bool(gold) and predicted in gold if text else None,
+    )

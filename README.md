@@ -1,5 +1,11 @@
 # Cross-silo FedRAG
 
+## Phase 3F · Multi-scenario evaluation
+
+[Run the Kaggle notebook](notebooks/FedRAG_MultiScenario_Kaggle.ipynb) · [First-run instructions](docs/MULTI_SCENARIO_EVALUATION.md) · [Metric definitions](docs/METRICS.md)
+
+The default pilot covers 15 synthetic categories with 16 query instances, including a matched evidence update. It checks the original parcel regression first. Offline tests exercise the evaluation framework. Live multi-scenario results are pending.
+
 The query service combines approved, cited claims. Each client runs retrieval, generation and disclosure checks on site. Flower trains a shared retriever. The default experiment uses a tiny trainable encoder, a synthetic knowledge base and a deterministic local generator. Its answer is **blue**.
 
 The standalone BGE-small and Qwen3-8B checks passed on synthetic inputs. A real five-client synthetic inference pilot passed on Kaggle, while Windows end-to-end generation remains constrained by memory. See the [validation checkpoint](docs/VALIDATION_STATUS.md) and [Kaggle pilot report](docs/results/KAGGLE_FIVE_CLIENT_PILOT.md).

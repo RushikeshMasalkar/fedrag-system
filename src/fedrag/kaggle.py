@@ -514,6 +514,10 @@ def monitor(device: str, report: dict) -> Iterator[None]:
                     for p in [parent, *parent.children(recursive=True)]
                 )
                 report["peak_rss_bytes"] = max(rss, report["peak_rss_bytes"] or 0)
+                memory = psutil.virtual_memory()
+                report["peak_host_used_bytes"] = max(
+                    memory.total - memory.available, report.get("peak_host_used_bytes", 0)
+                )
                 card = gpu(device)
                 report["peak_vram_mib"] = max(
                     card["used_mib"], report["peak_vram_mib"] or 0

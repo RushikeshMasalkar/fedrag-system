@@ -1,6 +1,7 @@
 import hashlib
 import json
 import sqlite3
+import time
 import uuid
 from pathlib import Path
 
@@ -199,7 +200,7 @@ class Store:
         self.active = i
 
     @torch.no_grad()
-    def search(self, q: str, rerank=None):
+    def search(self, q: str, rerank=None, *, timing: dict | None = None):
         if not self.active or self.snapshot != [
             p._version for p in self.encoder.parameters()
         ]:
@@ -210,11 +211,15 @@ class Store:
         ranks = []
         n = self.c.candidates
         if self.c.retrieval != "bm25":
+            start = time.perf_counter()
             _, ids = self.index.search(
                 self.encoder([" ".join(q.split())], True).cpu().numpy(), n
             )
             ranks.append([int(x) for x in ids[0] if x >= 0])
+            if timing is not None:
+                timing["dense_s"] = time.perf_counter() - start
         if self.c.retrieval != "dense":
+            start = time.perf_counter()
             scores = self.bm.get_scores(t)
             ranks.append(
                 [
@@ -223,7 +228,12 @@ class Store:
                     if set(t).intersection(self.lex[x])
                 ][:n]
             )
+            if timing is not None:
+                timing["bm25_s"] = time.perf_counter() - start
+        start = time.perf_counter()
         rows = [self.rows[x] for x in fusion(ranks)[:n]]
+        if timing is not None:
+            timing["fusion_s"] = time.perf_counter() - start
         if rerank:
             rows = sorted(rows, key=lambda r: -rerank(q, r["text"]))
         return rows

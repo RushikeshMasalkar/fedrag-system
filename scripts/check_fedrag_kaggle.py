@@ -139,7 +139,9 @@ def obtain(
         ) from None
 
 
-def weights(args: argparse.Namespace, root: Path, report: dict) -> Path:
+def encoder_files(
+    args: argparse.Namespace, root: Path, report: dict, *, include_gguf: bool
+) -> None:
     if (
         models["small"] != [bge.MODEL, bge.REVISION, "MIT", 384, 512]
         or SHA != check_fedrag.QWEN_SHA
@@ -151,7 +153,7 @@ def weights(args: argparse.Namespace, root: Path, report: dict) -> Path:
         cache.mkdir(exist_ok=True)
         required = 0
         for repo, rev, name, size, folder in [
-            (REPO, REV, GGUF, SIZE, args.qwen_input),
+            *([(REPO, REV, GGUF, SIZE, args.qwen_input)] if include_gguf else []),
             *[
                 (bge.MODEL, bge.REVISION, k, v[0], args.bge_input)
                 for k, v in bge.FILES.items()
@@ -193,9 +195,22 @@ def weights(args: argparse.Namespace, root: Path, report: dict) -> Path:
         link = snapshot / filename
         link.parent.mkdir(exist_ok=True, parents=True)
         link.symlink_to(path.resolve())
-    model, sha = obtain(REPO, REV, GGUF, SIZE, SHA, cache, args.qwen_input, fetch)
+    report["encoder_files_sha256"] = hashes
+
+
+def weights(args: argparse.Namespace, root: Path, report: dict) -> Path:
+    encoder_files(args, root, report, include_gguf=True)
+    model, sha = obtain(
+        REPO,
+        REV,
+        GGUF,
+        SIZE,
+        SHA,
+        args.cache / "weights",
+        args.qwen_input,
+        args.action == "models" and args.download,
+    )
     report.update(
-        encoder_files_sha256=hashes,
         generator=dict(
             repo=REPO,
             revision=REV,
