@@ -9,3 +9,4 @@
 - Historical incomplete runs introduce selection bias; matched and complete denominators must remain separate.
 - Privacy enforcement provides no formal differential-privacy or leakage guarantee.
 - Live Kaggle results have not established real-benchmark validity.
+- The diagnostic run persists its completion-call budget across compatible resumes; once 75 calls are consumed, incomplete queries are retained for diagnosis but are not automatically regenerated.

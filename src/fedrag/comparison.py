@@ -98,7 +98,12 @@ def collect(study: Study) -> tuple[dict, dict]:
             groups[(arm, policy)] = rows
             tables["policy"].append(dict(arm=arm, policy=policy, **policies[policy]))
         s["policies"] = policies
-        s["inference_source"] = "E1" if arm == "E4" else arm
+        s["inference_source"] = {
+            "E4": "E1",
+            "H2": "H1",
+            "H4": "H3",
+            "H5": "H3",
+        }.get(arm, arm)
         summaries[arm] = s
         for name, rows in t.items():
             tables[name].extend(dict(arm=arm, **r) for r in rows)
@@ -147,6 +152,10 @@ def collect(study: Study) -> tuple[dict, dict]:
         ((a, "strict"), (b, "strict"))
         for a, b in [("E0", "E1"), ("E1", "E2"), ("E1", "E3"), ("E1", "E4")]
     ]
+    comparisons.extend(
+        ((a, "strict"), (b, "strict"))
+        for a, b in [("H0", "H1"), ("H1", "H2"), ("H1", "H3"), ("H3", "H4"), ("H3", "H5")]
+    )
     comparisons.extend(((a, "strict"), (a, p)) for a, p in groups if p != "strict")
     for left, right in comparisons:
         if left not in groups or right not in groups:
@@ -160,6 +169,20 @@ def collect(study: Study) -> tuple[dict, dict]:
                 )
             )
     for a, b in [("E0", "E1"), ("E1", "E2"), ("E1", "E3"), ("E1", "E4")]:
+        if a in summaries and b in summaries:
+            for key in "local_em local_f1 unsupported abstain claim_supported".split():
+                tables["comparison"].append(
+                    dict(
+                        left=a,
+                        right=b,
+                        **paired(
+                            [r for r in tables["generation"] if r["arm"] == a],
+                            [r for r in tables["generation"] if r["arm"] == b],
+                            key,
+                        ),
+                    )
+                )
+    for a, b in [("H0", "H1"), ("H1", "H2"), ("H1", "H3"), ("H3", "H4"), ("H3", "H5")]:
         if a in summaries and b in summaries:
             for key in "local_em local_f1 unsupported abstain claim_supported".split():
                 tables["comparison"].append(
@@ -297,7 +320,17 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
                 phase=manifest["phase"],
                 counts={a: v["failures"] for a, v in summaries.items()},
                 routes=[
-                    {k: r[k] for k in ("arm", "query_id", "client", "failure")}
+                    {
+                        k: r[k]
+                        for k in (
+                            "arm",
+                            "query_id",
+                            "client",
+                            "failure",
+                            "egress_reason",
+                        )
+                        if k in r
+                    }
                     for r in tables["generation"]
                     if r["failure"]
                 ],

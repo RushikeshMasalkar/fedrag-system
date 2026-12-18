@@ -25,11 +25,13 @@ from fedrag.schema import digest
 from fedrag.study import Study, contracts, design
 
 
-def parse() -> argparse.Namespace:
+def parse(argv: list[str] | None = None) -> argparse.Namespace:
     cli = argparse.ArgumentParser()
     cli.add_argument("action", choices=("plan", "models", "preflight", "run"))
     cli.add_argument(
-        "--profile", choices=("pilot", "standard", "extended"), default="pilot"
+        "--profile",
+        choices=("diagnostic", "pilot", "standard", "extended"),
+        default="pilot",
     )
     cli.add_argument("--seeds", type=int, nargs="+")
     cli.add_argument("--retrieval", choices=("hybrid", "bm25", "dense"))
@@ -62,12 +64,31 @@ def parse() -> argparse.Namespace:
         "checkpoint",
     ):
         cli.add_argument("--" + key, type=Path)
-    cli.add_argument("--arms", nargs="+", choices=("E0", "E1", "E2", "E3", "E4", "IR"))
+    cli.add_argument(
+        "--arms",
+        nargs="+",
+        choices=(
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "IR",
+            "H0",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+        ),
+    )
     cli.add_argument("--replay", action="store_true")
-    return cli.parse_args()
+    return cli.parse_args(argv)
 
 
 def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
+    if args.profile == "diagnostic" and not getattr(args, "arms", None):
+        raise ValueError("Diagnostic execution requires H0-H5 study arms")
     options = {
         k: v
         for k, v in vars(args).items()
@@ -105,7 +126,9 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
         manifest.update(status="planned", phase="plan")
         return
     if not args.confirm_synthetic or (
-        args.action == "run" and plan.profile != "pilot" and not args.allow_large
+        args.action == "run"
+        and plan.profile in ("standard", "extended")
+        and not args.allow_large
     ):
         raise kg.Blocked(
             "Confirm synthetic use and explicitly opt in for larger workloads."
@@ -296,6 +319,9 @@ def run_study(args, root, manifest, plans, groups, base, device, service):
     )
     if args.resume:
         recovery.load()
+    if recovery.diagnostic:
+        manifest["actual_calls"] = recovery.actual_calls
+        manifest["max_completion_calls"] = manifest["budget"]["max_calls"]
     if args.resume_from:
         recovery.load(args.resume_from)
         for qid in set().union(*(set(items) for items in recovery.records.values())):

@@ -34,3 +34,14 @@
 - **Interpretation:** Implementation success is not evidence of improved live accuracy.
 - **Remaining limitations:** No live GPU experiment was run.
 - **Next decision:** Run the smallest Kaggle diagnostic, then register its sanitized archive.
+
+### Phase 3H corrective implementation
+- **Research question:** Can the advertised diagnostic profile execute from the notebook through the existing study/export pipeline?
+- **Motivation:** Independent audit reproduced a notebook profile guard failure and confirmed H0-H5 were constants only, not a runnable design.
+- **Change:** Added a five-scenario diagnostic dataset profile, H0-H5 study plans, verifier-derived H2/H4/H5 outputs from three base generations, CLI parser support, compatible checkpoint recovery and exportable typed egress reasons.
+- **Hypothesis:** Reusing in-memory outputs will keep the study maximum at 75 generation calls while retaining all three aggregation replays without extra calls.
+- **Configuration:** Offline mocked model endpoint and retrieval execution; real Study orchestration, client routing, verifiers, aggregation, reporting and ZIP export.
+- **Measured result:** Mocked execution completed 75 generation attempts across three generation configurations; verifier and aggregation replay added zero attempts. A synthetic copied-source response exported as `complete_source_overlap`. Checkpoint recovery restored 30 arm-query records without repeat generation; the exhausted 75-call budget blocked further attempts.
+- **Interpretation:** The runtime integration is executable under offline mocks; no claim is made about live Qwen behavior or answer quality.
+- **Remaining limitations:** Failed diagnostic runs that consume the call cap require review and a new explicitly authorized run; automatic retries cannot exceed the 75-call identity budget. Synthetic fixture scope, heuristic verification, shared generator and no live Kaggle validation remain.
+- **Next decision:** Run a confirmed Kaggle diagnostic only after reviewing the verified plan and environment preflight.

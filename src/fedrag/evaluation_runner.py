@@ -123,7 +123,7 @@ def local_scores(
             return retrieval, None
         error = classify(metric)
         row = {
-            k: metric[k]
+            k: metric.get(k)
             for k in (
                 "client",
                 "completion_attempts",
@@ -135,6 +135,7 @@ def local_scores(
                 "query_bytes",
                 "response_bytes",
                 "egress_valid",
+                "egress_reason",
             )
         }
         row.update(
@@ -164,6 +165,8 @@ def local_scores(
                 budget_tokens=metric.get("budget_tokens"),
                 verifier_rejected=metric.get("verifier_rejected"),
                 verifier_s=metric.get("verifier_s"),
+                improved_verifier_rejected=metric.get("improved_verifier_rejected"),
+                improved_verifier_reason=metric.get("improved_verifier_reason"),
             )
         if error or packet is None:
             return retrieval, row
@@ -253,6 +256,8 @@ def evaluate_one(
     manifest: dict,
     paired: dict | None = None,
     invocation: dict | None = None,
+    derived: dict[str, Plan] | None = None,
+    call_callback: Callable[[int], None] | None = None,
 ) -> dict:
     q = g.queries[n]
     packets: list[Packet] = []
@@ -260,6 +265,13 @@ def evaluate_one(
 
     def send(i: int, _: int, wire: bytes, metrics: dict) -> bytes:
         try:
+            if (
+                invocation is not None
+                and invocation.get("max_completion_calls") is not None
+                and invocation["actual_calls"]
+                >= invocation["max_completion_calls"]
+            ):
+                raise RuntimeError("Completion-call budget exhausted")
             response = staged.local_response(
                 p,
                 path,
@@ -268,8 +280,10 @@ def evaluate_one(
                 wire,
                 metrics,
                 study=bool(plan.arm),
-                grounded=plan.arm in {"E1", "E2", "E3", "E4"},
+                grounded=plan.arm
+                in {"E1", "E2", "E3", "E4", "H1", "H2", "H3", "H4", "H5"},
                 screen=plan.screen,
+                verify_both=bool(plan.arm and plan.arm.startswith("H")),
             )
         except staged.RejectedPacket as exc:
             if exc.reason in ("unknown_citation", "citation_ownership_failure"):
@@ -277,7 +291,10 @@ def evaluate_one(
             raise
         finally:
             if invocation is not None:
-                invocation["actual_calls"] += metrics["completion_attempts"]
+                attempts = metrics["completion_attempts"]
+                invocation["actual_calls"] += attempts
+                if call_callback and attempts:
+                    call_callback(attempts)
         if metrics.get("prompt_sha256"):
             if (
                 manifest.setdefault("system_prompt_sha256", metrics["prompt_sha256"])
@@ -382,6 +399,17 @@ def evaluate_one(
             paired.update(
                 screened(record, q, packets, g.labels()[q.id] if complete else {}, plan)
             )
+    if derived and paired is not None:
+        truth = g.labels()[q.id] if complete else {}
+        for arm, derived_plan in derived.items():
+            field = (
+                "improved_verifier_rejected"
+                if arm == "H5"
+                else "verifier_rejected"
+            )
+            paired[arm] = screened(
+                record, q, packets, truth, derived_plan, verifier_field=field
+            )
     return record
 
 
@@ -485,7 +513,12 @@ def policies(
 
 
 def screened(
-    record: dict, q: Query, packets: list[Packet], truth: dict, plan: Plan
+    record: dict,
+    q: Query,
+    packets: list[Packet],
+    truth: dict,
+    plan: Plan,
+    verifier_field: str = "verifier_rejected",
 ) -> dict:
     from copy import deepcopy
 
@@ -494,7 +527,7 @@ def screened(
     updated = []
     for pkt in packets:
         row = rows[pkt.client_id]
-        if row["verifier_rejected"]:
+        if row[verifier_field]:
             pkt = pkt.model_copy(update={"claims": []})
             needed = row["abstention_needed"]
             row.update(

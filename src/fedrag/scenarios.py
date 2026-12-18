@@ -12,7 +12,8 @@ from pydantic import Field, model_validator
 from .schema import Document, Query, Strict, digest, words
 
 VERSION = "synthetic-3f-v1"
-COUNTS = {"pilot": 1, "standard": 5, "extended": 10}
+COUNTS = {"diagnostic": 1, "pilot": 1, "standard": 5, "extended": 10}
+DIAGNOSTIC_SCENARIOS = ("S01", "S02", "S06", "S11", "S14")
 # + designated reference, - incompatible local record, . irrelevant, 0 empty,
 # L/R two different edges of the route graph.
 DESIGNS = {
@@ -35,7 +36,7 @@ DESIGNS = {
 
 
 class Plan(Strict):
-    profile: Literal["pilot", "standard", "extended"]
+    profile: Literal["diagnostic", "pilot", "standard", "extended"]
     per_category: int
     seeds: list[int] = Field(min_length=1, max_length=20)
     clients: Literal[5] = 5
@@ -45,7 +46,10 @@ class Plan(Strict):
     chunk: int = Field(ge=60, le=512, default=180)
     overlap: int = Field(ge=0, default=30)
     min_support: int = Field(ge=1, le=5, default=2)
-    arm: Literal["E0", "E1", "E2", "E3", "E4", "IR"] | None = None
+    arm: Literal[
+        "E0", "E1", "E2", "E3", "E4", "IR", "H0", "H1", "H2", "H3", "H4", "H5"
+    ] | None = None
+    scenarios: list[str] | None = None
     replay: bool = False
     screen: bool = False
     compare: bool = False
@@ -60,6 +64,14 @@ class Plan(Strict):
             or len(set(self.seeds)) != len(self.seeds)
             or any(not 0 <= s < 2**32 for s in self.seeds)
             or (self.profile != "extended" and len(self.seeds) != 1)
+            or (
+                self.profile == "diagnostic"
+                and tuple(self.scenarios or ()) != DIAGNOSTIC_SCENARIOS
+            )
+            or (
+                self.profile != "diagnostic"
+                and self.scenarios is not None
+            )
             or (self.retrieval_only and self.ablate)
             or (self.arm and self.ablate)
             or (self.screen and self.arm != "E1")
@@ -133,10 +145,11 @@ def hashed(value: object) -> str:
 
 def generate(plan: Plan, root: Path) -> list[Group]:
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    scenarios = plan.scenarios or tuple(DESIGNS)
     return [
         _group(root, scenario, seed, variant, plan.per_category)
         for seed in plan.seeds
-        for scenario in DESIGNS
+        for scenario in scenarios
         for variant in range(2 if scenario == "S12" else 1)
     ]
 
@@ -252,6 +265,7 @@ def estimate(plan: Plan, groups: list[Group]) -> dict:
     )
     return dict(
         version=VERSION,
+        profile=plan.profile,
         dataset_sha256=hashed([VERSION, *[g.fingerprint for g in groups]]),
         categories=len(DESIGNS),
         groups=len(groups),

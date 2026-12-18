@@ -18,8 +18,56 @@ from .schema import digest
 def design(
     profile: str, root: Path, arms: list[str], replay: bool, compare: bool
 ) -> tuple[dict[str, Plan], list[Group], dict]:
-    if profile not in ("pilot", "standard") or not arms or len(set(arms)) != len(arms):
+    if not arms or len(set(arms)) != len(arms):
         raise ValueError("Invalid study")
+    if profile == "diagnostic":
+        expected = ["H0", "H1", "H2", "H3", "H4", "H5"]
+        if sorted(arms) != expected or replay is False:
+            raise ValueError("Diagnostic requires H0-H5 and aggregation replay")
+        plans = {
+            arm: Plan.read(
+                "diagnostic",
+                arm=arm,
+                k=5 if arm in ("H3", "H4", "H5") else 1,
+                replay=True,
+            )
+            for arm in expected
+        }
+        groups = generate(plans["H0"], root / "fixtures")
+        budget = estimate(plans["H0"], groups)
+        generation_configs = 3
+        one_config_calls = budget["max_calls"]
+        planned_calls = len(groups) * plans["H0"].clients * generation_configs
+        budget.update(
+            estimated_seconds=round(
+                budget["estimated_seconds"]
+                + (generation_configs - 1) * one_config_calls * 2.042,
+                1,
+            ),
+            estimated_prompt_tokens=(
+                budget["estimated_prompt_tokens"] * generation_configs
+            ),
+            estimated_completion_tokens=(
+                budget["estimated_completion_tokens"] * generation_configs
+            ),
+            completion_cap=planned_calls * 256,
+        )
+        budget.update(
+            arms=expected,
+            generation_arms=["H0", "H1", "H3"],
+            verifier_arms=["H2", "H4", "H5"],
+            generation_configs=generation_configs,
+            split="diagnostic-development",
+            study_completion_calls=planned_calls,
+            max_calls=planned_calls,
+            generation_routes=planned_calls,
+            verifier_replay_calls=0,
+            aggregation_replay_calls=0,
+            maximum_additional_calls_after_replay=0,
+        )
+        return plans, groups, budget
+    if profile not in ("pilot", "standard") or any(a.startswith("H") for a in arms):
+        raise ValueError("Invalid study profile or arm")
     if ("IR" in arms and len(arms) > 1) or ("E4" in arms and "E1" not in arms):
         raise ValueError("Invalid paired arms")
     plans = {}
@@ -76,7 +124,7 @@ def contracts(plans: dict[str, Plan]) -> dict:
     for arm, p in plans.items():
         if p.retrieval_only:
             continue
-        grounded = arm != "E0"
+        grounded = arm not in ("E0", "H0")
         system = system_prompt(
             generation_schema(True),
             synthesis=False,
@@ -105,26 +153,66 @@ class Study:
         self.records: dict[str, dict] = {arm: {} for arm in plans}
         folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         header = folder / "identity.json"
-        if header.exists() and json.loads(header.read_text()) != {
-            "signature": signature
-        }:
-            raise ValueError("Incompatible study")
-        atomic(header, dict(signature=signature))
+        self.diagnostic = set(plans) == {"H0", "H1", "H2", "H3", "H4", "H5"}
+        self.actual_calls = 0
+        if header.exists():
+            identity = json.loads(header.read_text())
+            if identity.get("signature") != signature:
+                raise ValueError("Incompatible study")
+            self.actual_calls = identity.get("actual_calls", 0)
+            if type(self.actual_calls) is not int or self.actual_calls < 0:
+                raise ValueError("Invalid study call counter")
+        self._write_identity()
+
+    def _write_identity(self) -> None:
+        atomic(
+            self.folder / "identity.json",
+            dict(signature=self.signature, actual_calls=self.actual_calls),
+        )
+
+    def _record_calls(self, count: int, manifest: dict) -> None:
+        self.actual_calls += count
+        manifest["actual_calls"] = self.actual_calls
+        self._write_identity()
 
     def envelope(self, data: dict) -> dict:
-        return dict(signature=self.signature, records=data, digest=hashed(data))
+        return dict(
+            signature=self.signature,
+            actual_calls=self.actual_calls,
+            records=data,
+            digest=hashed(data),
+        )
 
     def load(self, source: Path | None = None) -> None:
         for path in [source] if source else sorted(self.folder.glob("S*.json")):
             data = json.loads(path.read_bytes())
             records = data["records"]
-            if data != self.envelope(records) or set(records) != set(self.plans):
+            required_keys = {"signature", "records", "digest"}
+            allowed_keys = required_keys | {"actual_calls"}
+            if (
+                not required_keys <= set(data)
+                or set(data) - allowed_keys
+                or data["signature"] != self.signature
+                or data["digest"] != hashed(records)
+                or set(records) != set(self.plans)
+                or (self.diagnostic and "actual_calls" not in data)
+            ):
                 raise ValueError("Incompatible checkpoint")
+            if self.diagnostic:
+                used = data["actual_calls"]
+                if type(used) is not int or used < 0:
+                    raise ValueError("Invalid checkpoint call counter")
+                self.actual_calls = max(self.actual_calls, used)
             for arm, items in records.items():
                 for qid, r in items.items():
                     validate(qid, r, self.plans[arm], self.allowed)
-                    if r["query"]["complete"]:
+                    if r["query"]["complete"] or self.diagnostic:
                         self.records[arm].setdefault(qid, r)
+        if self.diagnostic:
+            maximum = len(self.allowed) * self.plans["H0"].clients * 3
+            if self.actual_calls > maximum:
+                raise ValueError("Checkpoint exceeds diagnostic completion-call budget")
+            self._write_identity()
         if (
             "E4" in self.plans
             and self.records["E1"].keys() != self.records["E4"].keys()
@@ -160,10 +248,29 @@ class Study:
         pending = [
             g
             for g in self.groups
-            if any(q.id not in d for q in g.queries for d in self.records.values())
+            if any(
+                not d.get(q.id, {}).get("query", {}).get("complete")
+                for q in g.queries
+                for d in self.records.values()
+            )
         ]
         if not pending:
             return
+        call_limit = int(
+            manifest.get(
+                "max_completion_calls",
+                len(self.allowed) * plans["H0"].clients * 3
+                if self.diagnostic
+                else 2**31,
+            )
+        )
+        if self.diagnostic:
+            manifest["actual_calls"] = self.actual_calls
+            manifest["max_completion_calls"] = call_limit
+            if self.actual_calls >= call_limit:
+                raise RuntimeError(
+                    "Diagnostic completion-call budget exhausted; no routes re-executed."
+                )
         deepest = max(plans.values(), key=lambda p: p.k)
         profiles = runner.profiles(base, deepest, pending)
         start = time.perf_counter()
@@ -187,11 +294,75 @@ class Study:
             for g in pending:
                 stage = data["stages"][g.name]
                 for n, q in enumerate(g.queries):
+                    if set(plans) == {"H0", "H1", "H2", "H3", "H4", "H5"}:
+                        for arm in ("H0", "H1", "H3"):
+                            if self.records[arm].get(q.id, {}).get("query", {}).get(
+                                "complete"
+                            ):
+                                continue
+                            p = plans[arm]
+                            profile = runner.profiles(base, p, [g])[g.name]
+                            paired_h: dict = {}
+                            derived_plans = (
+                                {"H2": plans["H2"]}
+                                if arm == "H1"
+                                else (
+                                    {"H4": plans["H4"], "H5": plans["H5"]}
+                                    if arm == "H3"
+                                    else {}
+                                )
+                            )
+                            try:
+                                result = runner.evaluate_one(
+                                    profile,
+                                    p,
+                                    g,
+                                    root / g.name,
+                                    stage,
+                                    n,
+                                    manifest["contracts"].get(arm, {}),
+                                    paired_h,
+                                    manifest,
+                                    derived=derived_plans,
+                                    call_callback=(
+                                        lambda count: self._record_calls(count, manifest)
+                                        if self.diagnostic
+                                        else None
+                                    ),
+                                )
+                            finally:
+                                if self.diagnostic:
+                                    manifest["actual_calls"] = self.actual_calls
+                            result["index"] = (
+                                [
+                                    {
+                                        k: r[k]
+                                        for k in (
+                                            "client",
+                                            "documents",
+                                            "ingest_s",
+                                            "build_s",
+                                        )
+                                    }
+                                    for r in stage["receipts"]
+                                ]
+                                if n == 0
+                                else []
+                            )
+                            self.records[arm][q.id] = result
+                            for derived_arm, derived_result in paired_h.items():
+                                derived_result["index"] = result["index"]
+                                self.records[derived_arm][q.id] = derived_result
+                            self.save(q.id)
+                            progress(arm, g.scenario)
+                        continue
                     for arm, p in plans.items():
-                        if arm == "E4" or q.id in self.records[arm]:
+                        if arm == "E4" or self.records[arm].get(q.id, {}).get(
+                            "query", {}
+                        ).get("complete"):
                             continue
                         profile = runner.profiles(base, p, [g])[g.name]
-                        paired: dict = {}
+                        paired_e: dict = {}
                         result = runner.evaluate_one(
                             profile,
                             p,
@@ -200,7 +371,7 @@ class Study:
                             stage,
                             n,
                             manifest["contracts"].get(arm, {}),
-                            paired,
+                            paired_e,
                             manifest,
                         )
                         result["index"] = (
@@ -220,8 +391,8 @@ class Study:
                             else []
                         )
                         self.records[arm][q.id] = result
-                        if paired:
-                            paired["index"] = result["index"]
-                            self.records["E4"][q.id] = paired
+                        if paired_e:
+                            paired_e["index"] = result["index"]
+                            self.records["E4"][q.id] = paired_e
                         self.save(q.id)
                         progress(arm, g.scenario)

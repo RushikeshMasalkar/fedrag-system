@@ -25,7 +25,7 @@ from .generation import (
     schema_fingerprint,
     system_prompt,
 )
-from .grounding import fit, verified
+from .grounding import fit, verified, verify_evidence_v2
 from .retrieval import Encoder, Store, checksum
 from .schema import Document, Packet, Query, Settings, Strict, digest, models
 
@@ -287,6 +287,7 @@ def local_response(
     study: bool = False,
     grounded: bool = False,
     screen: bool = False,
+    verify_both: bool = False,
 ) -> bytes:
     """The service boundary for a future isolated silo implementation."""
     i = receipt["client"]
@@ -353,10 +354,14 @@ def local_response(
                 return result
 
         packet = Silo(i, store, generate).answer(q, rows)
-        if screen:
+        if screen or verify_both:
             start = time.perf_counter()
             metrics["verifier_rejected"] = not verified(q.query, packet, rows)
             metrics["verifier_s"] = time.perf_counter() - start
+        if verify_both:
+            result = verify_evidence_v2(q.query, packet, rows)
+            metrics["improved_verifier_rejected"] = not result["accepted"]
+            metrics["improved_verifier_reason"] = result["reason"]
         if any(
             store.resolve(h) is None for claim in packet.claims for h in claim.sources
         ):

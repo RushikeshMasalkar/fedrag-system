@@ -1,0 +1,18 @@
+profile: diagnostic
+per_category: 1
+seeds:
+  - 42
+clients: 5
+retrieval: hybrid
+k: 1
+candidates: 20
+chunk: 180
+overlap: 30
+min_support: 2
+scenarios:
+  - S01
+  - S02
+  - S06
+  - S11
+  - S14
+replay: true

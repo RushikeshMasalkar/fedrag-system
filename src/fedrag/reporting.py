@@ -13,11 +13,11 @@ from .figures import figures
 from .scenarios import Group, Plan, hashed
 
 FIELDS = set(
-    """shown_hit requested_k effective_k budget_tokens verifier_rejected verifier_s local_f1 policy votes_required policy_specific_ok policy_abstention_needed client documents build_s ingest_s method retrieval_s dense_s bm25_s fusion_s
+    """shown_hit requested_k effective_k budget_tokens verifier_rejected improved_verifier_rejected verifier_s local_f1 policy votes_required policy_specific_ok policy_abstention_needed client documents build_s ingest_s method retrieval_s dense_s bm25_s fusion_s
 gold_count retrieved empty available selected_hits hit precision mrr hits1 hits3 hits5
 recall1 recall3 recall5 ndcg ndcg5 completion_attempts completion_responses prompt_tokens
 completion_tokens completion_s generation_stage_s query_bytes response_bytes egress_valid
-failure egress_reason valid has_evidence locally_answerable structured citation_valid abstain answered
+failure egress_reason improved_verifier_reason valid has_evidence locally_answerable structured citation_valid abstain answered
 local_em abstention_needed correct_abstain incorrect_abstain unsupported claim_supported
 citation_count relevant_citations citation_coverage citation_relevance contributed
 threshold aggregation_s answerable em f1 selective_correct policy_ok expected_conflict
@@ -56,6 +56,28 @@ def validate(key: str, record: dict, plan: Plan, allowed: set[str]) -> None:
                 if field == "method" and value in plan.methods():
                     continue
                 if field == "failure" and value in ERRORS:
+                    continue
+                if field == "egress_reason" and value in {
+                    "unknown_citation",
+                    "citation_ownership_failure",
+                    "complete_source_overlap",
+                    "excessive_sequence_overlap",
+                    "normalized_source_overlap",
+                    "invalid_packet_schema",
+                    "disclosure_limit_exceeded",
+                    "invalid_claim",
+                    "other_egress_rejection",
+                }:
+                    continue
+                if field == "improved_verifier_reason" and value in {
+                    "empty_abstention",
+                    "empty_evidence",
+                    "insufficient_support",
+                    "irrelevant_evidence",
+                    "invalid_claim",
+                    "contradictory_evidence",
+                    "supported",
+                }:
                     continue
                 if value is not None and (
                     type(value) not in (int, float, bool) or not math.isfinite(value)
@@ -425,7 +447,7 @@ def export(
 
 def validate_manifest(manifest: dict) -> None:
     public = set(
-        """run_id timestamp phase status plan budget contract template_sha256 schema_sha256
+        """        run_id timestamp phase status plan budget max_completion_calls contract template_sha256 schema_sha256
         system_prompt_sha256 encoder encoder_revision threads workers max_tokens git_commit
         dependencies platform python lock_sha256 config_sha256 groups setup_s communication
         generation_method resources encoder_files_sha256 generator backend signature resumed

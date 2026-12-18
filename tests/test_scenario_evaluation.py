@@ -1,6 +1,7 @@
 """Test-only synthetic oracle. No model weights, GPU, network or external calls."""
 
 import csv
+import hashlib
 import json
 import re
 import zipfile
@@ -14,10 +15,12 @@ import pytest
 from fedrag import evaluation_runner as runner
 from fedrag import staged
 from fedrag.aggregation import aggregate
+from fedrag.comparison import export_study
 from fedrag.reporting import Recovery, analyze, export, validate
 from fedrag.retrieval import Encoder, Store
 from fedrag.scenarios import Plan, estimate, generate
 from fedrag.schema import Packet, Query, Settings
+from fedrag.study import Study, contracts, design
 
 
 @pytest.fixture
@@ -64,6 +67,8 @@ def simulation(tmp_path, monkeypatch):
                 value = text.split()[-1]
         if config["fault"] == "wrong":
             value = "unrelated"
+        if config["fault"] == "copy_once" and len(calls) == 1:
+            value = row["text"]
         source = calls[0] if config["fault"] == "cross" else row["handle"]
         content: dict = dict(
             claims=[dict(key="answer", value=value, sources=[source])] if value else []
@@ -413,3 +418,213 @@ def test_interrupted_before_first_record(tmp_path, monkeypatch):
     summary = analyze_evaluation.verify(archive)
     assert summary["pending"] == 16 and summary["recorded"] == 0
     assert summary["primary"] is summary["generation"] is None
+
+
+def test_phase3h_config_cell_and_cli_builder(tmp_path, monkeypatch):
+    import sys
+
+    book = json.loads(Path("notebooks/FedRAG_Phase3H_Kaggle.ipynb").read_bytes())
+    cell = "".join(book["cells"][1]["source"])
+    assert cell.count("CONFIRM_SYNTHETIC_ONLY =") == 1
+    assignments = re.findall(r"^PROFILE = .*$", cell, flags=re.MULTILINE)
+    assert assignments == ['PROFILE = "diagnostic"']
+    for default in (
+        'MODE = "experiment"',
+        "CLIENTS = 5",
+        "CONFIRM_SYNTHETIC_ONLY = False",
+        "RUN_HELDOUT = False",
+        "ALLOW_LARGE_RUN = False",
+        "REQUIRE_GPU = True",
+    ):
+        assert default in cell
+    monkeypatch.setenv("FEDRAG_SESSION", str(tmp_path / "session"))
+    monkeypatch.setenv("FEDRAG_WORK", str(tmp_path / "work"))
+    with pytest.raises(RuntimeError, match="synthetic-only"):
+        exec(compile(cell, "phase3h-unconfirmed-config", "exec"), {})
+    assert not (tmp_path / "session").exists()
+    cell = cell.replace(
+        "CONFIRM_SYNTHETIC_ONLY = False", "CONFIRM_SYNTHETIC_ONLY = True"
+    )
+    env = {}
+    exec(compile(cell, "phase3h-config", "exec"), env)
+    env["python"] = Path(sys.executable)
+    argv = env["build_evaluation_args"](
+        "run", tmp_path / "report.json", tmp_path / "progress.json"
+    )
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import run_scenario_evaluation as cli
+
+    parsed = cli.parse(argv[2:])
+    assert parsed.profile == "diagnostic"
+    assert parsed.arms == ["H0", "H1", "H2", "H3", "H4", "H5"]
+    assert parsed.replay and parsed.confirm_synthetic
+    assert env["PROFILE"] == "diagnostic" and env["CLIENTS"] == 5
+
+
+def test_phase3h_mocked_end_to_end_and_checkpoint_resume(
+    simulation, tmp_path, monkeypatch
+):
+    _, calls, _, config = simulation
+    config["fault"] = "copy_once"
+    monkeypatch.setattr(staged, "fit", lambda api, s, q, rows, reserve: (rows, 650))
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import run_scenario_evaluation as cli
+
+    args = cli.parse(
+        [
+            "run",
+            "--profile",
+            "diagnostic",
+            "--arms",
+            "H0",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "--replay",
+            "--confirm-synthetic",
+        ]
+    )
+    plans, groups, budget = design(
+        args.profile, tmp_path, args.arms, args.replay, args.compare
+    )
+    assert [g.scenario for g in groups] == ["S01", "S02", "S06", "S11", "S14"]
+    assert sum(len(g.queries) for g in groups) == 5
+    assert budget["max_calls"] == budget["study_completion_calls"] == 75
+    assert budget["verifier_replay_calls"] == budget["aggregation_replay_calls"] == 0
+    assert set(plans) == {"H0", "H1", "H2", "H3", "H4", "H5"}
+    assert {arm: plans[arm].k for arm in plans} == {
+        "H0": 1,
+        "H1": 1,
+        "H2": 1,
+        "H3": 5,
+        "H4": 5,
+        "H5": 5,
+    }
+
+    base = staged.Profile.read(Path("configs/kaggle.yaml"))
+    checkpoint = tmp_path / "diagnostic-checkpoint"
+    root = tmp_path / "run-root"
+    root.mkdir()
+    study = Study(plans, groups, checkpoint, "diagnostic-signature")
+    manifest = dict(
+        run_id="offline-diagnostic",
+        status="partial",
+        phase="complete",
+        actual_calls=0,
+        contracts=contracts(plans),
+        budget=budget,
+    )
+
+    @contextmanager
+    def fake_server():
+        yield
+
+    study.run(base, root, manifest, fake_server, lambda *_: None)
+    assert manifest["actual_calls"] == len(calls) == 75
+    assert all(len(study.records[arm]) == 5 for arm in plans)
+    assert study.records["H0"]["S01-42-0-0"]["generation"][0]["egress_reason"] == (
+        "complete_source_overlap"
+    )
+    archive = export_study(tmp_path / "export", manifest, study)
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+        failures = json.loads(z.read("failures.json"))
+        assert any(
+            route.get("egress_reason") == "complete_source_overlap"
+            for route in failures["routes"]
+        )
+        arms = json.loads(z.read("summary.json"))["arms"]
+        assert set(arms) == {"H0", "H1", "H2", "H3", "H4", "H5"}
+        assert all(arm["planned"] == 5 for arm in arms.values())
+        assert arms["H2"]["inference_source"] == "H1"
+        assert arms["H4"]["inference_source"] == arms["H5"]["inference_source"] == "H3"
+        assert all(
+            set(arm["policies"]) == {"strict", "majority", "supermajority"}
+            for arm in arms.values()
+        )
+        assert all(
+            arms[a]["generation"]["attempts"]
+            == arms[b]["generation"]["attempts"]
+            for a, b in (("H1", "H2"), ("H3", "H4"), ("H3", "H5"))
+        )
+        assert b"PRIVATE_MARKER" not in z.read("failures.json")
+        for line in z.read("SHA256SUMS").decode().splitlines():
+            sha, name = line.split("  ")
+            assert hashlib.sha256(z.read(name)).hexdigest() == sha
+
+    recovered = Study(plans, groups, checkpoint, "diagnostic-signature")
+    recovered.load()
+    before = len(calls)
+    retry_root = tmp_path / "retry-root"
+    retry_root.mkdir()
+    with pytest.raises(RuntimeError, match="budget exhausted"):
+        recovered.run(base, retry_root, manifest, fake_server, lambda *_: None)
+    assert len(calls) - before == 0
+    assert sum(len(items) for items in recovered.records.values()) == 30
+    assert recovered.records["H0"]["S01-42-0-0"]["generation"][0]["egress_reason"] == (
+        "complete_source_overlap"
+    )
+
+
+def test_phase3h_does_not_change_legacy_dataset_sizes(tmp_path):
+    _, groups, budget = design(
+        "diagnostic",
+        tmp_path / "diagnostic",
+        ["H0", "H1", "H2", "H3", "H4", "H5"],
+        True,
+        False,
+    )
+    assert len(groups) == 5 and budget["questions"] == 5
+    pilot = generate(Plan.read("pilot"), tmp_path / "pilot")
+    heldout = generate(Plan.read("standard"), tmp_path / "heldout")
+    assert sum(len(g.queries) for g in pilot) == 16
+    assert sum(len(g.queries) for g in heldout) == 80
+
+
+def test_phase3h_complete_checkpoint_resume_uses_no_generation(
+    simulation, tmp_path, monkeypatch
+):
+    _, calls, _, _ = simulation
+    monkeypatch.setattr(staged, "fit", lambda api, s, q, rows, reserve: (rows, 650))
+    plans, groups, budget = design(
+        "diagnostic",
+        tmp_path,
+        ["H0", "H1", "H2", "H3", "H4", "H5"],
+        True,
+        False,
+    )
+    base = staged.Profile.read(Path("configs/kaggle.yaml"))
+    checkpoint = tmp_path / "checkpoint"
+    root = tmp_path / "first"
+    root.mkdir()
+    study = Study(plans, groups, checkpoint, "complete-diagnostic")
+    manifest = dict(
+        run_id="offline-complete",
+        status="completed",
+        phase="complete",
+        actual_calls=0,
+        max_completion_calls=budget["max_calls"],
+        contracts=contracts(plans),
+        budget=budget,
+    )
+
+    @contextmanager
+    def fake_server():
+        yield
+
+    study.run(base, root, manifest, fake_server, lambda *_: None)
+    assert manifest["actual_calls"] == len(calls) == 75
+    archive = export_study(tmp_path / "completed-export", manifest, study)
+    checkpoint_file = tmp_path / "imported-checkpoint.json"
+    with zipfile.ZipFile(archive) as z:
+        checkpoint_file.write_bytes(z.read("checkpoint.json"))
+    recovered = Study(plans, groups, checkpoint, "complete-diagnostic")
+    recovered.load(checkpoint_file)
+    assert recovered.actual_calls == 75
+    retry_root = tmp_path / "resumed"
+    retry_root.mkdir()
+    recovered.run(base, retry_root, manifest, fake_server, lambda *_: None)
+    assert len(calls) == 75
+    assert all(len(recovered.records[arm]) == 5 for arm in plans)

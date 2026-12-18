@@ -17,4 +17,5 @@ flowchart LR
 - Evidence stays within the originating client; aggregation receives only approved packets.
 - Generation, EgressGuard, local verification and aggregation are distinct stages.
 - Strict conflict veto, majority and supermajority are replay policies, not changes to local model weights.
+- The diagnostic profile selects S01/S02/S06/S11/S14 (one instance each). H0/H1/H3 are the three generation configurations; H2/H4/H5 derive existing/improved verifier decisions from those outputs. Each configuration replays all three aggregation policies without new generation calls (maximum 75 study calls).
 - This is federated inference, not federated model training.

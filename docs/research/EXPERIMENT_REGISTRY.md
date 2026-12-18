@@ -1,8 +1,10 @@
 # Experiment Registry
 
-| Experiment ID | Commit | Dataset | Model | Environment | Retrieval | Contract | Aggregation | Clients | Queries | Succeeded / Planned | Failed | Runtime | Key metrics | Archive | Status |
-|---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| 8fa04b9607794e629fcb8a77f2419c73 | 7df9ab0 | synthetic-3f-v1 | BGE-small / Qwen3-8B Q4_K_M | Kaggle T4 | Hybrid k=1 | V1/V2 investigation | strict | 5 | 16 | 16 / 16 | 0 |  | Recall@5 100% (investigator report) | External supplied ZIP | Recompute required |
-| b57207e616d4484e920176eb0524387a | 7df9ab0 | synthetic-3f-v1 | BGE-small / Qwen3-8B Q4_K_M | Kaggle T4 | Hybrid k=1/3/5 | V1/V2 plus E4 | strict/majority/supermajority replay | 5 | 16 | 57 / 64 combinations | 31 failed routes | 1166.2 s | 31 egress rejections; E3 local EM 97.73% matched | External supplied ZIP | Partial archive |
+| Experiment ID | Verified commit | Dataset fingerprint | Models | Environment | Retrieval / contract | Aggregation | Clients | Queries | Completed / planned | Failed routes | Runtime | Verified headline evidence | Archive SHA-256 |
+|---|---|---|---|---|---|---|---:|---:|---:|---:|---:|---|---|
+| 8fa04b9607794e629fcb8a77f2419c73 (3F) | `83c272b542067246c2266d489bd01524fa6a2bf5` | `synthetic-3f-v1` / `b0ad8941d58bc454519c3a3fadc573c6ef584d40563107c419759eb72b84fba3` | BGE-small revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`; Qwen3-8B Q4_K_M | Linux / Kaggle Tesla T4 / Python 3.11.18 | Hybrid k=1 / direct-answer.v1 | Strict | 5 | 16 | 16 / 16 | 0 | 284.7 s; Recall@5 100%; local EM 90.74%; unsupported local claims 37.18%; abstention recall 7.69%; global EM 33.33% | `57fb1208aa334807f93a5ee6c5a30482d948e6142e8ff7d93b6394009c2896ef` |
+| b57207e616d4484e920176eb0524387a (3G) | `7df9ab0bd5a47403b0efff85f7247140531ab2c2` | `synthetic-3f-v1` / `b0ad8941d58bc454519c3a3fadc573c6ef584d40563107c419759eb72b84fba3` | BGE-small revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`; Qwen3-8B Q4_K_M | Linux / Kaggle Tesla T4 / Python 3.11.18 | Hybrid k=1/3/5 with dense/BM25 retrieval comparison / per-arm V1-V2 | Strict, majority and supermajority replay | 5 | 16 | 57 / 64 arm-query combinations | 31 client routes (7 failed combinations) | 1139.4 s | 312 generation attempts; archive summary reports E3 local EM 97.73% and unsupported claims 36.76% on its matched denominator | `e54cd5ee695ab6c5e1046e534b42e4841bf2bd2ef558d1018efb5184fdd74610` |
+
+Archive durations and configuration values above come from their manifests. Phase 3G includes 31 failed client routes; its metrics are incomplete and must not be interpreted as a complete-case success rate. Historical findings remain limited to synthetic development observations.
 
 Register future experiments with `python3 scripts/register_experiment.py --archive <sanitized.zip> --research-dir docs/research`.
