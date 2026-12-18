@@ -1,5 +1,7 @@
 # Phase 3F metric dictionary · schema v1
 
+The [Phase 3G protocol](ABLATION_PROTOCOL.md) adds matched comparisons, alternative voting denominators and confusion counts. The definitions below apply to the strict reference.
+
 One instance is a seed, scenario, independent corpus version and question number. A route is one client on one instance. S12 contributes two instances per matched pair. Report only complete decisions when scoring global outcomes. A partial, failed or interrupted invocation can still contain usable route observations. Inspect status, planned, recorded, pending, failed and completed before interpreting any averages.
 
 ## Denominators

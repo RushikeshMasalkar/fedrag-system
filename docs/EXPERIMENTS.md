@@ -2,7 +2,7 @@
 
 ## Controlled synthetic evaluation
 
-See the [Phase 3F protocol](MULTI_SCENARIO_EVALUATION.md) and [scoring rules](METRICS.md). Compare retrieval methods on matched client-query pairs and replay support thresholds on identical approved packets. Keep regression, smoke and evaluation costs separate. The first real multi-scenario run is pending.
+See the [Phase 3F protocol](MULTI_SCENARIO_EVALUATION.md) and [scoring rules](METRICS.md). Compare retrieval methods on matched client-query pairs and replay support thresholds on identical approved packets. Keep regression, smoke and evaluation costs separate. See the [historical V1 observations](BASELINE_V2.md) and [Phase 3G paired study](ABLATION_PROTOCOL.md).
 
 For a complete pilot, verify 16 recorded and completed instances, 80 primary retrieval routes and at most 78 attempted completions. The optional paired retrieval sweep produces 240 ranking rows. The three-threshold replay produces 48 decisions when every route succeeds. Inspect any discrepancy before interpreting scores.
 

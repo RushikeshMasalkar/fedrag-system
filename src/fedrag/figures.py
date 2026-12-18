@@ -41,12 +41,18 @@ def _png(svg: Path, height: int) -> bool:
 
 
 def chart(
-    path: Path, title: str, unit: str, rows: list[Row], rate: bool = False
+    path: Path,
+    title: str,
+    unit: str,
+    rows: list[Row],
+    rate: bool = False,
+    *,
+    unit_interval: bool = False,
 ) -> list[Path]:
     if not rows:
         return []
     height = 130 + len(rows) * 34
-    maximum = 1.0 if rate else max(v for _, v, _ in rows) or 1.0
+    maximum = 1.0 if rate or unit_interval else max(v for _, v, _ in rows) or 1.0
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" viewBox="0 0 1000 {height}">',
         '<rect width="100%" height="100%" fill="#f7fafc"/>',

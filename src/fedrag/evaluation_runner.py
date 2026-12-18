@@ -14,7 +14,7 @@ from unittest.mock import patch
 import torch
 
 from . import staged
-from .aggregation import aggregate
+from .aggregation import aggregate, replay, required_votes
 from .evaluation import ranked_metrics, score_answer
 from .retrieval import Encoder, Store, checksum
 from .scenarios import Group, Plan
@@ -95,6 +95,7 @@ def local_scores(
     n: int,
     packet: Packet | None,
     metric: dict | None,
+    study: bool = False,
 ) -> tuple[list[dict], dict | None]:
     i = receipt["client"]
     q = g.queries[n]
@@ -149,6 +150,21 @@ def local_scores(
             if error in ("invalid_citation", "missing_citation")
             else None,
         )
+        if study:
+            depth = metric.get("effective_k")
+            shown = state["handles"][n][:depth] if depth is not None else []
+            row.update(
+                shown_hit=bool(
+                    gold.intersection(store.resolve(h)["doc"] for h in shown)
+                )
+                if gold and depth is not None
+                else None,
+                requested_k=p.settings.k,
+                effective_k=metric.get("effective_k"),
+                budget_tokens=metric.get("budget_tokens"),
+                verifier_rejected=metric.get("verifier_rejected"),
+                verifier_s=metric.get("verifier_s"),
+            )
         if error or packet is None:
             return retrieval, row
         claim = packet.claims[0] if packet.claims else None
@@ -158,6 +174,10 @@ def local_scores(
         cited = {store.resolve(h)["doc"] for h in handles}
         relevant = len(cited & gold)
         correct = bool(claim and target and words(claim.value) == words(target))
+        if study:
+            row["local_f1"] = score_answer(
+                claim.value if claim else "", [target] if target else []
+            )["f1"]
         supported = bool(correct and relevant)
         row.update(
             abstain=packet.abstain,
@@ -231,6 +251,8 @@ def evaluate_one(
     stage: dict,
     n: int,
     manifest: dict,
+    paired: dict | None = None,
+    invocation: dict | None = None,
 ) -> dict:
     q = g.queries[n]
     packets: list[Packet] = []
@@ -239,19 +261,33 @@ def evaluate_one(
     def send(i: int, _: int, wire: bytes, metrics: dict) -> bytes:
         try:
             response = staged.local_response(
-                p, path, stage["receipts"][i], n, wire, metrics
+                p,
+                path,
+                stage["receipts"][i],
+                n,
+                wire,
+                metrics,
+                study=bool(plan.arm),
+                grounded=plan.arm in {"E1", "E2", "E3", "E4"},
+                screen=plan.screen,
             )
         except staged.RejectedPacket as exc:
             if str(exc.__cause__) == "unknown citation":
                 metrics["fault"] = "invalid_citation"
             raise
+        finally:
+            if invocation is not None:
+                invocation["actual_calls"] += metrics["completion_attempts"]
         if metrics.get("prompt_sha256"):
             if (
                 manifest.setdefault("system_prompt_sha256", metrics["prompt_sha256"])
                 != metrics["prompt_sha256"]
             ):
                 raise ValueError("Prompt changed")
-        packets.append(Packet.model_validate_json(response))
+        approved = Packet.model_validate_json(response)
+        if plan.arm and any(not words(c.value) for c in approved.claims):
+            raise staged.StructuredOutputError("invalid_structured_output")
+        packets.append(approved)
         return response
 
     start = time.perf_counter()
@@ -272,6 +308,7 @@ def evaluate_one(
             n,
             by_client.get(i),
             None if plan.retrieval_only else report["responses"][i],
+            bool(plan.arm),
         )
         retrieval.extend(ranks)
         if row is not None:
@@ -315,6 +352,10 @@ def evaluate_one(
             bool(row["valid"] and row["completion_attempts"]) for row in local
         )
         query["failed_calls"] = query["completion_attempts"] - query["successful_calls"]
+    if plan.arm:
+        for rank in retrieval:
+            rank["requested_k"] = plan.k
+            rank["effective_k"] = min(rank["retrieved"], plan.k)
     if local and complete:
         truth = g.labels()[q.id]
         for threshold in plan.thresholds():
@@ -331,9 +372,17 @@ def evaluate_one(
             reductions.append(
                 federation(q, packets, answer, truth, local, threshold, elapsed)
             )
-    return dict(
+    record = dict(
         query=query, retrieval=retrieval, generation=local, aggregation=reductions
     )
+    if plan.arm and local:
+        if complete:
+            policies(record, q, packets, truth, plan)
+        if plan.screen and paired is not None:
+            paired.update(
+                screened(record, q, packets, g.labels()[q.id] if complete else {}, plan)
+            )
+    return record
 
 
 def pipeline(
@@ -399,3 +448,86 @@ def pipeline(
                 records[q.id] = result
                 save(q.id)
                 progress(g.scenario, records)
+
+
+def policies(
+    record: dict, q: Query, packets: list[Packet], truth: dict, plan: Plan
+) -> None:
+    minimum = plan.min_support
+    rows = record["aggregation"]
+    for policy in (
+        ["strict", "majority", "supermajority"] if plan.replay else ["strict"]
+    ):
+        if policy != "strict":
+            start = time.perf_counter()
+            answer = replay(q, packets, minimum, policy)
+            elapsed = time.perf_counter() - start
+            rows.append(
+                federation(
+                    q, packets, answer, truth, record["generation"], minimum, elapsed
+                )
+            )
+        r = rows[-1]
+        needed = required_votes(policy, minimum, r["voters"], 5)
+        ideal = required_votes(policy, minimum, truth["relevant"], 5)
+        should_abstain = (truth["conflict"] and policy == "strict") or truth[
+            "supporting"
+        ] < ideal
+        r.update(
+            policy=policy,
+            votes_required=needed,
+            policy_abstention_needed=should_abstain,
+            policy_specific_ok=r["abstain"] if should_abstain else bool(r["em"]),
+            quorum=bool(r["support"]) if policy != "strict" else r["quorum"],
+            unsupported=r["supported_votes"] < needed if r["answered"] else None,
+            accepted_without_support=r["answered"] and r["supported_votes"] < needed,
+        )
+
+
+def screened(
+    record: dict, q: Query, packets: list[Packet], truth: dict, plan: Plan
+) -> dict:
+    from copy import deepcopy
+
+    out = deepcopy(record)
+    rows = out["generation"]
+    updated = []
+    for pkt in packets:
+        row = rows[pkt.client_id]
+        if row["verifier_rejected"]:
+            pkt = pkt.model_copy(update={"claims": []})
+            needed = row["abstention_needed"]
+            row.update(
+                answered=False,
+                abstain=True,
+                local_em=None if needed else False,
+                local_f1=None if needed else 0.0,
+                correct_abstain=True if needed else None,
+                incorrect_abstain=None if needed else True,
+                unsupported=None,
+                claim_supported=None,
+                citation_valid=None,
+                citation_count=0,
+                relevant_citations=0,
+                citation_coverage=None,
+                citation_relevance=None,
+                response_bytes=len(pkt.model_dump_json().encode()),
+            )
+        updated.append(pkt)
+    query = out["query"]
+    query["response_bytes"] = sum(r["response_bytes"] for r in rows)
+    query["communication_bytes"] = query["query_bytes"] + query["response_bytes"]
+    if query["complete"]:
+        start = time.perf_counter()
+        answer = aggregate(q, updated, plan.min_support)
+        elapsed = time.perf_counter() - start
+        query["query_s"] += elapsed - out["aggregation"][0]["aggregation_s"]
+        for row in rows:
+            row["contributed"] = any(
+                row["client"] in c["sources"] for c in answer["claims"]
+            )
+        out["aggregation"] = [
+            federation(q, updated, answer, truth, rows, plan.min_support, elapsed)
+        ]
+        policies(out, q, updated, truth, plan)
+    return out

@@ -10,6 +10,7 @@ import torch
 from pydantic import ValidationError
 
 from . import endpoint
+from .grounding import CONTRACT
 from .privacy import EgressGuard
 from .retrieval import Store
 from .schema import DirectAnswerOutput, Output, Packet, Query, Settings, models
@@ -131,16 +132,22 @@ def reranker(c: Settings):
 
 
 def system_prompt(
-    schema: dict, *, synthesis: bool, direct_answer: bool, qwen: bool
+    schema: dict,
+    *,
+    synthesis: bool,
+    direct_answer: bool,
+    qwen: bool,
+    grounded: bool = False,
 ) -> str:
     template = Path(
-        "prompts", ("synthesis.v1" if synthesis else "local.v2")
+        "prompts",
+        ("synthesis.v1" if synthesis else "grounded.v2" if grounded else "local.v2"),
     ).read_text()
     system = template
     if direct_answer:
         system += (
             "\nDirect-answer contract "
-            + DIRECT_ANSWER_CONTRACT_VERSION
+            + (CONTRACT if grounded else DIRECT_ANSWER_CONTRACT_VERSION)
             + ': return at most one claim with key "answer", or empty claims '
             "when the evidence is insufficient."
         )
@@ -155,10 +162,13 @@ def generator(
     synthesis: bool = False,
     *,
     direct_answer: bool = False,
+    grounded: bool = False,
     local_api: httpx.Client | None = None,
     local_model: str | None = None,
     metrics: dict | None = None,
 ) -> LocalGenerator:
+    if grounded and (not direct_answer or c.generator != "endpoint"):
+        raise ValueError("Grounding requires direct endpoint generation")
     if synthesis and direct_answer:
         raise ValueError("direct-answer contract is not available for synthesis")
     if c.generator == "mock" and not synthesis:
@@ -189,6 +199,7 @@ def generator(
         schema,
         synthesis=synthesis,
         direct_answer=direct_answer,
+        grounded=grounded,
         qwen=remote and "qwen3" in model_id.casefold(),
     )
 
@@ -236,6 +247,8 @@ def generator(
                     metrics[field] = (
                         count if type(count) is int and count >= 0 else None
                     )
+                if res.get("truncated") is True:
+                    raise ValueError("Truncated context")
                 if res.get("model") != model_id:
                     raise ValueError("Unexpected completion model")
             raw = completion_content(res)

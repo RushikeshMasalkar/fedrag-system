@@ -15,12 +15,14 @@ import check_fedrag_kaggle as pilot
 
 from fedrag import kaggle as kg
 from fedrag import staged
+from fedrag.comparison import export_study
 from fedrag.evaluation_runner import pipeline
 from fedrag.generation import generation_schema, system_prompt
 from fedrag.reporting import Recovery, atomic, export
 from fedrag.retrieval import checksum
 from fedrag.scenarios import Plan, estimate, generate, hashed
 from fedrag.schema import digest
+from fedrag.study import Study, contracts, design
 
 
 def parse() -> argparse.Namespace:
@@ -60,6 +62,8 @@ def parse() -> argparse.Namespace:
         "checkpoint",
     ):
         cli.add_argument("--" + key, type=Path)
+    cli.add_argument("--arms", nargs="+", choices=("E0", "E1", "E2", "E3", "E4", "IR"))
+    cli.add_argument("--replay", action="store_true")
     return cli.parse_args()
 
 
@@ -69,9 +73,33 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
         for k, v in vars(args).items()
         if k in Plan.model_fields and k != "profile" and v is not None
     }
-    plan = Plan.read(args.profile, **options)
-    groups = generate(plan, root / "fixtures")
-    budget = estimate(plan, groups)
+    if getattr(args, "arms", None):
+        if (
+            args.seeds
+            or args.ablate
+            or any(
+                getattr(args, k) is not None
+                for k in (
+                    "retrieval",
+                    "min_support",
+                    "k",
+                    "candidates",
+                    "chunk",
+                    "overlap",
+                )
+            )
+            or (args.retrieval_only and args.arms != ["IR"])
+        ):
+            raise ValueError("Use only the frozen arm settings")
+        plans, groups, budget = design(
+            args.profile, root, args.arms, args.replay, args.compare
+        )
+        plan = next(iter(plans.values()))
+        manifest["contracts"] = contracts(plans)
+    else:
+        plan = Plan.read(args.profile, **options)
+        groups = generate(plan, root / "fixtures")
+        budget = estimate(plan, groups)
     manifest.update(plan=plan.model_dump(), budget=budget)
     if args.action == "plan":
         manifest.update(status="planned", phase="plan")
@@ -136,6 +164,13 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
         binary, manifest["backend"] = kg.backend(args.cache, info, False)
     if args.action == "preflight":
         manifest.update(status="completed", phase="preflight")
+        return
+    if getattr(args, "arms", None):
+
+        def service():
+            return kg.serving(binary, model, base.services[0], root, device, manifest)
+
+        run_study(args, root, manifest, plans, groups, base, device, service)
         return
     if not plan.retrieval_only:
         prompt = system_prompt(
@@ -231,6 +266,83 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
     manifest["elapsed_s"] = time.perf_counter() - start
     manifest["archive"] = manifest["run_id"] + ".zip"
     export(args.output / manifest["run_id"], manifest, recovery, groups)
+
+
+def run_study(args, root, manifest, plans, groups, base, device, service):
+    manifest["phase"] = "checkpoint"
+    manifest["config_sha256"] = hashed(
+        [manifest["config_sha256"], {a: p.model_dump() for a, p in plans.items()}]
+    )
+    identity = hashed(
+        [
+            manifest[k]
+            for k in (
+                "git_commit",
+                "config_sha256",
+                "groups",
+                "encoder_files_sha256",
+                "contracts",
+                "schema_sha256",
+                "dependencies",
+                "lock_sha256",
+            )
+        ]
+        + [manifest.get("generator"), kg.COMMIT]
+    )
+    manifest.update(signature=identity, contract="per-arm", actual_calls=0)
+    folder = args.checkpoint or args.cache.parent / "study-checkpoints" / identity
+    recovery = Study(
+        plans, groups, folder if args.resume else folder / manifest["run_id"], identity
+    )
+    if args.resume:
+        recovery.load()
+    if args.resume_from:
+        recovery.load(args.resume_from)
+        for qid in set().union(*(set(items) for items in recovery.records.values())):
+            recovery.save(qid)
+    initial, _ = recovery.counts()
+    manifest["resumed"] = initial
+    start = time.perf_counter()
+    manifest["runner_setup_s"] = start - manifest.pop("_start")
+    total = len(plans) * len(recovery.allowed)
+
+    def progress(arm, scenario):
+        count, ok = recovery.counts()
+        elapsed = time.perf_counter() - start
+        rate = (count - initial) / elapsed
+        data = dict(
+            arm=arm,
+            scenario=scenario,
+            processed=count,
+            total=total,
+            successful=ok,
+            failed=count - ok,
+            percent=round(100 * count / total, 1),
+            elapsed_s=round(elapsed),
+            eta_s=round((total - count) / rate),
+            peak_vram_mib=manifest.get("peak_vram_mib"),
+        )
+        if args.progress:
+            atomic(args.progress, data)
+        else:
+            print(json.dumps(data), flush=True)
+
+    try:
+        with kg.monitor(device, manifest):
+            recovery.run(base, root, manifest, service, progress)
+        manifest.update(
+            status="completed" if recovery.counts()[1] == total else "partial",
+            phase="complete",
+        )
+    except (KeyboardInterrupt, Exception) as exc:
+        manifest.update(
+            status="interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+            reason="Stage interrupted or failed. Check resources and resume.",
+        )
+    manifest.update(
+        elapsed_s=time.perf_counter() - start, archive=manifest["run_id"] + ".zip"
+    )
+    export_study(args.output / manifest["run_id"], manifest, recovery)
 
 
 def main() -> None:

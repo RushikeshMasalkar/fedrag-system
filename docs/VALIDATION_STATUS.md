@@ -1,12 +1,16 @@
 # FedRAG validation checkpoint
 
+## Phase 3G · Offline validation
+
+The full suite passed 148 tests with three dependency warnings, including all 139 prior tests. Ruff and mypy passed. The mocked matched study exercised four generating arms on 16 development questions, one optional verifier replay and three decision policies. It made 312 simulated requests. The CLI recovery test used deliberately incorrect simulated answers to exercise filtering and resumed with zero new requests. These tests check plumbing and scoring. Real Qwen behavior, the live server token-counting endpoints and the held-out results require a [Kaggle run](BASELINE_V2.md).
+
 ## Phase 3F · Offline checkpoint
 
 The full offline suite passed 139 tests with three dependency warnings. The earlier single-query suite covered 126 tests and the initial Phase 3F revision passed 137. Ruff and mypy passed. The [multi-scenario framework](MULTI_SCENARIO_EVALUATION.md) exercised all 15 categories, including both versions of the changed-evidence query. Tests used a tiny encoder, controlled ranking and simulated endpoint responses to check reduction, failed routes, recovery, CSV and ZIP integrity and scoring arithmetic. These checks provide no estimate of live model accuracy.
 
 The test-only policy oracle produced ten exact matches on 15 answerable instances, six abstentions across 16 decisions and three conflicts. It followed the expected policy on all 16 instances. The paired threshold sweep used 78 simulated requests in total. Two empty clients skipped generation. A repeated run restored all 16 records without inference. Additional checks exercised retrieval-only export, interruption before the first query, altered CSV values, unapproved ZIP members and nested metadata rejection.
 
-The original Kaggle result used two temporary fixes. A clean reproduction of the integrated fixes and the first multi-scenario GPU execution are pending.
+The original Kaggle result used two temporary fixes. The investigator subsequently reported successful multi-scenario execution. The corresponding ZIP was unavailable for independent verification.
 
 ## Prior checkpoint
 

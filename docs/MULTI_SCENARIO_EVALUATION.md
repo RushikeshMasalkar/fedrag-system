@@ -1,6 +1,6 @@
 # Phase 3F · Controlled knowledge distributions
 
-How do evidence distribution, disagreement and missing information affect a five-client retrieval and generation system? This study varies clean fictional records. It measures where a local retrieval miss, insufficient support, conflict veto or an execution error changes the global outcome. A previous [single-query pilot](results/KAGGLE_FIVE_CLIENT_PILOT.md) ran with temporary environment fixes. The new notebook checks those fixes and the original outcome before inference. Live Phase 3F results remain pending.
+How do evidence distribution, disagreement and missing information affect a five-client retrieval and generation system? This study varies clean fictional records. It measures where a local retrieval miss, insufficient support, conflict veto or an execution error changes the global outcome. A previous [single-query pilot](results/KAGGLE_FIVE_CLIENT_PILOT.md) ran with temporary environment fixes. The new notebook checks those fixes and the original outcome before inference. The investigator subsequently reported a [completed V1 pilot](BASELINE_V2.md).
 
 ## First execution
 

@@ -45,6 +45,9 @@ class Plan(Strict):
     chunk: int = Field(ge=60, le=512, default=180)
     overlap: int = Field(ge=0, default=30)
     min_support: int = Field(ge=1, le=5, default=2)
+    arm: Literal["E0", "E1", "E2", "E3", "E4", "IR"] | None = None
+    replay: bool = False
+    screen: bool = False
     compare: bool = False
     ablate: bool = False
     retrieval_only: bool = False
@@ -58,6 +61,9 @@ class Plan(Strict):
             or any(not 0 <= s < 2**32 for s in self.seeds)
             or (self.profile != "extended" and len(self.seeds) != 1)
             or (self.retrieval_only and self.ablate)
+            or (self.arm and self.ablate)
+            or (self.screen and self.arm != "E1")
+            or (self.replay and (not self.arm or self.retrieval_only))
         ):
             raise ValueError("Invalid evaluation design")
         return self

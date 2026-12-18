@@ -23,7 +23,9 @@ from .generation import (
     generation_schema,
     generator,
     schema_fingerprint,
+    system_prompt,
 )
+from .grounding import fit, verified
 from .retrieval import Encoder, Store, checksum
 from .schema import Document, Packet, Query, Settings, Strict, digest, models
 
@@ -275,7 +277,16 @@ def verify(p: Profile, run_id: str, root: Path, stage: dict, qs: list[Query]) ->
 
 
 def local_response(
-    p: Profile, root: Path, receipt: dict, number: int, wire: bytes, metrics: dict
+    p: Profile,
+    root: Path,
+    receipt: dict,
+    number: int,
+    wire: bytes,
+    metrics: dict,
+    *,
+    study: bool = False,
+    grounded: bool = False,
+    screen: bool = False,
 ) -> bytes:
     """The service boundary for a future isolated silo implementation."""
     i = receipt["client"]
@@ -300,6 +311,26 @@ def local_response(
         ):
             raise ValueError("Stale citation")
 
+        if study:
+            rows = rows[: p.settings.k]
+            metrics.update(
+                effective_k=None if rows else 0,
+                budget_tokens=None,
+                verifier_rejected=None,
+                verifier_s=None,
+            )
+            if rows:
+                prompt = system_prompt(
+                    generation_schema(True),
+                    synthesis=False,
+                    direct_answer=True,
+                    qwen=True,
+                    grounded=grounded,
+                )
+                with p.services[0].connect() as api:
+                    rows, count = fit(api, prompt, q.query, rows, p.settings.max_tokens)
+                metrics.update(effective_k=len(rows), budget_tokens=count)
+
         def generate(q: str, evidence: list[dict]) -> dict:
             service = p.services[i % len(p.services)] if p.services else None
             with service.connect() if service else endpoint.client() as api:
@@ -307,13 +338,25 @@ def local_response(
                 local = generator(
                     p.settings,
                     direct_answer=True,
+                    grounded=grounded,
                     local_api=api,
                     local_model=model,
                     metrics=metrics,
                 )
-                return local(q, evidence)
+                result = local(q, evidence)
+                if (
+                    study
+                    and (metrics.get("prompt_tokens") or 0) + p.settings.max_tokens
+                    > 2048
+                ):
+                    raise ValueError("Server prompt exceeded reserved budget")
+                return result
 
         packet = Silo(i, store, generate).answer(q, rows)
+        if screen:
+            start = time.perf_counter()
+            metrics["verifier_rejected"] = not verified(q.query, packet, rows)
+            metrics["verifier_s"] = time.perf_counter() - start
         if any(
             store.resolve(h) is None for claim in packet.claims for h in claim.sources
         ):

@@ -13,7 +13,7 @@ from .figures import figures
 from .scenarios import Group, Plan, hashed
 
 FIELDS = set(
-    """client documents build_s ingest_s method retrieval_s dense_s bm25_s fusion_s
+    """shown_hit requested_k effective_k budget_tokens verifier_rejected verifier_s local_f1 policy votes_required policy_specific_ok policy_abstention_needed client documents build_s ingest_s method retrieval_s dense_s bm25_s fusion_s
 gold_count retrieved empty available selected_hits hit precision mrr hits1 hits3 hits5
 recall1 recall3 recall5 ndcg ndcg5 completion_attempts completion_responses prompt_tokens
 completion_tokens completion_s generation_stage_s query_bytes response_bytes egress_valid
@@ -47,6 +47,12 @@ def validate(key: str, record: dict, plan: Plan, allowed: set[str]) -> None:
             if not set(row) <= FIELDS:
                 raise ValueError("Private or unknown metric")
             for field, value in row.items():
+                if (
+                    field == "policy"
+                    and plan.arm
+                    and value in ("strict", "majority", "supermajority")
+                ):
+                    continue
                 if field == "method" and value in plan.methods():
                     continue
                 if field == "failure" and value in ERRORS:
@@ -62,6 +68,13 @@ def validate(key: str, record: dict, plan: Plan, allowed: set[str]) -> None:
     expected = [] if plan.retrieval_only else list(range(5))
     ok = all(r["valid"] and not r["failure"] for r in record["generation"])
     thresholds = plan.thresholds() if expected and ok else []
+    if plan.arm and thresholds:
+        policies = (
+            ["strict", "majority", "supermajority"] if plan.replay else ["strict"]
+        )
+        if [r["policy"] for r in record["aggregation"]] != policies:
+            raise ValueError("Missing policies")
+        thresholds *= len(policies)
     if (
         [r["client"] for r in record["generation"]] != expected
         or ok != record["query"]["complete"]
@@ -129,7 +142,7 @@ def means(rows: list[dict], fields: str) -> dict:
     return result
 
 
-def ratio(num: int, den: int) -> float | None:
+def ratio(num: float, den: int) -> float | None:
     return num / den if den else None
 
 
@@ -243,7 +256,9 @@ def analyze(plan: Plan, groups: list[Group], records: dict) -> tuple[dict, dict]
                 tables[name].extend({**meta, **row} for row in rows)
     queries = tables["query"]
     local = tables["generation"]
-    all_decisions = tables["aggregation"]
+    all_decisions = [
+        r for r in tables["aggregation"] if r.get("policy", "strict") == "strict"
+    ]
     primary = [r for r in all_decisions if r["threshold"] == plan.min_support]
     selected = [r for r in tables["retrieval"] if r["method"] == plan.retrieval]
     tables["scenario"] = []
@@ -336,32 +351,7 @@ def export(
 ) -> Path:
     plan = recovery.plan
     summary, tables = analyze(plan, groups, recovery.records)
-    public = set(
-        """run_id timestamp phase status plan budget contract template_sha256 schema_sha256
-        system_prompt_sha256 encoder encoder_revision threads workers max_tokens git_commit
-        dependencies platform python lock_sha256 config_sha256 groups setup_s communication
-        generation_method resources encoder_files_sha256 generator backend signature resumed
-        runner_setup_s peak_rss_bytes peak_vram_mib peak_gpu_utilization_pct peak_host_used_bytes
-        stage_a_s encoder_load_s retrieval_peak_kib encoder_version server_flags cuda_runtime_api
-        model_load_s vram_growth_mib layers_offloaded layers_offloaded_observed
-        layers_offloaded_expected vram_growth_required_mib gpu_validation_failure elapsed_s
-        archive reason""".split()
-    )
-    if set(manifest) - public:
-        raise ValueError("Unreviewed manifest field")
-    nested = {
-        "backend": "tag commit kind binary binary_sha256 library_sha256 cuda_toolkit compute",
-        "generator": "repo revision filename sha256 size_bytes alias context parallel temperature",
-        "resources": "gpu cpu_capacity cuda_driver_api ram_available_bytes cpu_affinity_count disk_total_bytes disk_free_bytes",
-    }
-    for key, fields in nested.items():
-        if set(manifest.get(key, {})) - set(fields.split()):
-            raise ValueError("Unreviewed runtime field")
-    gpu = manifest.get("resources", {}).get("gpu", {})
-    if set(gpu) - set(
-        "name compute driver total_mib free_mib used_mib utilization_pct".split()
-    ):
-        raise ValueError("Unreviewed device field")
+    validate_manifest(manifest)
     folder.mkdir(parents=True, exist_ok=False)
     allowed = []
 
@@ -431,3 +421,32 @@ def export(
         for file in allowed:
             z.write(file, file.relative_to(folder))
     return archive
+
+
+def validate_manifest(manifest: dict) -> None:
+    public = set(
+        """run_id timestamp phase status plan budget contract template_sha256 schema_sha256
+        system_prompt_sha256 encoder encoder_revision threads workers max_tokens git_commit
+        dependencies platform python lock_sha256 config_sha256 groups setup_s communication
+        generation_method resources encoder_files_sha256 generator backend signature resumed
+        runner_setup_s peak_rss_bytes peak_vram_mib peak_gpu_utilization_pct peak_host_used_bytes
+        stage_a_s encoder_load_s retrieval_peak_kib encoder_version server_flags cuda_runtime_api
+        model_load_s vram_growth_mib layers_offloaded layers_offloaded_observed
+        layers_offloaded_expected vram_growth_required_mib gpu_validation_failure elapsed_s
+        archive reason""".split()
+    )
+    if set(manifest) - public:
+        raise ValueError("Unreviewed manifest field")
+    nested = {
+        "backend": "tag commit kind binary binary_sha256 library_sha256 cuda_toolkit compute",
+        "generator": "repo revision filename sha256 size_bytes alias context parallel temperature",
+        "resources": "gpu cpu_capacity cuda_driver_api ram_available_bytes cpu_affinity_count disk_total_bytes disk_free_bytes",
+    }
+    for key, fields in nested.items():
+        if set(manifest.get(key, {})) - set(fields.split()):
+            raise ValueError("Unreviewed runtime field")
+    gpu = manifest.get("resources", {}).get("gpu", {})
+    if set(gpu) - set(
+        "name compute driver total_mib free_mib used_mib utilization_pct".split()
+    ):
+        raise ValueError("Unreviewed device field")

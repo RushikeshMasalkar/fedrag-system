@@ -1,10 +1,16 @@
 # Cross-silo FedRAG
 
+## Phase 3G · Controlled baseline comparison
+
+[Download the V2 Kaggle notebook](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/main/notebooks/FedRAG_Baseline_V2_Kaggle.ipynb) · [First execution](docs/BASELINE_V2.md) · [Ablation protocol](docs/ABLATION_PROTOCOL.md)
+
+The development pilot pairs V1 and grounded V2 on identical queries, varies hybrid depth and replays three decision rules. Optional local verification reuses V2 outputs. The separate 80-instance split requires explicit consent. Live V2 performance is unknown.
+
 ## Phase 3F · Multi-scenario evaluation
 
 [Run the Kaggle notebook](notebooks/FedRAG_MultiScenario_Kaggle.ipynb) · [First-run instructions](docs/MULTI_SCENARIO_EVALUATION.md) · [Metric definitions](docs/METRICS.md)
 
-The default pilot covers 15 synthetic categories with 16 query instances, including a matched evidence update. It checks the original parcel regression first and verifies the exported ZIP before offering it for download. Offline tests exercise the evaluation framework. Live multi-scenario results are pending.
+The default pilot covers 15 synthetic categories with 16 query instances, including a matched evidence update. It checks the original parcel regression first and verifies the exported ZIP before offering it for download. Offline tests exercise the evaluation framework. The investigator reported a completed V1 pilot. See [historical observations](docs/BASELINE_V2.md).
 
 The query service combines approved, cited claims. Each client runs retrieval, generation and disclosure checks on site. Flower trains a shared retriever. The default experiment uses a tiny trainable encoder, a synthetic knowledge base and a deterministic local generator. Its answer is **blue**.
 
@@ -13,7 +19,7 @@ The standalone BGE-small and Qwen3-8B checks passed on synthetic inputs. A real 
 ## Run the synthetic pilot
 
 - **Windows / WSL2** — use the [staged LM Studio instructions](#staged-five-client-inference). The Windows memory gate still applies.
-- **Kaggle / Linux** — follow the [setup guide](docs/KAGGLE_SETUP.md) and import the [GPU notebook](notebooks/FedRAG_Kaggle.ipynb). The locked CPU retriever hands off to a loopback CUDA llama.cpp server. One successful real-model synthetic five-client pilot is recorded; a fresh reproduction of the permanent fixes and generalization evaluation remain pending.
+- **Kaggle / Linux** — follow the [setup guide](docs/KAGGLE_SETUP.md) and import the [GPU notebook](notebooks/FedRAG_Kaggle.ipynb). The locked CPU retriever hands off to a loopback CUDA llama.cpp server. See the recorded parcel pilot and the investigator-reported multi-scenario findings above.
 
 ## Run in Ubuntu WSL2
 

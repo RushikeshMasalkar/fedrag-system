@@ -77,3 +77,9 @@ datasets/
 *.parquet
 *.arrow
 *.bin
+
+# Generated evaluation bundles and session recovery state
+fedrag-results/
+study-checkpoints/
+evaluation-checkpoints/
+*.zip

@@ -74,3 +74,39 @@ def route(q: Query, clients: dict, selected: list[int]) -> list[Packet]:
             raise ValueError("unexpected sender")
         packets.append(p)
     return packets
+
+
+def required_votes(policy: str, minimum: int, voters: int, eligible: int) -> int:
+    if policy == "strict":
+        return minimum
+    if policy == "majority":
+        return max(minimum, voters // 2 + 1)
+    if policy == "supermajority":
+        return max(minimum, (2 * eligible + 2) // 3)
+    raise ValueError("Unknown voting policy")
+
+
+def replay(q: Query, packets: list[Packet], minimum: int, policy: str) -> dict:
+    """Five validated direct-answer packets. Preserve observed conflicts even on acceptance."""
+    if {p.client_id for p in packets} != set(range(5)) or any(
+        len(p.claims) > 1
+        or any(c.key != "answer" or not words(c.value) for c in p.claims)
+        for p in packets
+    ):
+        raise ValueError("Incomplete or ambiguous votes")
+    reference = aggregate(q, packets, minimum)
+    if policy == "strict":
+        return reference
+    votes = [p for p in packets if p.claims]
+    threshold = required_votes(policy, minimum, len(votes), 5)
+    groups: dict[tuple[str, ...], list[Packet]] = {}
+    for p in votes:
+        groups.setdefault(tuple(words(p.claims[0].value)), []).append(p)
+    winner = max(groups.values(), key=len, default=[])
+    result = aggregate(q, winner, threshold)
+    result.update(
+        participants=reference["participants"], conflicts=reference["conflicts"]
+    )
+    for claim in result["claims"]:
+        claim["agreement"] = len(winner) / 5
+    return result
