@@ -59,6 +59,29 @@ def test_policy():
             g.approve(data, {H}, [], 0, "q")
 
 
+def test_typed_egress_rejection_categories():
+    guard = EgressGuard(Settings(disclose=True))
+    cases = [
+            (dict(claims=[dict(key="answer", value="violet", sources=["b" * 32])]),
+             "unknown_citation"),
+            (dict(claims=[dict(key="answer", value="one two three four five six seven eight", sources=[H])]),
+             "excessive_sequence_overlap"),
+    ]
+    for data, expected in cases:
+            try:
+                guard.approve(
+                    data,
+                    {H},
+                    ["zero one two three four five six seven eight"],
+                    0,
+                    "q",
+                )
+            except ValueError as exc:
+                assert getattr(exc, "reason").value == expected
+            else:
+                raise AssertionError("Expected egress rejection")
+
+
 def test_config():
     with pytest.raises(ValueError):
         Settings(chunk=10)

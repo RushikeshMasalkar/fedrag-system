@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import time
+from enum import Enum
 from pathlib import Path
 from typing import Protocol
 
@@ -274,6 +275,10 @@ def generator(
 class RejectedPacket(ValueError):
     """A local output failed disclosure policy."""
 
+    def __init__(self, reason: str = "other_egress_rejection"):
+        super().__init__("Local disclosure check failed")
+        self.reason = reason
+
 
 class Silo:
     def __init__(self, i: int, store: Store, generate: LocalGenerator, rank=None):
@@ -300,4 +305,10 @@ class Silo:
                 raw, {r["handle"] for r in rows}, self.store.sources(), self.i, q.id
             )
         except ValueError as exc:
-            raise RejectedPacket("Local disclosure check failed") from exc
+            reason = getattr(exc, "reason", None)
+            safe_reason = (
+                str(reason.value)
+                if isinstance(reason, Enum)
+                else "other_egress_rejection"
+            )
+            raise RejectedPacket(safe_reason) from exc

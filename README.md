@@ -1,5 +1,17 @@
 # Cross-silo FedRAG
 
+## Research documentation workflow
+
+Validated research changes and experiments must update [docs/research/](docs/research/).
+Register a sanitized archive explicitly:
+
+```bash
+python3 scripts/register_experiment.py --archive /path/to/sanitized.zip --research-dir docs/research
+```
+
+Use `--dry-run` to preview a row. The script rejects unsafe archive paths, never executes archive
+content and avoids duplicate run IDs. Keep private evidence and raw model outputs outside Git.
+
 ## Phase 3G · Controlled baseline comparison
 
 [Download the V2 Kaggle notebook](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/main/notebooks/FedRAG_Baseline_V2_Kaggle.ipynb) · [First execution](docs/BASELINE_V2.md) · [Ablation protocol](docs/ABLATION_PROTOCOL.md)

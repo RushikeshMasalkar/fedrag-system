@@ -401,8 +401,17 @@ def coordinate(p: Profile, qs: list[Query], report: dict, send: Callable) -> lis
             ):
                 raise ValueError("Unexpected sender")
             return packet, metric
-        except RejectedPacket:
-            metric.update(egress_valid=False, failure="egress_rejection")
+        except RejectedPacket as exc:
+            failure = (
+                "invalid_citation"
+                if metric.get("fault") == "invalid_citation"
+                else "egress_rejection"
+            )
+            metric.update(
+                egress_valid=False,
+                failure=failure,
+                egress_reason=exc.reason,
+            )
         except StructuredOutputError as exc:
             metric["failure"] = exc.stage
         except (ValueError, RuntimeError, TypeError, KeyError, IndexError):

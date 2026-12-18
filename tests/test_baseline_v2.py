@@ -14,7 +14,7 @@ from fedrag import staged
 from fedrag.aggregation import replay
 from fedrag.comparison import diagnostic, export_study, paired
 from fedrag.generation import generation_schema, system_prompt
-from fedrag.grounding import fit, verified
+from fedrag.grounding import fit, verified, verify_evidence_v2
 from fedrag.schema import Packet, Query
 from fedrag.study import Study, contracts, design
 
@@ -64,6 +64,17 @@ def test_grounded_contract_and_screen():
     assert not check("A123 has an assigned building.")
     assert not verified(Q.query, pkt, [dict(text="West hall A123", handle="1" * 32)])
     assert verified(Q.query, vote(0, ""), [])
+
+
+def test_improved_evidence_verifier():
+    supported = vote(0, "West hall")
+    rows = [dict(text="Hall West hosts course A123.", handle="0" * 32)]
+    assert verify_evidence_v2(Q.query, supported, rows)["accepted"]
+    assert verify_evidence_v2(
+        Q.query, supported, [dict(text="Blue sky over Paris.", handle="0" * 32)]
+    )["reason"] == "irrelevant_evidence"
+    assert verify_evidence_v2(Q.query, vote(0, "West hall"), [])["reason"] == "empty_evidence"
+    assert verify_evidence_v2(Q.query, vote(0, ""), [])["accepted"]
 
 
 def test_whole_passage_budget():

@@ -272,7 +272,7 @@ def evaluate_one(
                 screen=plan.screen,
             )
         except staged.RejectedPacket as exc:
-            if str(exc.__cause__) == "unknown citation":
+            if exc.reason in ("unknown_citation", "citation_ownership_failure"):
                 metrics["fault"] = "invalid_citation"
             raise
         finally:

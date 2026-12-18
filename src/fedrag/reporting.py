@@ -17,7 +17,7 @@ FIELDS = set(
 gold_count retrieved empty available selected_hits hit precision mrr hits1 hits3 hits5
 recall1 recall3 recall5 ndcg ndcg5 completion_attempts completion_responses prompt_tokens
 completion_tokens completion_s generation_stage_s query_bytes response_bytes egress_valid
-failure valid has_evidence locally_answerable structured citation_valid abstain answered
+failure egress_reason valid has_evidence locally_answerable structured citation_valid abstain answered
 local_em abstention_needed correct_abstain incorrect_abstain unsupported claim_supported
 citation_count relevant_citations citation_coverage citation_relevance contributed
 threshold aggregation_s answerable em f1 selective_correct policy_ok expected_conflict
