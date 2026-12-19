@@ -70,3 +70,5 @@ Each study used 75 mocked completions. Both checkpoint reloads added zero.
 These are software checks. No new live experiment has been registered.
 Next, collect the first confirmed diagnostic and compare I2 with I6 before
 deciding whether to authorize the full development pilot.
+
+The reviewed execution commit is `bd38c3d550afa36a618a3cfae1a53ea34969eed3`. The subsequent notebook pin changes no runtime code. Offline validation passed 188 tests (156 existing and 32 new), Ruff and mypy.
