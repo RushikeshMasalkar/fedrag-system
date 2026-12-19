@@ -1,0 +1,13 @@
+protocol: clean-pilot.v1
+experiment: demo-fedprox-v1
+root: local_data/pilot-v1-smoke
+algorithm: fedprox
+clients: 5
+rounds: 2
+fraction: 0.8
+batch: 2
+accumulate: 2
+in_batch: true
+lr: 0.002
+disclose: true
+min_support: 2

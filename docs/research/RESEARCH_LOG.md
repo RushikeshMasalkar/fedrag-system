@@ -87,3 +87,12 @@ member hashes. Recomputed 119/128 observations and 234 calls. The
 [metric audit](METRIC_DEFINITIONS.md) separates fixed and policy-specific
 targets. Freeze I6 for the [planned study](PHASE3J_HELDOUT_PROTOCOL.md).
 Only metadata and simulated endpoints were exercised for J arms.
+
+### 2026-12-19 · Audit and bounded clean integration
+
+Rechecked the pinned J workload and five historical registrations.
+Implemented [clean-pilot.v1](CLEAN_PILOT.md). Local Windows memory was
+below both planning floors. No live model or dataset evaluation occurred.
+The pre-existing notebook Markdown metadata failed whole-tree Ruff.
+Removed code-only fields on Markdown cells and scoped imports in J's
+export cell without changing study settings or runtime pin.

@@ -1,0 +1,16 @@
+protocol: clean-pilot.v1
+experiment: hotpot-small-fedprox-v1
+root: local_data/hotpot-small-fedprox-v1
+dataset: hotpot
+limit: 10
+clients: 5
+strategy: paragraph
+encoder: small
+device: cuda
+algorithm: fedprox
+rounds: 2
+last_layers: 1
+pairs: 4
+batch: 1
+negatives: 2
+contract: retrieval

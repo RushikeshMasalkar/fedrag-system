@@ -19,31 +19,30 @@ from flwr.clientapp import ClientApp
 from flwr.serverapp import ServerApp
 from flwr.serverapp.strategy import FedAvg
 
-from .retrieval import Encoder, Store
+from .optimization import train
+from .pilot import CheckedEncoder, Pilot, configuration
+from .retrieval import Encoder, Store, checksum
 from .schema import Settings
+from .snapshots import (
+    identity,
+    publish,
+    refresh,
+    restore_state,
+    save_model,
+    verify_partition,
+)
 from .training import fit, validate
 
 client = ClientApp()
 server = ServerApp()
 
 
-def restore(e: Encoder, state: dict, version: str | None = None):
-    current = e.state_dict()
-    if state.keys() != current.keys() or any(
-        x.shape != current[k].shape
-        or x.dtype != current[k].dtype
-        or not torch.isfinite(x).all()
-        for k, x in state.items()
-    ):
-        raise ValueError("incompatible weights")
-    e.load_state_dict(state)
-    if version and version != e.version():
-        raise ValueError("checkpoint mismatch")
+restore = restore_state
 
 
 def save(e: Encoder, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(dict(state=e.state_dict(), version=e.version()), path)
+    save_model(e, path, {})
 
 
 def load(e: Encoder, path: Path):
@@ -54,35 +53,69 @@ def load(e: Encoder, path: Path):
 def handle(msg: Message, ctx: Context) -> Message:
     t = time.perf_counter()
     c = (
-        Settings.model_validate_json(str(ctx.run_config["settings"]))
+        (
+            Pilot
+            if "protocol" in json.loads(str(ctx.run_config["settings"]))
+            else Settings
+        ).model_validate_json(str(ctx.run_config["settings"]))
         if "settings" in ctx.run_config
-        else Settings.load(os.environ["FED_CONFIG"])
+        else configuration(os.environ["FED_CONFIG"])
     )
     i = int(
         ctx.node_config["partition-id"]
         if "partition-id" in ctx.node_config
         else os.environ["FED_CLIENT"]
     )
-    cfg = msg.content["config"]
+    cfg = msg.content.config_records["config"]
     torch.manual_seed(c.seed + i + int(str(cfg["round"])))
     if cfg["algorithm"] != c.algorithm or cfg["mu"] != c.mu:
         raise ValueError("round configuration mismatch")
-    e = Encoder(c)
+    e = CheckedEncoder(c) if isinstance(c, Pilot) else Encoder(c)
     restore(
         e,
         msg.content.array_records["arrays"].to_torch_state_dict(),
         str(cfg["version"]),
     )
+    if isinstance(c, Pilot):
+        partition = str(cfg["partition"])
+        if cfg["configuration"] != c.signature() or not 0 <= i < c.clients:
+            raise ValueError("configuration mismatch")
+        verify_partition(c, i, partition)
     store = Store(c.root / str(i), c)
     out = RecordDict()
-    if msg.metadata.message_type == "train":
-        metrics = fit(e, store)
-        out["arrays"] = ArrayRecord(e.state_dict())
-    else:
-        save(e, store.path / "encoder.pt")
-        store.build(e)
-        metrics = validate(store)
-    store.db.close()
+    try:
+        if msg.metadata.message_type == "train":
+            metrics = (
+                train(e, store, c, c.seed + i + int(str(cfg["round"])))
+                if isinstance(c, Pilot)
+                else fit(e, store)
+            )
+            out["arrays"] = ArrayRecord(
+                {
+                    name: p.detach()
+                    for name, p in e.named_parameters()
+                    if p.requires_grad
+                }
+            )
+        elif isinstance(c, Pilot):
+            metrics = refresh(
+                c, i, e, int(str(cfg["round"])), str(cfg["parent"]), partition
+            )
+        else:
+            save(e, store.path / "encoder.pt")
+            store.build(e)
+            metrics = validate(store)
+        out["receipt"] = ConfigRecord(
+            dict(
+                round=cfg["round"],
+                version=cfg["version"],
+                client=i,
+                configuration=cfg["configuration"],
+                partition=cfg["partition"],
+            )
+        )
+    finally:
+        store.db.close()
     metrics["seconds"] = time.perf_counter() - t
     out["metrics"] = MetricRecord(metrics)
     return Message(content=out, reply_to=msg)
@@ -92,11 +125,45 @@ client.train()(handle)
 client.evaluate()(handle)
 
 
+def checked_updates(e: Encoder, replies: list[Message], maximum: int) -> list[Message]:
+    expected = {k: p for k, p in e.named_parameters() if p.requires_grad}
+    valid = []
+    for msg in replies:
+        metrics = msg.content.metric_records["metrics"]
+        count = metrics["num-examples"]
+        if (
+            type(count) is not int
+            or not 0 <= count <= maximum
+            or any(
+                not isinstance(n, (int, float)) or not math.isfinite(n)
+                for n in metrics.values()
+            )
+        ):
+            raise ValueError("invalid training metrics")
+        state = msg.content.array_records["arrays"].to_torch_state_dict()
+        if list(state) != list(expected) or any(
+            t.shape != expected[k].shape
+            or t.dtype != expected[k].dtype
+            or not torch.isfinite(t).all()
+            for k, t in state.items()
+        ):
+            raise ValueError("invalid parameter update")
+        if count:
+            valid.append(msg)
+    if not valid:
+        raise ValueError("no training pairs")
+    return valid
+
+
 def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
     if c.algorithm not in ("fedavg", "fedprox"):
         raise ValueError("select a federated algorithm")
     torch.manual_seed(c.seed)
-    e = Encoder(c)
+    e = CheckedEncoder(c) if isinstance(c, Pilot) else Encoder(c)
+    from .optimization import layers_for_training
+
+    if isinstance(c, Pilot):
+        layers_for_training(e, c)
     rng = random.Random(c.seed)
     if grid is None:
         from flwr.supercore.task_identity import TaskIdentity
@@ -109,12 +176,39 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
             if time.monotonic() > deadline:
                 raise TimeoutError("insufficient nodes")
             time.sleep(1)
-        nodes = sorted(nodes_now)[: c.clients]
+        if len(nodes_now) != c.clients:
+            raise ValueError("unexpected federation membership")
+        nodes = sorted(nodes_now)
     strategy = FedAvg()
-    history = []
+    history: list[dict] = []
+    config_id = c.signature() if isinstance(c, Pilot) else "legacy"
+    partition = (
+        (c.root / "partition.sha256").read_text().strip()
+        if isinstance(c, Pilot)
+        else "legacy"
+    )
+    if isinstance(c, Pilot) and (dest / "history.json").exists():
+        history = json.loads((dest / "history.json").read_text())
+        last = history[-1]
+        if (
+            last["round"] != len(history)
+            or last["configuration"] != config_id
+            or last["partition"] != partition
+            or last["nodes"] != nodes
+            or last.get("execution") != ("grid" if grid is not None else "in-process")
+        ):
+            raise ValueError("incompatible recovery")
+        checkpoint = dest / f"round-{len(history)}.pt"
+        if checksum(checkpoint) != last["checkpoint_sha256"]:
+            raise ValueError("corrupt checkpoint")
+        load(e, checkpoint)
+        if e.version() != last["after"]:
+            raise ValueError("stale checkpoint")
     for r in range(1, c.rounds + 1):
         start = time.perf_counter()
         selected = rng.sample(nodes, math.ceil(c.fraction * len(nodes)))
+        if r <= len(history):
+            continue
         before = e.version()
 
         def send(kind: str, ids: list[int]):
@@ -125,6 +219,9 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
                     "round": r,
                     "algorithm": c.algorithm,
                     "mu": c.mu,
+                    "configuration": config_id,
+                    "partition": partition,
+                    "parent": before,
                 }
             )
             messages = [
@@ -150,34 +247,62 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
                     for m, i in zip(messages, ids)
                 ]
             else:
-                replies = list(grid.send_and_receive(messages))
+                replies = list(grid.send_and_receive(messages, timeout=300))
             if (
                 {m.metadata.src_node_id for m in replies} != set(ids)
                 or len(replies) != len(ids)
                 or any(m.has_error() for m in replies)
             ):
                 raise RuntimeError("missing client")
-            size = sum(
-                record.count_bytes()
-                for m in messages + replies
-                for record in m.content.values()
-            )
-            return replies, size
+            sites = set()
+            for m in replies:
+                receipt = m.content["receipt"]
+                if (
+                    any(
+                        receipt[k] != config[k]
+                        for k in ("round", "version", "partition", "configuration")
+                    )
+                    or receipt["client"] in sites
+                    or type(receipt["client"]) is not int
+                    or not 0 <= int(str(receipt["client"])) < c.clients
+                    or (
+                        grid is None
+                        and m.metadata.src_node_id != int(str(receipt["client"])) + 1
+                    )
+                ):
+                    raise ValueError("stale or duplicate reply")
+                sites.add(receipt["client"])
+            if kind == "evaluate" and sites != set(range(c.clients)):
+                raise ValueError("incomplete distribution")
 
-        replies, upload = send("train", selected)
-        valid = [m for m in replies if m.content["metrics"]["num-examples"] > 0]
-        for m in valid:
-            restore(e, m.content["arrays"].to_torch_state_dict())
-        if not valid:
-            raise ValueError("no training pairs")
+            def size(items):
+                return sum(
+                    record.count_bytes() for m in items for record in m.content.values()
+                )
+
+            return replies, size(messages), size(replies)
+
+        replies, down, up = send("train", selected)
+        valid = checked_updates(e, replies, c.pairs)
         t = time.perf_counter()
         aggregated, metrics = strategy.aggregate_train(r, valid)
         if aggregated is None or metrics is None:
             raise RuntimeError("aggregation failed")
-        restore(e, aggregated.to_torch_state_dict())
+        state = e.state_dict()
+        state.update(aggregated.to_torch_state_dict())
+        restore(e, state)
         server_time = time.perf_counter() - t
-        save(e, dest / f"round-{r}.pt")
-        results, download = send("evaluate", nodes)
+        checkpoint = dest / f"round-{r}.pt"
+        save_model(
+            e,
+            checkpoint,
+            identity(c, e, r, before, partition) if isinstance(c, Pilot) else {},
+        )
+        results, dist, ack = (
+            ([], 0, 0)
+            if isinstance(c, Pilot) and c.refresh == "final" and r < c.rounds
+            else send("evaluate", nodes)
+        )
         scores = [
             float(x.content["metrics"]["recall10"])
             for x in results
@@ -189,7 +314,15 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
                 before=before,
                 after=e.version(),
                 loss=metrics["loss"],
-                bytes=upload + download,
+                bytes=up + down + dist + ack,
+                upload_bytes=up + ack,
+                download_bytes=down + dist,
+                execution="grid" if grid is not None else "in-process",
+                configuration=config_id,
+                partition=partition,
+                nodes=nodes,
+                checkpoint_bytes=checkpoint.stat().st_size,
+                checkpoint_sha256=checksum(checkpoint),
                 aggregation_seconds=server_time,
                 round_seconds=time.perf_counter() - start,
                 participation=len(valid) / len(nodes),
@@ -204,14 +337,14 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
                 variance=statistics.pvariance(scores) if scores else None,
             )
         )
-        (dest / "history.json").write_text(json.dumps(history, indent=2))
+        publish(dest / "history.json", history)
     return history
 
 
 @server.main()
 def main(grid, context: Context):
     rounds(
-        Settings.load(os.environ["FED_CONFIG"]),
+        configuration(os.environ["FED_CONFIG"]),
         Path("checkpoints") / str(context.run_id),
         grid,
     )

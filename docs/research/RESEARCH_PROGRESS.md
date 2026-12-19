@@ -34,3 +34,10 @@ development. Independent held-out and real benchmark work remain future stages.
 I6 retained 54/54 supported claims, with 10/15 factual EM and 16/16 strict
 compliance. [Phase 3J](PHASE3J_HELDOUT_PROTOCOL.md) will evaluate new
 instances using the same templates. No live held-out scores are available.
+
+### 2026-12-19 · Clean pilot v1
+
+The [implementation audit](IMPLEMENTATION_AUDIT.md) separates generic,
+staged and frozen execution. A [new pilot](CLEAN_PILOT.md) connects
+trained snapshots to local retrieval, explicit egress and QA scoring.
+Validation uses fixtures. J remains prospective.

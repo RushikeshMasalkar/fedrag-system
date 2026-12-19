@@ -1,0 +1,8 @@
+protocol: clean-pilot.v1
+experiment: nq-answerable-pages-v1
+root: local_data/nq-pages-v1
+dataset: nq
+limit: 10
+clients: 5
+encoder: small
+contract: retrieval

@@ -1,0 +1,17 @@
+protocol: clean-pilot.v1
+experiment: hotpot-context-base-fedavg-v1
+root: local_data/hotpot-base-v1
+dataset: hotpot
+limit: 100
+clients: 5
+strategy: paragraph
+encoder: base
+device: cuda
+algorithm: fedavg
+last_layers: 2
+batch: 2
+accumulate: 4
+pairs: 16
+negatives: 2
+contract: retrieval
+min_support: 2

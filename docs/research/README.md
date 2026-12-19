@@ -32,3 +32,9 @@ Use this entry template in the research log and link supporting findings.
 - Planned, complete, failed and pending counts, original calls and inherited records
 - Eligible numerators, denominators, timings, evidence files and negative results
 - Interpretation, alternatives, uncertainty, limitations and next decision
+
+## Clean pilot v1
+
+See [current status](../../PROJECT_STATUS.md), [audit](IMPLEMENTATION_AUDIT.md),
+[pilot protocol and resource review](CLEAN_PILOT.md) and
+[isolated synthetic fixture](extensions/SYNTHETIC_RESTORE.md).

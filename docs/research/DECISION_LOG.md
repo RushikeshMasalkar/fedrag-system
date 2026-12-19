@@ -16,3 +16,11 @@ preservation, recognizing the small overlapping sample. All three voting
 rules achieved 16/16 against different targets. Freeze strict as the primary
 reference and evaluate all policies against that same target as well as
 their own. Preserve historical fields and compare paired events prospectively.
+
+### 2026-12-19 · Separate trainable pilot
+
+Freeze J intact. Use an opt-in profile, trainable-only returns, exact
+annotated sentences, local single-writer generations and strict missing
+client accounting. Use constrained approval for central selection.
+Defer general composition, distributed recovery claims and any experimental
+optimization until their respective evidence or specifications exist.

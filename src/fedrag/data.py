@@ -183,6 +183,11 @@ def dump(path: Path, items: list[Question]):
 
 
 def prepare(c: Settings, raw=Path("data/raw")):
+    from .partitioning import assignment, isolate, seal, stream_wiki
+    from .pilot import Pilot
+
+    duplicates = 0
+    streamed: dict = {}
     path = raw / c.dataset
     train: list[Question] = []
     docs: list[Document] = []
@@ -196,16 +201,33 @@ def prepare(c: Settings, raw=Path("data/raw")):
     else:
         parser = hotpot if c.dataset == "hotpot" else nq
         suffix = ".json" if c.dataset == "hotpot" else ".jsonl.gz"
-        by_id = {}
+        by_id: dict[str, Document] = {}
         held = []
         for split, target in [("train", train), ("dev", held)]:
             files = sorted(path.glob(split + "*" + suffix))
+            if isinstance(c, Pilot):
+                if (c.dataset == "hotpot" and len(files) != 1) or (
+                    c.dataset == "nq" and len(files) > (1 if split == "train" else 5)
+                ):
+                    raise ValueError("unexpected split shard count")
             if not files:
                 raise FileNotFoundError(split)
             for file in files:
                 for ds, q in parser(file, c.limit):
                     target.append(q)
-                    by_id.update({d.id: d for d in ds})
+                    if isinstance(c, Pilot) and c.wiki_documents:
+                        continue
+                    for d in ds:
+                        if isinstance(c, Pilot):
+                            if c.dataset == "hotpot":
+                                d.text = "\n\n".join(
+                                    " ".join(x.split()) for x in d.metadata["sentences"]
+                                )
+                            if d.id in by_id:
+                                if by_id[d.id] != d:
+                                    raise ValueError("conflicting document versions")
+                                duplicates += 1
+                        by_id[d.id] = d
         if c.dataset == "hotpot" and c.fullwiki:
             if not any((path / "wiki").rglob("*.bz2")):
                 raise FileNotFoundError("missing processed wiki")
@@ -214,6 +236,8 @@ def prepare(c: Settings, raw=Path("data/raw")):
         docs = list(by_id.values())
     if not held:
         raise ValueError("no evaluation questions")
+    if isinstance(c, Pilot):
+        train = list(isolate(train, held))
     excluded = {tuple(words(q.query)) for q in held}
     ids = {q.id for q in held}
     train = [
@@ -224,27 +248,54 @@ def prepare(c: Settings, raw=Path("data/raw")):
     train = [q for q in train if int(oid(" ".join(words(q.query))), 16) % 10 != 0]
     if c.baseline == "central":
         c = c.model_copy(update={"clients": 1})
-    mapping = allocate(docs, c) if docs else {}
+    mapping = (
+        assignment(docs, held, c)
+        if isinstance(c, Pilot)
+        else allocate(docs, c)
+        if docs
+        else {}
+    )
     root = c.root
     if root.exists() and any(root.iterdir()):
         raise FileExistsError("choose a fresh local root")
     root.mkdir(parents=True, exist_ok=True)
     dump(root / "held.json", held)
+    if isinstance(c, Pilot) and c.wiki_documents:
+        needed = {d for q in train + validation + held for d in q.gold}
+        streamed = stream_wiki(c, path / "wiki", needed)
+        mapping = streamed["mapping"]
+        duplicates = streamed["duplicates"]
     counts = []
     for i in range(c.clients):
         s = Store(root / str(i), c)
-        if names:
+        if streamed:
+            local = {k for k, v in mapping.items() if v == i}
+        elif names:
             s.ingest(beir(path / "corpora" / names[i] / "corpus.jsonl", c.limit))
         else:
             s.ingest(d for d in docs if mapping[d.id] == i)
-        local = {r[0] for r in s.db.execute("SELECT id FROM docs")}
+        if not streamed:
+            local = {r[0] for r in s.db.execute("SELECT id FROM docs")}
+        ids_hash = hashlib.sha256()
+        for (key,) in s.db.execute("SELECT id FROM docs ORDER BY id"):
+            ids_hash.update(key.encode())
         pairs = [
-            q.model_copy(update={"gold": sorted(local.intersection(q.gold))})
+            q.model_copy(
+                update={
+                    "gold": sorted(local.intersection(q.gold)),
+                    "facts": [(d, n) for d, n in q.facts if d in local],
+                }
+            )
             for q in train
             if local.intersection(q.gold)
         ]
         valid = [
-            q.model_copy(update={"gold": sorted(local.intersection(q.gold))})
+            q.model_copy(
+                update={
+                    "gold": sorted(local.intersection(q.gold)),
+                    "facts": [(d, n) for d, n in q.facts if d in local],
+                }
+            )
             for q in validation
             if local.intersection(q.gold)
         ]
@@ -252,19 +303,29 @@ def prepare(c: Settings, raw=Path("data/raw")):
         dump(s.path / "valid.json", valid)
         counts.append(
             dict(
-                documents=len(local),
+                documents=s.db.execute("SELECT count(*) FROM docs").fetchone()[0],
                 validation=len(valid),
                 topics=dict(
                     Counter(d.topic or "unlabelled" for d in docs if d.id in local)
                 ),
                 pairs=len(pairs),
-                assignment=digest("".join(sorted(local)).encode()),
+                assignment=ids_hash.hexdigest(),
             )
         )
         s.db.close()
     hashes = {}
     if c.dataset != "demo":
-        for f in path.rglob("*"):
+        inputs = (
+            (
+                f
+                for f in path.iterdir()
+                if f.name.startswith(("train", "dev"))
+                and f.name.endswith((".json", ".jsonl.gz"))
+            )
+            if isinstance(c, Pilot)
+            else path.rglob("*")
+        )
+        for f in inputs:
             if f.is_file():
                 with f.open("rb") as stream:
                     hashes[str(f)] = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -281,5 +342,7 @@ def prepare(c: Settings, raw=Path("data/raw")):
         clients=counts,
         held=digest((root / "held.json").read_bytes()),
     )
+    if isinstance(c, Pilot):
+        seal(c, manifest, docs, mapping, held, duplicates, streamed.get("version"))
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest

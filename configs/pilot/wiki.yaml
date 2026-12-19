@@ -1,0 +1,9 @@
+protocol: clean-pilot.v1
+experiment: hotpot-wiki-prefix-v1
+root: local_data/hotpot-wiki-pilot
+dataset: hotpot
+limit: 10
+wiki_documents: 1000
+strategy: paragraph
+encoder: small
+contract: retrieval

@@ -152,3 +152,11 @@ majority, and four of five for supermajority. Actual unsupported acceptance
 uses the policy quorum on observed voters. A policy can comply while
 violating the fixed reference. Missing denominators stay null. Fixed
 compliance bounds count every missing outcome first as a miss then a hit.
+
+### clean-pilot.v1
+
+[The pilot protocol](CLEAN_PILOT.md) defines local top-k chunk unions,
+micro document and sentence recall, citation relevance and matched
+question statistics. Denominators include missing gold documents and
+exclude failed decisions from conditional outcomes. Pilot results must
+remain separate from synthetic aggregation.v2.

@@ -33,3 +33,10 @@ inability to infer a missing link. The held-out design changes instances
 within shared templates. Scenario clustering and a single shared generator
 limit inferential precision. An interrupted session can lose work since the
 last downloaded progress bundle.
+
+### 2026-12-19 · Bounded QA pilot
+
+[Clean pilot v1](CLEAN_PILOT.md) uses restricted corpora, local serial
+execution and mock validation. No official Fullwiki, FeB4RAG or NQ result,
+live Flower transport, throughput gain or confidentiality guarantee
+follows. A success flag concerns technical completion only.

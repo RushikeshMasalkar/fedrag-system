@@ -48,3 +48,9 @@ J0 and J1 use the historical I0 and I5 paths. J2 and J3 reuse J1 with the
 I6 and I7 checks. The coordinator receives opaque routing IDs. Scenario
 metadata belongs to study orchestration and reporting. New metrics are
 computed from scored decisions after inference. See [freeze](BASELINE_FREEZE.md).
+
+### Clean pilot v1
+
+The [pilot diagram](CLEAN_PILOT.md) shows model distribution, local
+generation, packet-only decisions and trusted scoring. The experimental
+protocol excludes the frozen J execution path.

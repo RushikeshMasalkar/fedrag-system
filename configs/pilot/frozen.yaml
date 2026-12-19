@@ -1,0 +1,13 @@
+protocol: clean-pilot.v1
+experiment: hotpot-context-small-direct-v1
+root: local_data/hotpot-small-v1
+dataset: hotpot
+limit: 10
+clients: 5
+strategy: paragraph
+encoder: small
+device: cuda
+generator: endpoint
+contract: direct
+min_support: 2
+disclose: true
