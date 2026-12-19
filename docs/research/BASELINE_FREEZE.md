@@ -13,3 +13,5 @@ Only fixture construction, orchestration and post-decision reporting differ.
 A mismatch blocks execution. Investigate it against the reference revision
 before any new version. Do not refresh hashes to bypass a failure.
 Random citation handles and GPU execution can still vary across builds.
+
+Phase 3J execution revision `3991aa4c2e7e3ba68160cdb600f847d22260468e` is pinned in the subsequent notebook checkpoint.
