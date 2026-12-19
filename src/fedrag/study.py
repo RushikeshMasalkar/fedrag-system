@@ -9,9 +9,19 @@ from typing import Callable
 from . import evaluation_runner as runner
 from . import staged
 from .generation import generation_schema, system_prompt
-from .grounding import CONTRACT
+from .grounding import CONTRACT, IMPROVED_CONTRACT, MINIMAL_CONTRACT, RELATION_CONTRACT
 from .reporting import atomic, validate
-from .scenarios import Group, Plan, estimate, generate, hashed
+from .scenarios import (
+    H_REPLAY,
+    I_ARMS,
+    I_REPLAY,
+    MINIMAL,
+    Group,
+    Plan,
+    estimate,
+    generate,
+    hashed,
+)
 from .schema import digest
 
 
@@ -20,6 +30,48 @@ def design(
 ) -> tuple[dict[str, Plan], list[Group], dict]:
     if not arms or len(set(arms)) != len(arms):
         raise ValueError("Invalid study")
+    if any(a in I_ARMS for a in arms):
+        if (
+            profile not in ("diagnostic", "pilot")
+            or sorted(arms) != list(I_ARMS)
+            or not replay
+            or compare
+        ):
+            raise ValueError("Phase 3I requires the complete development design")
+        plans = {
+            a: Plan.read(profile, arm=a, k=1 if a == "I0" else 5, replay=True)
+            for a in I_ARMS
+        }
+        groups = generate(plans["I0"], root / "fixtures")
+        budget = estimate(plans["I0"], groups)
+        origins = [a for a in plans if a not in I_REPLAY]
+        calls = budget["max_calls"] * len(origins)
+        # Round up the reported 296 s pilot with a 50% planning margin.
+        seconds = 450 if profile == "diagnostic" else 1440
+        budget.update(
+            arms=list(plans),
+            scenarios=sorted({g.scenario for g in groups}),
+            categories=len({g.scenario for g in groups}),
+            generation_arms=origins,
+            verifier_arms=list(I_REPLAY),
+            replay_from=I_REPLAY,
+            generation_configs=len(origins),
+            split="diagnostic-development"
+            if profile == "diagnostic"
+            else "development",
+            study_completion_calls=calls,
+            max_calls=calls,
+            generation_routes=budget["client_queries"] * len(origins),
+            verifier_replay_calls=0,
+            aggregation_replay_calls=0,
+            completion_cap=calls * 256,
+            estimated_seconds=seconds,
+            estimated_prompt_tokens=round(40840 * calls / 75),
+            estimated_completion_tokens=round(5764 * calls / 75),
+            smoke_calls=1,
+            regression_calls=5,
+        )
+        return plans, groups, budget
     if profile == "diagnostic":
         expected = ["H0", "H1", "H2", "H3", "H4", "H5"]
         if sorted(arms) != expected or replay is False:
@@ -120,22 +172,35 @@ def design(
 
 
 def contracts(plans: dict[str, Plan]) -> dict:
-    out = {}
+    out: dict = {}
     for arm, p in plans.items():
         if p.retrieval_only:
             continue
-        grounded = arm not in ("E0", "H0")
+        grounded = arm not in ("E0", "H0", "I0")
         system = system_prompt(
             generation_schema(True),
             synthesis=False,
             direct_answer=True,
             qwen=True,
             grounded=grounded,
+            minimal=arm in MINIMAL,
         )
         out[arm] = dict(
-            contract=CONTRACT if grounded else "direct-answer.v1",
+            contract=MINIMAL_CONTRACT
+            if arm in MINIMAL
+            else CONTRACT
+            if grounded
+            else "direct-answer.v1",
             system_prompt_sha256=digest(system.encode()),
         )
+        if arm in I_ARMS:
+            out[arm]["verifier"] = {
+                "I2": "H4",
+                "I3": IMPROVED_CONTRACT,
+                "I4": RELATION_CONTRACT,
+                "I6": "H4",
+                "I7": RELATION_CONTRACT,
+            }.get(arm)
     return out
 
 
@@ -153,7 +218,15 @@ class Study:
         self.records: dict[str, dict] = {arm: {} for arm in plans}
         folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         header = folder / "identity.json"
-        self.diagnostic = set(plans) == {"H0", "H1", "H2", "H3", "H4", "H5"}
+        self.phase_i = tuple(plans) == I_ARMS
+        self.diagnostic = self.phase_i or set(plans) == {
+            "H0",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+        }
         self.actual_calls = 0
         if header.exists():
             identity = json.loads(header.read_text())
@@ -163,6 +236,9 @@ class Study:
             if type(self.actual_calls) is not int or self.actual_calls < 0:
                 raise ValueError("Invalid study call counter")
         self._write_identity()
+
+    def call_cap(self) -> int:
+        return 3 * sum((5 - g.empty) * len(g.queries) for g in self.groups)
 
     def _write_identity(self) -> None:
         atomic(
@@ -207,11 +283,39 @@ class Study:
                 for qid, r in items.items():
                     validate(qid, r, self.plans[arm], self.allowed)
                     if r["query"]["complete"] or self.diagnostic:
+                        if self.phase_i and self.records[arm].get(qid, r) != r:
+                            raise ValueError("Conflicting study checkpoints")
                         self.records[arm].setdefault(qid, r)
         if self.diagnostic:
-            maximum = len(self.allowed) * self.plans["H0"].clients * 3
+            maximum = self.call_cap()
             if self.actual_calls > maximum:
                 raise ValueError("Checkpoint exceeds diagnostic completion-call budget")
+            if self.phase_i:
+                for arm, origin in I_REPLAY.items():
+                    if self.records[arm].keys() != self.records[origin].keys():
+                        raise ValueError("Incomplete verifier pairing")
+                recorded = 0
+                for arm, records_for_arm in self.records.items():
+                    for qid, record in records_for_arm.items():
+                        parent = self.records[I_REPLAY.get(arm, arm)][qid]
+                        attempts = 0
+                        for row, source_row in zip(
+                            record["generation"], parent["generation"], strict=True
+                        ):
+                            if (
+                                not row.get("event_id")
+                                or row["event_id"] != source_row["event_id"]
+                                or row["failure"] != source_row["failure"]
+                                or row["completion_attempts"] not in (0, 1)
+                                or (arm in I_REPLAY and row["completion_attempts"])
+                            ):
+                                raise ValueError("Invalid study event")
+                            attempts += row["completion_attempts"]
+                        if attempts != record["query"]["completion_attempts"]:
+                            raise ValueError("Invalid study count")
+                        recorded += attempts
+                if recorded != self.actual_calls:
+                    raise ValueError("Unreconciled study attempts")
             self._write_identity()
         if (
             "E4" in self.plans
@@ -249,23 +353,28 @@ class Study:
             g
             for g in self.groups
             if any(
-                not d.get(q.id, {}).get("query", {}).get("complete")
+                (
+                    q.id not in d
+                    if self.phase_i
+                    else not d.get(q.id, {}).get("query", {}).get("complete")
+                )
                 for q in g.queries
                 for d in self.records.values()
             )
         ]
+        if self.phase_i:
+            manifest["actual_calls"] = self.actual_calls
         if not pending:
             return
         call_limit = int(
             manifest.get(
                 "max_completion_calls",
-                len(self.allowed) * plans["H0"].clients * 3
-                if self.diagnostic
-                else 2**31,
+                self.call_cap() if self.diagnostic else 2**31,
             )
         )
         if self.diagnostic:
             manifest["actual_calls"] = self.actual_calls
+            call_limit = min(call_limit, self.call_cap())
             manifest["max_completion_calls"] = call_limit
             if self.actual_calls >= call_limit:
                 raise RuntimeError(
@@ -279,6 +388,10 @@ class Study:
         manifest.update(
             stage_a_s=time.perf_counter() - start, encoder_load_s=data["encoder_load_s"]
         )
+        if self.phase_i:
+            manifest["retrieval_peak_kib"] = max(
+                s["peak_kib"] for s in data["stages"].values()
+            )
         for g in pending:
             g.verify()
             staged.verify(
@@ -294,24 +407,26 @@ class Study:
             for g in pending:
                 stage = data["stages"][g.name]
                 for n, q in enumerate(g.queries):
-                    if set(plans) == {"H0", "H1", "H2", "H3", "H4", "H5"}:
-                        for arm in ("H0", "H1", "H3"):
-                            if self.records[arm].get(q.id, {}).get("query", {}).get(
-                                "complete"
+                    if self.diagnostic:
+                        mapping = I_REPLAY if self.phase_i else H_REPLAY
+                        for arm in plans:
+                            if (
+                                arm in mapping
+                                or (self.phase_i and q.id in self.records[arm])
+                                or self.records[arm]
+                                .get(q.id, {})
+                                .get("query", {})
+                                .get("complete")
                             ):
                                 continue
                             p = plans[arm]
                             profile = runner.profiles(base, p, [g])[g.name]
                             paired_h: dict = {}
-                            derived_plans = (
-                                {"H2": plans["H2"]}
-                                if arm == "H1"
-                                else (
-                                    {"H4": plans["H4"], "H5": plans["H5"]}
-                                    if arm == "H3"
-                                    else {}
-                                )
-                            )
+                            derived_plans = {
+                                a: plans[a]
+                                for a, parent in mapping.items()
+                                if parent == arm
+                            }
                             try:
                                 result = runner.evaluate_one(
                                     profile,
@@ -324,10 +439,8 @@ class Study:
                                     paired_h,
                                     manifest,
                                     derived=derived_plans,
-                                    call_callback=(
-                                        lambda count: self._record_calls(count, manifest)
-                                        if self.diagnostic
-                                        else None
+                                    call_callback=lambda count: self._record_calls(
+                                        count, manifest
                                     ),
                                 )
                             finally:

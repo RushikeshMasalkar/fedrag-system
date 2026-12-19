@@ -25,7 +25,7 @@ from .generation import (
     schema_fingerprint,
     system_prompt,
 )
-from .grounding import fit, verified, verify_evidence_v2
+from .grounding import fit, verified, verify_evidence_v2, verify_relation
 from .retrieval import Encoder, Store, checksum
 from .schema import Document, Packet, Query, Settings, Strict, digest, models
 
@@ -288,6 +288,8 @@ def local_response(
     grounded: bool = False,
     screen: bool = False,
     verify_both: bool = False,
+    minimal: bool = False,
+    relations: bool = False,
 ) -> bytes:
     """The service boundary for a future isolated silo implementation."""
     i = receipt["client"]
@@ -327,6 +329,7 @@ def local_response(
                     direct_answer=True,
                     qwen=True,
                     grounded=grounded,
+                    minimal=minimal,
                 )
                 with p.services[0].connect() as api:
                     rows, count = fit(api, prompt, q.query, rows, p.settings.max_tokens)
@@ -340,6 +343,7 @@ def local_response(
                     p.settings,
                     direct_answer=True,
                     grounded=grounded,
+                    minimal=minimal,
                     local_api=api,
                     local_model=model,
                     metrics=metrics,
@@ -354,14 +358,22 @@ def local_response(
                 return result
 
         packet = Silo(i, store, generate).answer(q, rows)
-        if screen or verify_both:
+        if screen or verify_both or relations:
             start = time.perf_counter()
             metrics["verifier_rejected"] = not verified(q.query, packet, rows)
             metrics["verifier_s"] = time.perf_counter() - start
         if verify_both:
+            start = time.perf_counter()
             result = verify_evidence_v2(q.query, packet, rows)
+            metrics["improved_verifier_s"] = time.perf_counter() - start
             metrics["improved_verifier_rejected"] = not result["accepted"]
             metrics["improved_verifier_reason"] = result["reason"]
+        if relations:
+            start = time.perf_counter()
+            result = verify_relation(q.query, packet, rows)
+            metrics["relation_verifier_s"] = time.perf_counter() - start
+            metrics["relation_verifier_rejected"] = not result["accepted"]
+            metrics["relation_verifier_reason"] = result["reason"]
         if any(
             store.resolve(h) is None for claim in packet.claims for h in claim.sources
         ):
@@ -416,6 +428,7 @@ def coordinate(p: Profile, qs: list[Query], report: dict, send: Callable) -> lis
                 egress_valid=False,
                 failure=failure,
                 egress_reason=exc.reason,
+                **exc.diagnostics,
             )
         except StructuredOutputError as exc:
             metric["failure"] = exc.stage

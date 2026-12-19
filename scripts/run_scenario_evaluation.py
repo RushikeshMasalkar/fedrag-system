@@ -20,7 +20,7 @@ from fedrag.evaluation_runner import pipeline
 from fedrag.generation import generation_schema, system_prompt
 from fedrag.reporting import Recovery, atomic, export
 from fedrag.retrieval import checksum
-from fedrag.scenarios import Plan, estimate, generate, hashed
+from fedrag.scenarios import I_ARMS, Plan, estimate, generate, hashed
 from fedrag.schema import digest
 from fedrag.study import Study, contracts, design
 
@@ -80,6 +80,7 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
             "H3",
             "H4",
             "H5",
+            *I_ARMS,
         ),
     )
     cli.add_argument("--replay", action="store_true")
@@ -88,7 +89,7 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
 
 def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
     if args.profile == "diagnostic" and not getattr(args, "arms", None):
-        raise ValueError("Diagnostic execution requires H0-H5 study arms")
+        raise ValueError("Diagnostic execution requires explicit study arms")
     options = {
         k: v
         for k, v in vars(args).items()
@@ -127,7 +128,10 @@ def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
         return
     if not args.confirm_synthetic or (
         args.action == "run"
-        and plan.profile in ("standard", "extended")
+        and (
+            plan.profile in ("standard", "extended")
+            or (plan.arm in I_ARMS and plan.profile == "pilot")
+        )
         and not args.allow_large
     ):
         raise kg.Blocked(
@@ -326,6 +330,9 @@ def run_study(args, root, manifest, plans, groups, base, device, service):
         recovery.load(args.resume_from)
         for qid in set().union(*(set(items) for items in recovery.records.values())):
             recovery.save(qid)
+    if recovery.phase_i:
+        manifest["actual_calls"] = recovery.actual_calls
+        manifest["prior_calls"] = recovery.actual_calls
     initial, _ = recovery.counts()
     manifest["resumed"] = initial
     start = time.perf_counter()

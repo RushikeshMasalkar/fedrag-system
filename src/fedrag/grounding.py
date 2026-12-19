@@ -9,6 +9,7 @@ from . import endpoint
 from .schema import Packet, words
 
 CONTRACT = "direct-answer.v2"
+MINIMAL_CONTRACT = "direct-answer.v3"
 IMPROVED_CONTRACT = "direct-answer-evidence-v1"
 
 
@@ -128,3 +129,132 @@ def verify_evidence_v2(
         cited=len(cited),
         evidence_tokens=min(len(passage_tokens), 4096),
     )
+
+
+# Small, domain-independent equivalences for structured field questions.
+RELATION_CONTRACT = "local-relation.v1"
+_EQUIVALENTS = {
+    alias: group[0]
+    for group in (
+        ("location", "venue", "where", "site", "located"),
+        ("price", "cost", "costs"),
+        ("author", "writer"),
+        ("date", "when"),
+        ("kilometers", "kilometres", "km"),
+        ("kilograms", "kilogram", "kg"),
+        ("metres", "meters"),
+    )
+    for alias in group
+}
+_NEGATIVE = set(
+    "no never not none incorrect unknown unconfirmed possibly may might either or former previously".split()
+)
+
+
+def _terms(text: str) -> list[str]:
+    return [_EQUIVALENTS.get(w, w) for w in words(text)]
+
+
+def _field(question: str) -> tuple[list[str], list[str]]:
+    """Parse one field and one explicit identity. Decline ambiguous requests."""
+    tokens = _terms(question)
+    ids = [w for w in tokens if any(c.isdigit() for c in w)]
+    if not tokens or len(ids) > 1:
+        return [], []
+    if tokens[0] in ("location", "date") and words(question)[0] in ("where", "when"):
+        attr, subject = tokens[:1], tokens[1:]
+    elif "of" in tokens or "for" in tokens:
+        split = next(i for i, w in enumerate(tokens) if w in ("of", "for"))
+        attr, subject = tokens[:split], tokens[split + 1 :]
+    elif ids:
+        split = tokens.index(ids[0])
+        attr = tokens[split + 1 :] or tokens[:split]
+        subject = ids
+    else:
+        return [], []
+    stop = set("what which who is are was were the a an s does do has".split())
+    if ids and not set(ids) <= set(subject):
+        return [], []
+    if ids and ids[0].isdigit():
+        # Bare record numbers need their associated name or namespace.
+        ids = []
+    return [w for w in attr if w not in stop], ids or [
+        w for w in subject if w not in stop
+    ]
+
+
+def _contains(tokens: list[str], phrase: list[str]) -> bool:
+    return any(
+        tokens[i : i + len(phrase)] == phrase
+        for i in range(len(tokens) - len(phrase) + 1)
+    )
+
+
+def verify_relation(question: str, packet: Packet, rows: list) -> dict:
+    """Conservative single-relation screen. Never pool tokens across citations."""
+    if not packet.claims:
+        return dict(accepted=True, reason="empty_abstention")
+    attr, entity = _field(question)
+    claim = packet.claims[0]
+    value = _terms(claim.value)
+    if not entity or not attr or not value or len(packet.claims) != 1:
+        return dict(accepted=False, reason="insufficient_support")
+    supported = set()
+    for row in rows:
+        for sentence in re.split(r"[!?;\n]|\.(?!\d)", row["text"]):
+            tokens = _terms(sentence)
+            if not _contains(tokens, entity):
+                continue
+            # Other alphanumeric record codes make the binding ambiguous.
+            if any(
+                re.search(r"\d", w)
+                and re.search(r"[a-z]", w)
+                and w not in entity + value
+                for w in tokens
+            ):
+                continue
+            explicit = _contains(tokens, attr)
+            spatial = attr == ["location"] and bool(
+                set(tokens) & {"at", "hosts", "house", "houses", "held"}
+            )
+            if not (explicit or spatial):
+                continue
+            if set(tokens) & {"and", "but", "while", "although"}:
+                return dict(accepted=False, reason="insufficient_support")
+            if _NEGATIVE.intersection(tokens) or re.search(r"n['’]t\b", sentence, re.I):
+                return dict(accepted=False, reason="contradictory_evidence")
+            # Require a complete value in a relation slot. A shared word or
+            # an answer appearing only inside the subject is insufficient.
+            tail = tokens[: -len(value)]
+            end = (
+                tokens[-len(value) :] == value
+                and _contains(tail, entity)
+                and (
+                    (
+                        _contains(tail, attr)
+                        and tail[-1]
+                        in {"is", "are", "was", "were", "of", "at", "in", attr[-1]}
+                    )
+                    or (spatial and tail[-1] in {"at", "in"})
+                )
+            )
+            rest = tokens[len(value) :]
+            reverse = (
+                tokens[: len(value)] == value
+                and _contains(rest, entity)
+                and (
+                    (_contains(rest, attr) and rest[0] in {"is", "was", "are", "were"})
+                    or (spatial and (rest[0] in {"hosts", "houses"} or rest[:2] in (["will","house"],["will","host"])))
+                )
+            )
+            place = attr == ["location"] and (
+                _contains(tokens, ["at", *value, "for"])
+                or (tokens[:1+len(value)] == ["location", *value]
+                    and _contains(tokens[1+len(value):], entity)
+                    and bool(set(tokens) & {"booked","reserved","assigned","allocated"}))
+            )
+            if not (end or reverse or place):
+                return dict(accepted=False, reason="insufficient_support")
+            supported.add(row["handle"])
+    ok = set(claim.sources) <= supported
+    return dict(accepted=ok, reason="supported" if ok else "insufficient_support")

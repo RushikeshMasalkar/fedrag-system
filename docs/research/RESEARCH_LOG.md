@@ -45,3 +45,28 @@
 - **Interpretation:** The runtime integration is executable under offline mocks; no claim is made about live Qwen behavior or answer quality.
 - **Remaining limitations:** Failed diagnostic runs that consume the call cap require review and a new explicitly authorized run; automatic retries cannot exceed the 75-call identity budget. Synthetic fixture scope, heuristic verification, shared generator and no live Kaggle validation remain.
 - **Next decision:** Run a confirmed Kaggle diagnostic only after reviewing the verified plan and environment preflight.
+
+## 2026-12-19
+
+### Phase 3H archive verification
+
+[Recomputed results](PHASE3H_RESULTS.md) confirm 19/30 completed
+observations and 75 requests. Typed rejection reasons isolated complete
+normalized document disclosure. Controlled fixture replay ruled out title,
+short chunk and key collisions in the affected cases. H5 failed to
+preserve supported paraphrases. Keep the negative result and H4 comparator.
+See F09–F14 for alternative explanations and uncertainty.
+
+### Phase 3I implementation and offline validation
+
+The [protocol](PHASE3I_PROTOCOL.md) separates the minimal generation
+hypothesis from the relation verifier hypothesis. No guard exception was
+introduced. The diagnostic CLI and notebook configuration ran offline
+with synthetic encoder and HTTP boundaries. Real stores, indexes, fitting,
+validation, local replay, scoring, recovery and archive registration were
+exercised. The success mock completed 40/40 observations with 120 decisions.
+One injected whole-source disclosure in I1 left 36/40 and 108 decisions.
+Each study used 75 mocked completions. Both checkpoint reloads added zero.
+These are software checks. No new live experiment has been registered.
+Next, collect the first confirmed diagnostic and compare I2 with I6 before
+deciding whether to authorize the full development pilot.

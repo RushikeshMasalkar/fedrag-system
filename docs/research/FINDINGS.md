@@ -38,3 +38,17 @@ Empirical observations from the supplied pilot archives are separated from imple
 
 ## Phase 3H implementation hypothesis
 A deterministic verifier may reject irrelevant, insufficient or contradictory evidence, but it is not semantic entailment and requires held-out-style calibration with development data only.
+
+## 2026-12-19 · Phase 3H
+
+See the [verified counts and denominators](PHASE3H_RESULTS.md). These
+observations are descriptive and conditional on synthetic development data.
+
+| ID | Observation | Hypothesis | Possible explanation | Unresolved uncertainty |
+|---|---|---|---|---|
+| F09 | All 21 original and 30 inherited failures were complete-source overlaps. | Minimal values may reduce rejection. | Every S01/S11 document was one sentence and one chunk. Full normalized text occurred in the value. | The matched document and generation motive were withheld. |
+| F10 | H4 removed 6/7 unsupported and retained 8/8 supported answers on three matched questions. | Identifier checks may help local abstention. | Exact identifiers exclude all six irrelevant routes. | Only one dissent remained and two questions were missing. |
+| F11 | H5 removed 1/7 unsupported and lost 4/8 supported. | Generic overlap and literal attribute checks fail in opposite directions. | Wrong entities share field words and S14 uses equivalent expressions. | Exact historical citations and the failing subcheck on each S14 route are unknown. |
+| F12 | H4 abstained on S06 while H3 and H5 accepted an unsupported five-way vote. | Local rejection may interrupt correlated errors. | All stores contained similar distractors and shared a generator. | One no-evidence question cannot identify the effect of sharing. |
+| F13 | S14 had 5/5 shown hits and H4 retained a 4–1 split. Strict abstained and both voting policies answered correctly. | A single unsupported dissent can suppress a correct answer. | Strict veto responds to disagreement even when retrieval succeeds. | Voting can also accept a correlated error. |
+| F14 | 150 client metric rows represented 75 requests. | Summing replay rows inflates costs and failures. | Derived arms copied generation metrics. | H5 overhead was not timed separately. Future runs require explicit linkage. |

@@ -10,7 +10,20 @@ from pathlib import Path
 from .figures import chart
 from .reporting import analyze, decisions, means, ratio, resource_row, validate_manifest
 from .retrieval import checksum
+from .scenarios import I_REPLAY
 from .study import Study, contracts
+from .study_metrics import accounting
+
+I_PAIRS = [
+    ("I0", "I1"),
+    ("I1", "I5"),
+    ("I2", "I6"),
+    ("I4", "I7"),
+    ("I2", "I3"),
+    ("I2", "I4"),
+    ("I6", "I7"),
+    *[(a, b) for b, a in I_REPLAY.items()],
+]
 
 
 def diagnostic(rows: list[dict], expected: str, observed: str, prefix: str) -> dict:
@@ -99,6 +112,7 @@ def collect(study: Study) -> tuple[dict, dict]:
             tables["policy"].append(dict(arm=arm, policy=policy, **policies[policy]))
         s["policies"] = policies
         s["inference_source"] = {
+            **I_REPLAY,
             "E4": "E1",
             "H2": "H1",
             "H4": "H3",
@@ -154,7 +168,14 @@ def collect(study: Study) -> tuple[dict, dict]:
     ]
     comparisons.extend(
         ((a, "strict"), (b, "strict"))
-        for a, b in [("H0", "H1"), ("H1", "H2"), ("H1", "H3"), ("H3", "H4"), ("H3", "H5")]
+        for a, b in [
+            ("H0", "H1"),
+            ("H1", "H2"),
+            ("H1", "H3"),
+            ("H3", "H4"),
+            ("H3", "H5"),
+            *I_PAIRS,
+        ]
     )
     comparisons.extend(((a, "strict"), (a, p)) for a, p in groups if p != "strict")
     for left, right in comparisons:
@@ -182,16 +203,36 @@ def collect(study: Study) -> tuple[dict, dict]:
                         ),
                     )
                 )
-    for a, b in [("H0", "H1"), ("H1", "H2"), ("H1", "H3"), ("H3", "H4"), ("H3", "H5")]:
+    for a, b in [
+        ("H0", "H1"),
+        ("H1", "H2"),
+        ("H1", "H3"),
+        ("H3", "H4"),
+        ("H3", "H5"),
+        *I_PAIRS,
+    ]:
         if a in summaries and b in summaries:
+            shared = {r["query_id"] for r in groups.get((a, "strict"), [])} & {
+                r["query_id"] for r in groups.get((b, "strict"), [])
+            }
             for key in "local_em local_f1 unsupported abstain claim_supported".split():
                 tables["comparison"].append(
                     dict(
                         left=a,
                         right=b,
                         **paired(
-                            [r for r in tables["generation"] if r["arm"] == a],
-                            [r for r in tables["generation"] if r["arm"] == b],
+                            [
+                                r
+                                for r in tables["generation"]
+                                if r["arm"] == a
+                                and (not study.phase_i or r["query_id"] in shared)
+                            ],
+                            [
+                                r
+                                for r in tables["generation"]
+                                if r["arm"] == b
+                                and (not study.phase_i or r["query_id"] in shared)
+                            ],
                             key,
                         ),
                     )
@@ -259,7 +300,7 @@ def plots(folder: Path, s: dict, t: dict) -> list[Path]:
         [
             (a, v["generation"]["total_tokens"], v["generation"]["attempts"])
             for a, v in s.items()
-            if v["generation"] and a != "E4"
+            if v["generation"] and a == v["inference_source"]
         ],
     )
     draw(
@@ -308,6 +349,8 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
     tables["resource"] = [
         resource_row(manifest) | {"actual_calls": manifest["actual_calls"]}
     ]
+    if study.phase_i:
+        tables["resource"][0].update(accounting(study, tables, manifest))
     files = []
     for name, body in [
         ("manifest", manifest),
@@ -328,6 +371,17 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
                             "client",
                             "failure",
                             "egress_reason",
+                            "contract",
+                            "event_id",
+                            "observation_id",
+                            "origin",
+                            "inherited",
+                            "verification_stage",
+                            "source_type",
+                            "source_length",
+                            "claim_length",
+                            "match_location",
+                            "match_extent",
                         )
                         if k in r
                     }
@@ -372,7 +426,9 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
     lines.extend(
         [
             "",
-            "E4 shares E1 calls. Policy and depth comparisons share retrieval. See ABLATION_PROTOCOL.md for eligibility and uncertainty.",
+            "See METRIC_DEFINITIONS.md. Use resource_metrics.csv for unique costs and planned_metrics.csv for missing outcomes."
+            if study.phase_i
+            else "E4 shares E1 calls. Policy and depth comparisons share retrieval. See ABLATION_PROTOCOL.md for eligibility and uncertainty.",
         ]
     )
     lines.extend(
@@ -397,6 +453,11 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
             lines.append(
                 f"| {row['left']} | {row['right']} | {row['metric']} | {row['n']} | {row['delta']:+.3f} |"
             )
+    if study.phase_i:
+        for name in ("METRIC_DEFINITIONS.md", "PHASE3I_PROTOCOL.md"):
+            path = folder / name
+            path.write_text((Path("docs/research") / name).read_text())
+            files.append(path)
     for name in ("METRICS.md", "ABLATION_PROTOCOL.md", "report.md"):
         path = folder / name
         path.write_text(

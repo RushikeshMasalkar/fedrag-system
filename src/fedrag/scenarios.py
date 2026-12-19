@@ -35,6 +35,12 @@ DESIGNS = {
 }
 
 
+I_ARMS = tuple(f"I{i}" for i in range(8))
+I_REPLAY = {"I2": "I1", "I3": "I1", "I4": "I1", "I6": "I5", "I7": "I5"}
+H_REPLAY = {"H2": "H1", "H4": "H3", "H5": "H3"}
+MINIMAL = {"I5", "I6", "I7"}
+
+
 class Plan(Strict):
     profile: Literal["diagnostic", "pilot", "standard", "extended"]
     per_category: int
@@ -46,9 +52,31 @@ class Plan(Strict):
     chunk: int = Field(ge=60, le=512, default=180)
     overlap: int = Field(ge=0, default=30)
     min_support: int = Field(ge=1, le=5, default=2)
-    arm: Literal[
-        "E0", "E1", "E2", "E3", "E4", "IR", "H0", "H1", "H2", "H3", "H4", "H5"
-    ] | None = None
+    arm: (
+        Literal[
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "IR",
+            "H0",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "I0",
+            "I1",
+            "I2",
+            "I3",
+            "I4",
+            "I5",
+            "I6",
+            "I7",
+        ]
+        | None
+    ) = None
     scenarios: list[str] | None = None
     replay: bool = False
     screen: bool = False
@@ -68,10 +96,7 @@ class Plan(Strict):
                 self.profile == "diagnostic"
                 and tuple(self.scenarios or ()) != DIAGNOSTIC_SCENARIOS
             )
-            or (
-                self.profile != "diagnostic"
-                and self.scenarios is not None
-            )
+            or (self.profile != "diagnostic" and self.scenarios is not None)
             or (self.retrieval_only and self.ablate)
             or (self.arm and self.ablate)
             or (self.screen and self.arm != "E1")

@@ -144,10 +144,10 @@ class Store:
     def sources(self):
         for row in self.db.execute("SELECT raw FROM docs"):
             d = Document.model_validate_json(row[0])
-            yield d.text
-            yield d.title
+            yield ("document", d.text)
+            yield ("title", d.title)
         for row in self.db.execute("SELECT text FROM chunks"):
-            yield row[0]
+            yield ("chunk", row[0])
 
     def resolve(self, h: str):
         return self.db.execute("SELECT * FROM chunks WHERE handle=?", (h,)).fetchone()

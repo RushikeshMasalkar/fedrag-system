@@ -17,7 +17,7 @@ from . import staged
 from .aggregation import aggregate, replay, required_votes
 from .evaluation import ranked_metrics, score_answer
 from .retrieval import Encoder, Store, checksum
-from .scenarios import Group, Plan
+from .scenarios import I_ARMS, MINIMAL, Group, Plan, hashed
 from .schema import Packet, Query, Settings, words
 
 
@@ -168,6 +168,19 @@ def local_scores(
                 improved_verifier_rejected=metric.get("improved_verifier_rejected"),
                 improved_verifier_reason=metric.get("improved_verifier_reason"),
             )
+        for field in (
+            "source_type",
+            "source_length",
+            "claim_length",
+            "match_location",
+            "match_extent",
+            "improved_verifier_s",
+            "relation_verifier_s",
+            "relation_verifier_rejected",
+            "relation_verifier_reason",
+        ):
+            if field in metric:
+                row[field] = metric[field]
         if error or packet is None:
             return retrieval, row
         claim = packet.claims[0] if packet.claims else None
@@ -268,8 +281,7 @@ def evaluate_one(
             if (
                 invocation is not None
                 and invocation.get("max_completion_calls") is not None
-                and invocation["actual_calls"]
-                >= invocation["max_completion_calls"]
+                and invocation["actual_calls"] >= invocation["max_completion_calls"]
             ):
                 raise RuntimeError("Completion-call budget exhausted")
             response = staged.local_response(
@@ -281,9 +293,13 @@ def evaluate_one(
                 metrics,
                 study=bool(plan.arm),
                 grounded=plan.arm
-                in {"E1", "E2", "E3", "E4", "H1", "H2", "H3", "H4", "H5"},
+                in {"E1", "E2", "E3", "E4", "H1", "H2", "H3", "H4", "H5", "I1", "I5"},
+                minimal=plan.arm in MINIMAL,
+                relations=plan.arm in ("I1", "I5"),
                 screen=plan.screen,
-                verify_both=bool(plan.arm and plan.arm.startswith("H")),
+                verify_both=bool(
+                    plan.arm and (plan.arm.startswith("H") or plan.arm == "I1")
+                ),
             )
         except staged.RejectedPacket as exc:
             if exc.reason in ("unknown_citation", "citation_ownership_failure"):
@@ -329,6 +345,22 @@ def evaluate_one(
         )
         retrieval.extend(ranks)
         if row is not None:
+            if plan.arm in I_ARMS:
+                if invocation is None:
+                    raise ValueError("Missing study identity")
+                row["event_id"] = hashed([invocation["run_id"], plan.arm, q.id, i])
+                if row.get("citation_count"):
+                    row["citation_relevance"] = (
+                        row["relevant_citations"] / row["citation_count"]
+                    )
+                row["generation_stage_s"] -= sum(
+                    row.get(key) or 0
+                    for key in (
+                        "verifier_s",
+                        "improved_verifier_s",
+                        "relation_verifier_s",
+                    )
+                )
             local.append(row)
     selected = [r for r in retrieval if r["method"] == plan.retrieval]
     seconds = sum(r["retrieval_s"] for r in selected)
@@ -404,12 +436,48 @@ def evaluate_one(
         for arm, derived_plan in derived.items():
             field = (
                 "improved_verifier_rejected"
-                if arm == "H5"
+                if arm in ("H5", "I3")
+                else "relation_verifier_rejected"
+                if arm in ("I4", "I7")
                 else "verifier_rejected"
             )
             paired[arm] = screened(
                 record, q, packets, truth, derived_plan, verifier_field=field
             )
+    if plan.arm in I_ARMS:
+        # The original route is timed independently of all verifier replays.
+        query["query_s"] = (
+            seconds
+            + query["generation_stage_s"]
+            + report["aggregates"][0]["aggregation_s"]
+        )
+        for result in [record, *(paired or {}).values()]:
+            for row in result["generation"]:
+                for key in list(row):
+                    if key.startswith(("improved_verifier_", "relation_verifier_")):
+                        del row[key]
+                if result is record:
+                    row["verifier_s"] = row["verifier_rejected"] = None
+            if result is not record:
+                for row in [result["query"], *result["generation"]]:
+                    for key in (
+                        "completion_attempts",
+                        "completion_responses",
+                        "successful_calls",
+                        "failed_calls",
+                    ):
+                        if key in row:
+                            row[key] = 0
+                    for key in (
+                        "completion_s",
+                        "prompt_tokens",
+                        "completion_tokens",
+                        "generation_stage_s",
+                        "query_s",
+                        "structured",
+                    ):
+                        if key in row:
+                            row[key] = None
     return record
 
 
@@ -501,6 +569,13 @@ def policies(
         should_abstain = (truth["conflict"] and policy == "strict") or truth[
             "supporting"
         ] < ideal
+        if plan.arm in I_ARMS:
+            r.update(
+                abstention_needed=should_abstain,
+                correct_abstain=r["abstain"] if should_abstain else None,
+                incorrect_abstain=None if should_abstain else r["abstain"],
+                policy_ok=r["abstain"] if should_abstain else bool(r["em"]),
+            )
         r.update(
             policy=policy,
             votes_required=needed,
@@ -525,6 +600,12 @@ def screened(
     out = deepcopy(record)
     rows = out["generation"]
     updated = []
+    if plan.arm in I_ARMS:
+        prefix = verifier_field.removesuffix("rejected")
+        for row in rows:
+            row["verifier_s"] = row.get(prefix + "s")
+            row["verifier_rejected"] = row.get(verifier_field)
+            row["verifier_reason"] = row.get(prefix + "reason")
     for pkt in packets:
         row = rows[pkt.client_id]
         if row[verifier_field]:

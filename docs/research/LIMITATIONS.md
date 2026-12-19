@@ -10,3 +10,20 @@
 - Privacy enforcement provides no formal differential-privacy or leakage guarantee.
 - Live Kaggle results have not established real-benchmark validity.
 - The diagnostic run persists its completion-call budget across compatible resumes; once 75 calls are consumed, incomplete queries are retained for diagnosis but are not automatically regenerated.
+
+## Phase 3I threat assumptions
+
+Clients, scoring code, checkpoint origin, host and local server are trusted
+and honest for this clean synthetic study. The shared process sees passages
+from successive clients. Logical storage separation and sequential requests
+do not prove physical, memory or operator isolation. Opaque handles change
+across builds and can change tokenization even at temperature zero. The
+guard bounds exact and normalized copying but cannot prevent all semantic
+leakage. A short private source may make a question unanswerable under policy.
+
+The relation screen assumes unambiguous identifiers and simple declarative
+fields. Multiple identifiers, qualifiers, unfamiliar units, complex
+negation and multi-hop reasoning remain difficult. Lexical aliases can
+merge distinct meanings. Correlated errors, incomplete observations,
+selection on completed cases and the overlap between diagnostic and pilot
+prevent general performance claims. No live Phase 3I result is available.

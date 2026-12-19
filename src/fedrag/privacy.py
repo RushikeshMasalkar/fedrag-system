@@ -19,14 +19,60 @@ class EgressReason(str, Enum):
 
 
 class EgressRejection(ValueError):
-    """Typed policy failure; only ``reason`` is safe to export."""
+    """Typed policy failure; export only reason and bounded diagnostics."""
 
-    def __init__(
-        self, reason: EgressReason, cause: Exception | None = None
-    ) -> None:
+    def __init__(self, reason: EgressReason, cause: Exception | None = None) -> None:
         super().__init__(reason.value)
         self.reason = reason
         self.cause = cause
+        self.diagnostics: dict[str, str] = {}
+
+
+def bucket(n: int) -> str:
+    return (
+        "1"
+        if n == 1
+        else "2-4"
+        if n <= 4
+        else "5-8"
+        if n <= 8
+        else "9-16"
+        if n <= 16
+        else "17+"
+    )
+
+
+def overlap(
+    reason: EgressReason,
+    kind: str,
+    tokens: list[str],
+    parts: list[list[str]],
+    match: list[str],
+) -> EgressRejection:
+    compact = reason == EgressReason.NORMALIZED_SOURCE_OVERLAP
+
+    def render(seq):
+        return "".join(seq) if compact else " " + " ".join(seq) + " "
+
+    location = next(
+        (
+            "value" if i % 2 else "key"
+            for i, part in enumerate(parts)
+            if render(match) in render(part)
+        ),
+        "across_fields",
+    )
+    error = EgressRejection(reason, ValueError(reason.value))
+    error.diagnostics = dict(
+        source_type=kind,
+        source_length=bucket(len(tokens)),
+        claim_length=bucket(sum(map(len, parts))),
+        match_location=location,
+        match_extent="partial"
+        if reason == EgressReason.EXCESSIVE_SEQUENCE_OVERLAP
+        else "full",
+    )
+    return error
 
 
 class EgressGuard:
@@ -87,30 +133,37 @@ class EgressGuard:
             joined = " " + " ".join(flat) + " "
             grams = {tuple(flat[i : i + n]) for i in range(len(flat) - n + 1)}
             for source in sources:
-                tokens = words(source)
+                kind, text = (
+                    source if isinstance(source, tuple) else ("unknown", source)
+                )
+                tokens = words(text)
                 if not tokens:
                     continue
                 source_phrase = " " + " ".join(tokens) + " "
                 if source_phrase in joined:
-                    raise EgressRejection(
+                    raise overlap(
                         EgressReason.COMPLETE_SOURCE_OVERLAP,
-                        ValueError("complete source overlap"),
+                        kind,
+                        tokens,
+                        parts,
+                        tokens,
                     )
-                if any(
-                    tuple(tokens[i : i + n]) in grams
-                    for i in range(len(tokens) - n + 1)
-                ):
-                    raise EgressRejection(
-                        EgressReason.EXCESSIVE_SEQUENCE_OVERLAP,
-                        ValueError("excessive token sequence overlap"),
-                    )
-                if (
-                    len("".join(tokens)) >= 12
-                    and "".join(tokens) in "".join(flat)
-                ):
-                    raise EgressRejection(
+                for i in range(len(tokens) - n + 1):
+                    if tuple(tokens[i : i + n]) in grams:
+                        raise overlap(
+                            EgressReason.EXCESSIVE_SEQUENCE_OVERLAP,
+                            kind,
+                            tokens,
+                            parts,
+                            tokens[i : i + n],
+                        )
+                if len("".join(tokens)) >= 12 and "".join(tokens) in "".join(flat):
+                    raise overlap(
                         EgressReason.NORMALIZED_SOURCE_OVERLAP,
-                        ValueError("normalized source overlap"),
+                        kind,
+                        tokens,
+                        parts,
+                        tokens,
                     )
         try:
             return Packet.model_validate(
@@ -122,6 +175,4 @@ class EgressGuard:
                 )
             )
         except ValidationError as exc:
-            raise EgressRejection(
-                EgressReason.INVALID_PACKET_SCHEMA, exc
-            ) from exc
+            raise EgressRejection(EgressReason.INVALID_PACKET_SCHEMA, exc) from exc

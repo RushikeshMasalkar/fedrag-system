@@ -11,7 +11,7 @@ import torch
 from pydantic import ValidationError
 
 from . import endpoint
-from .grounding import CONTRACT
+from .grounding import CONTRACT, MINIMAL_CONTRACT
 from .privacy import EgressGuard
 from .retrieval import Store
 from .schema import DirectAnswerOutput, Output, Packet, Query, Settings, models
@@ -139,16 +139,31 @@ def system_prompt(
     direct_answer: bool,
     qwen: bool,
     grounded: bool = False,
+    minimal: bool = False,
 ) -> str:
     template = Path(
         "prompts",
-        ("synthesis.v1" if synthesis else "grounded.v2" if grounded else "local.v2"),
+        (
+            "synthesis.v1"
+            if synthesis
+            else "minimal.v3"
+            if minimal
+            else "grounded.v2"
+            if grounded
+            else "local.v2"
+        ),
     ).read_text()
     system = template
     if direct_answer:
         system += (
             "\nDirect-answer contract "
-            + (CONTRACT if grounded else DIRECT_ANSWER_CONTRACT_VERSION)
+            + (
+                MINIMAL_CONTRACT
+                if minimal
+                else CONTRACT
+                if grounded
+                else DIRECT_ANSWER_CONTRACT_VERSION
+            )
             + ': return at most one claim with key "answer", or empty claims '
             "when the evidence is insufficient."
         )
@@ -164,10 +179,13 @@ def generator(
     *,
     direct_answer: bool = False,
     grounded: bool = False,
+    minimal: bool = False,
     local_api: httpx.Client | None = None,
     local_model: str | None = None,
     metrics: dict | None = None,
 ) -> LocalGenerator:
+    if minimal and not grounded:
+        raise ValueError("Minimal generation requires grounding")
     if grounded and (not direct_answer or c.generator != "endpoint"):
         raise ValueError("Grounding requires direct endpoint generation")
     if synthesis and direct_answer:
@@ -201,6 +219,7 @@ def generator(
         synthesis=synthesis,
         direct_answer=direct_answer,
         grounded=grounded,
+        minimal=minimal,
         qwen=remote and "qwen3" in model_id.casefold(),
     )
 
@@ -278,6 +297,7 @@ class RejectedPacket(ValueError):
     def __init__(self, reason: str = "other_egress_rejection"):
         super().__init__("Local disclosure check failed")
         self.reason = reason
+        self.diagnostics: dict[str, str] = {}
 
 
 class Silo:
@@ -311,4 +331,6 @@ class Silo:
                 if isinstance(reason, Enum)
                 else "other_egress_rejection"
             )
-            raise RejectedPacket(safe_reason) from exc
+            error = RejectedPacket(safe_reason)
+            error.diagnostics = getattr(exc, "diagnostics", {})
+            raise error from exc

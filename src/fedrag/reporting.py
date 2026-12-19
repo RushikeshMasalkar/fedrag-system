@@ -4,16 +4,25 @@ import csv
 import json
 import math
 import os
+import re
 import statistics
 import zipfile
 from collections import Counter
 from pathlib import Path
 
 from .figures import figures
-from .scenarios import Group, Plan, hashed
+from .scenarios import I_ARMS, Group, Plan, hashed
 
-FIELDS = set(
-    """shown_hit requested_k effective_k budget_tokens verifier_rejected improved_verifier_rejected verifier_s local_f1 policy votes_required policy_specific_ok policy_abstention_needed client documents build_s ingest_s method retrieval_s dense_s bm25_s fusion_s
+DIAGNOSTICS = {
+    "source_type": {"document", "title", "chunk", "unknown"},
+    "match_extent": {"full", "partial"},
+    "match_location": {"key", "value", "across_fields"},
+    **{
+        k: {"1", "2-4", "5-8", "9-16", "17+"} for k in ("source_length", "claim_length")
+    },
+}
+FIELDS = set(DIAGNOSTICS) | set(
+    """event_id verifier_reason improved_verifier_s shown_hit requested_k effective_k budget_tokens verifier_rejected improved_verifier_rejected verifier_s local_f1 policy votes_required policy_specific_ok policy_abstention_needed client documents build_s ingest_s method retrieval_s dense_s bm25_s fusion_s
 gold_count retrieved empty available selected_hits hit precision mrr hits1 hits3 hits5
 recall1 recall3 recall5 ndcg ndcg5 completion_attempts completion_responses prompt_tokens
 completion_tokens completion_s generation_stage_s query_bytes response_bytes egress_valid
@@ -53,6 +62,14 @@ def validate(key: str, record: dict, plan: Plan, allowed: set[str]) -> None:
                     and value in ("strict", "majority", "supermajority")
                 ):
                     continue
+                if field == "event_id":
+                    if (
+                        plan.arm not in I_ARMS
+                        or not isinstance(value, str)
+                        or not re.fullmatch("[a-f0-9]{64}", value)
+                    ):
+                        raise ValueError("Invalid event identity")
+                    continue
                 if field == "method" and value in plan.methods():
                     continue
                 if field == "failure" and value in ERRORS:
@@ -69,7 +86,14 @@ def validate(key: str, record: dict, plan: Plan, allowed: set[str]) -> None:
                     "other_egress_rejection",
                 }:
                     continue
-                if field == "improved_verifier_reason" and value in {
+                if field in DIAGNOSTICS and value is not None:
+                    if value not in DIAGNOSTICS[field]:
+                        raise ValueError("Unexpected diagnostic")
+                    continue
+                if field in (
+                    "improved_verifier_reason",
+                    "verifier_reason",
+                ) and value in {
                     "empty_abstention",
                     "empty_evidence",
                     "insufficient_support",
@@ -214,7 +238,7 @@ def decisions(rows: list[dict]) -> dict:
     return result
 
 
-def generations(rows: list[dict]) -> dict:
+def generations(rows: list[dict], *, all_citations: bool = False) -> dict:
     valid = [r for r in rows if r["valid"]]
     calls = [r for r in rows if r["completion_attempts"]]
     result = means(
@@ -244,7 +268,7 @@ def generations(rows: list[dict]) -> dict:
     )
     result["citation_relevance_micro"] = ratio(
         sum(r["relevant_citations"] for r in valid),
-        sum(r["citation_count"] for r in valid if r["has_evidence"]),
+        sum(r["citation_count"] for r in valid if all_citations or r["has_evidence"]),
     )
     result["failure_rate"] = ratio(result["failures"], len(calls))
     for key in ("prompt_tokens", "completion_tokens"):
@@ -305,7 +329,14 @@ def analyze(plan: Plan, groups: list[Group], records: dict) -> tuple[dict, dict]
     tables["client"] = [
         dict(
             client=i,
-            **(generations([r for r in local if r["client"] == i]) if local else {}),
+            **(
+                generations(
+                    [r for r in local if r["client"] == i],
+                    all_citations=plan.arm in I_ARMS,
+                )
+                if local
+                else {}
+            ),
             **ranks([r for r in selected if r["client"] == i]),
         )
         for i in range(5)
@@ -346,7 +377,9 @@ def analyze(plan: Plan, groups: list[Group], records: dict) -> tuple[dict, dict]
             m: ranks([r for r in tables["retrieval"] if r["method"] == m])
             for m in plan.methods()
         },
-        generation=generations(local) if local else None,
+        generation=generations(local, all_citations=plan.arm in I_ARMS)
+        if local
+        else None,
         primary=decisions(primary) if primary else None,
         by_threshold={
             str(t): decisions([r for r in all_decisions if r["threshold"] == t])
@@ -447,7 +480,7 @@ def export(
 
 def validate_manifest(manifest: dict) -> None:
     public = set(
-        """        run_id timestamp phase status plan budget max_completion_calls contract template_sha256 schema_sha256
+        """        run_id timestamp phase status plan budget max_completion_calls prior_calls contract template_sha256 schema_sha256
         system_prompt_sha256 encoder encoder_revision threads workers max_tokens git_commit
         dependencies platform python lock_sha256 config_sha256 groups setup_s communication
         generation_method resources encoder_files_sha256 generator backend signature resumed
