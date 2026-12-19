@@ -38,3 +38,6 @@ Use this entry template in the research log and link supporting findings.
 See [current status](../../PROJECT_STATUS.md), [audit](IMPLEMENTATION_AUDIT.md),
 [pilot protocol and resource review](CLEAN_PILOT.md) and
 [isolated synthetic fixture](extensions/SYNTHETIC_RESTORE.md).
+
+[Continuation notes](NEXT_SESSION.md) include the pinned CPU notebook
+and the unresolved benchmark requirements.

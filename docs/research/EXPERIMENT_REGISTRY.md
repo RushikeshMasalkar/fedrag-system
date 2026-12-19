@@ -18,3 +18,14 @@ hardware, hypothesis, runtime scopes, matched results and verification
 status. All 21 original failures were egress rejections. The 30 inherited
 records are excluded from the unique failure count. The [3I rerun](PHASE3I_RESULTS.md)
 is partial. Its eight failures count arm-question observations. Offline tests do not constitute a live registry entry.
+
+## Engineering checks · clean-pilot.v1
+
+These offline runs are excluded from the synthetic study table and
+research performance comparisons. No external completions were made.
+
+| Run | Purpose | Evidence |
+|---|---|---|
+| 4b26bb68c55f427bb68bd5486295e6d5 | Precommit integration check with a dirty worktree | Mock abstention, superseded for reproducibility by the clean checkout below |
+| b7b1db38a1ae40cc84e94034ed66a226 | [P01](FINDINGS.md), implementation eec19dc6d53e2cad34a2ed0b09f5946010f7d628 | 1/1 technically complete, 0/1 answered. Local results/pilot ZIP SHA-256 `81cd0634ce2c054b6793864798964c8e4266aef34d5ef06bb00a3c2bb9f75a0f` |
+| 78c1cd7f45634d6f912f87c6bb2c58b5 | Fresh clone notebook command replay, same implementation, local display stub | Identical partition and final parameter digest, 1/1 technically complete and 0/1 answered. Ephemeral ZIP SHA-256 `d0d6fb631761084225dc5c03e7608a7de679cb774529ed038be59d5a1ef91bb1` |

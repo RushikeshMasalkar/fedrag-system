@@ -57,3 +57,19 @@ and file logging off. Live listener ownership remains unverified.
    and calibration, matched seeds, official scoring and larger partitions.
 4. Keep [synthetic sensitivity](docs/research/extensions/SYNTHETIC_RESTORE.md)
    disabled outside its test. The mathematical research design is pending.
+
+## Reproducibility record
+
+Implementation eec19dc6d53e2cad34a2ed0b09f5946010f7d628 was pushed
+and verified from a fresh remote checkout. [P01](docs/research/FINDINGS.md)
+completed two in-process FedProx rounds, 16 optimizer steps and ten site
+refreshes. The single mock QA case completed with an abstention. The
+[notebook](notebooks/FedRAG_Clean_Pilot_v1_Kaggle.ipynb) pins this runtime.
+See [handoff and remaining gates](docs/research/NEXT_SESSION.md).
+
+Final launcher checkpoint on main passed 239 tests including 46 new
+cases, zero failed, zero skipped and three dependency warnings (two
+Typer/Click, one Starlette/AnyIO). Whole-tree Ruff passed. No notebook
+output, model, DB, private prompt or raw archive is tracked by this change.
+Mypy reported no issues in 66 files under the repository defaults.
+Untyped function bodies are outside the default check.

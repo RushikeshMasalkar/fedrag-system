@@ -86,3 +86,27 @@ requires validation on new instances.
 Majority recovered two additional designated answers but violated two fixed
 strict targets. Four-of-five matched 11/16 fixed targets. Policy-specific
 compliance alone cannot resolve this trade-off.
+
+### P01 · Engineering verification only · 2026-12-19
+
+Can a retriever update survive distribution and feed guarded inference?
+[Run b7b1db38a1ae40cc84e94034ed66a226](EXPERIMENT_REGISTRY.md) used
+[demo-fedprox-v1](../../configs/pilot/smoke.yaml), seed 42, tiny learned
+projection and mock generator on WSL CPU. The two rounds each included
+4/5 trainers and 5/5 refreshes. Sixteen optimizer steps, zero completion
+requests. The final parameter digest was
+`08e774bdde9e1df6d3dc5eaf5331f797f57dcbbbb5a36d76520b81d31bfe4a43`.
+The fresh clone reproduced it. The harness measured 7.582 seconds
+excluding process startup, 886,856 KiB peak process RSS, 1.758 seconds
+summed site refresh, 531,828 uploaded and 1,188,072 downloaded Flower
+record bytes. These are in-process payload counts.
+
+One question completed. The top-ten union contained 30/30 gold documents.
+Each site held six documents and every document was labeled relevant,
+so the ceiling is trivial. H4 filtered 5/5 mock replies. The question
+asks for a color but the passages share only the term beacon with its
+content words. Strict aggregation abstained, yielding coverage and EM
+of 0/1. This is a lexical false rejection on a fixture. The fixture's
+wording and mock generator also limit interpretation. It provides no
+estimate of real generation accuracy, learning benefit or safety.
+Reproduce with the [CPU commands](CLEAN_PILOT.md) on a fresh root.

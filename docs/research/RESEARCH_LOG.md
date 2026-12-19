@@ -96,3 +96,13 @@ below both planning floors. No live model or dataset evaluation occurred.
 The pre-existing notebook Markdown metadata failed whole-tree Ruff.
 Removed code-only fields on Markdown cells and scoped imports in J's
 export cell without changing study settings or runtime pin.
+
+### 2026-12-19 · Clean checkout verification
+
+Verified remote eec19dc6d53e2cad34a2ed0b09f5946010f7d628 on main.
+A fresh GitHub clone passed 237 tests with three dependency warnings,
+Ruff, mypy on 65 files and the CLI held-out plan. The [pilot notebook](../../notebooks/FedRAG_Clean_Pilot_v1_Kaggle.ipynb)
+ran its real smoke CLI preparation, evaluation, archive verification and
+both profile planners against that checkout. Setup was gated off.
+Local Python and a stub for the IPython display replaced Kaggle hosting.
+[P01](FINDINGS.md) records the abstention and measurement limits.
