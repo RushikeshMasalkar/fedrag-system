@@ -119,3 +119,36 @@ I6 had 19/25 supported local decisions, 4/5 global answer coverage,
 one correct abstention. I2 had 2/3 strict compliance among completed cases
 and 2/5 known compliant yield over planned cases. The two failures remain
 unknown. Never pool repeated policies as independent trials.
+
+## aggregation.v2 · Phase 3J
+
+The historical METRICS.md description implies a common strict target.
+In the I design, evaluation_runner.policies overwrites policy_ok with
+the selected policy's target, even when conflict is true. This was a
+naming and documentation inconsistency and would mis-score a fixed-target
+comparison. No decision logic changed. Existing CSV fields retain their
+historical meanings. For 3I policy_ok and policy_specific_ok correspond
+to policy_specific_compliance. Earlier schemas require separate inspection.
+
+The new fields in aggregation_metrics.csv and outcome_metrics.csv follow
+these definitions. Each rate uses eligible completed cases except completion.
+
+| Field | Numerator / denominator |
+|---|---|
+| factual_exact_match | Correct accepted answers / designated answerable questions, including abstentions as misses (legacy em) |
+| selective_accuracy | Correct accepted answers / accepted answers, counting any answer on an unanswerable case as wrong (selective_correct) |
+| fixed_strict_policy_compliance | Decisions satisfying the same strict reference / all decisions |
+| policy_specific_compliance | Decisions satisfying the chosen reference rule / all decisions |
+| answer_coverage | Accepted answers / all decisions (answered) |
+| unsupported_global_acceptance | Accepted with insufficient supported winning votes / all decisions (accepted_without_support) |
+| unsupported_conditional | Same numerator / accepted answers (unsupported) |
+| technical_completion_rate | Five valid packets received / planned questions per arm |
+
+Fixed strict requires abstention for annotated conflict or fewer than two
+direct supporters, including missing and distributed-only evidence.
+Otherwise require factual EM. Policy-specific uses the same strict rule
+for strict, majority of annotated direct votes with minimum two for
+majority, and four of five for supermajority. Actual unsupported acceptance
+uses the policy quorum on observed voters. A policy can comply while
+violating the fixed reference. Missing denominators stay null. Fixed
+compliance bounds count every missing outcome first as a miss then a hit.

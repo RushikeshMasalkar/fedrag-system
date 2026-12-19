@@ -1,4 +1,5 @@
 # Phase 3F metric dictionary · schema v1
+See [aggregation.v2](research/METRIC_DEFINITIONS.md) for Phase 3J. Phase 3I policy_ok uses policy-specific expectations during replay. The strict description below is historical.
 
 The [Phase 3G protocol](ABLATION_PROTOCOL.md) adds matched comparisons, alternative voting denominators and confusion counts. The definitions below apply to the strict reference.
 

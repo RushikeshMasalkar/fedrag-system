@@ -22,7 +22,7 @@ class StaticStore(Store):
         self.evidence = evidence
         self.row = {"handle": HANDLE, "text": evidence}
 
-    def search(self, query: str, rank=None) -> list[dict]:
+    def search(self, q: str, rerank=None, *, timing: dict | None = None) -> list[dict]:
         return [self.row] if self.evidence else []
 
     def sources(self):

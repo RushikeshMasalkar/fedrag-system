@@ -10,7 +10,7 @@ from pathlib import Path
 from .figures import chart
 from .reporting import analyze, decisions, means, ratio, resource_row, validate_manifest
 from .retrieval import checksum
-from .scenarios import I_REPLAY
+from .scenarios import I_REPLAY, J_REPLAY
 from .study import Study, contracts
 from .study_metrics import accounting
 
@@ -113,6 +113,7 @@ def collect(study: Study) -> tuple[dict, dict]:
         s["policies"] = policies
         s["inference_source"] = {
             **I_REPLAY,
+            **J_REPLAY,
             "E4": "E1",
             "H2": "H1",
             "H4": "H3",
@@ -351,6 +352,10 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
     ]
     if study.phase_i:
         tables["resource"][0].update(accounting(study, tables, manifest))
+    if study.heldout:
+        from .heldout import report
+
+        report(tables, study)
     files = []
     for name, body in [
         ("manifest", manifest),
@@ -454,7 +459,10 @@ def export_study(folder: Path, manifest: dict, study: Study) -> Path:
                 f"| {row['left']} | {row['right']} | {row['metric']} | {row['n']} | {row['delta']:+.3f} |"
             )
     if study.phase_i:
-        for name in ("METRIC_DEFINITIONS.md", "PHASE3I_PROTOCOL.md"):
+        for name in (
+            "METRIC_DEFINITIONS.md",
+            "PHASE3J_HELDOUT_PROTOCOL.md" if study.heldout else "PHASE3I_PROTOCOL.md",
+        ):
             path = folder / name
             path.write_text((Path("docs/research") / name).read_text())
             files.append(path)

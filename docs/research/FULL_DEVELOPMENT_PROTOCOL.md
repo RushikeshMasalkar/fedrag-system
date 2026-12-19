@@ -1,4 +1,6 @@
-# Full development pilot · planned only
+# Full development pilot · historical protocol
+
+[Completed study record](FULL_DEVELOPMENT_RESULTS.md) · Partial overall, 119/128 observations.
 
 Use the [Phase 3I notebook](../../notebooks/FedRAG_Phase3I_Kaggle.ipynb)
 on a T4 with Internet. Start a separate session without a diagnostic checkpoint.

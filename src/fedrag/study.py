@@ -15,6 +15,8 @@ from .scenarios import (
     H_REPLAY,
     I_ARMS,
     I_REPLAY,
+    J_REPLAY,
+    J_SOURCE,
     MINIMAL,
     Group,
     Plan,
@@ -30,6 +32,17 @@ def design(
 ) -> tuple[dict[str, Plan], list[Group], dict]:
     if not arms or len(set(arms)) != len(arms):
         raise ValueError("Invalid study")
+    if profile == "heldout" or any(a in J_SOURCE for a in arms):
+        from .heldout import prepare
+
+        if (
+            profile != "heldout"
+            or sorted(arms) != list(J_SOURCE)
+            or not replay
+            or compare
+        ):
+            raise ValueError("Expected frozen heldout design")
+        return prepare(root)
     if any(a in I_ARMS for a in arms):
         if (
             profile not in ("diagnostic", "pilot")
@@ -173,7 +186,8 @@ def design(
 
 def contracts(plans: dict[str, Plan]) -> dict:
     out: dict = {}
-    for arm, p in plans.items():
+    for name, p in plans.items():
+        arm = J_SOURCE.get(name, name)
         if p.retrieval_only:
             continue
         grounded = arm not in ("E0", "H0", "I0")
@@ -185,7 +199,7 @@ def contracts(plans: dict[str, Plan]) -> dict:
             grounded=grounded,
             minimal=arm in MINIMAL,
         )
-        out[arm] = dict(
+        out[name] = dict(
             contract=MINIMAL_CONTRACT
             if arm in MINIMAL
             else CONTRACT
@@ -194,7 +208,7 @@ def contracts(plans: dict[str, Plan]) -> dict:
             system_prompt_sha256=digest(system.encode()),
         )
         if arm in I_ARMS:
-            out[arm]["verifier"] = {
+            out[name]["verifier"] = {
                 "I2": "H4",
                 "I3": IMPROVED_CONTRACT,
                 "I4": RELATION_CONTRACT,
@@ -218,7 +232,9 @@ class Study:
         self.records: dict[str, dict] = {arm: {} for arm in plans}
         folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         header = folder / "identity.json"
-        self.phase_i = tuple(plans) == I_ARMS
+        self.heldout = tuple(plans) == tuple(J_SOURCE)
+        self.mapping = J_REPLAY if self.heldout else I_REPLAY
+        self.phase_i = self.heldout or tuple(plans) == I_ARMS
         self.diagnostic = self.phase_i or set(plans) == {
             "H0",
             "H1",
@@ -238,7 +254,9 @@ class Study:
         self._write_identity()
 
     def call_cap(self) -> int:
-        return 3 * sum((5 - g.empty) * len(g.queries) for g in self.groups)
+        return (2 if self.heldout else 3) * sum(
+            (5 - g.empty) * len(g.queries) for g in self.groups
+        )
 
     def _write_identity(self) -> None:
         atomic(
@@ -291,13 +309,13 @@ class Study:
             if self.actual_calls > maximum:
                 raise ValueError("Checkpoint exceeds diagnostic completion-call budget")
             if self.phase_i:
-                for arm, origin in I_REPLAY.items():
+                for arm, origin in self.mapping.items():
                     if self.records[arm].keys() != self.records[origin].keys():
                         raise ValueError("Incomplete verifier pairing")
                 recorded = 0
                 for arm, records_for_arm in self.records.items():
                     for qid, record in records_for_arm.items():
-                        parent = self.records[I_REPLAY.get(arm, arm)][qid]
+                        parent = self.records[self.mapping.get(arm, arm)][qid]
                         attempts = 0
                         for row, source_row in zip(
                             record["generation"], parent["generation"], strict=True
@@ -307,7 +325,7 @@ class Study:
                                 or row["event_id"] != source_row["event_id"]
                                 or row["failure"] != source_row["failure"]
                                 or row["completion_attempts"] not in (0, 1)
-                                or (arm in I_REPLAY and row["completion_attempts"])
+                                or (arm in self.mapping and row["completion_attempts"])
                             ):
                                 raise ValueError("Invalid study event")
                             attempts += row["completion_attempts"]
@@ -408,7 +426,7 @@ class Study:
                 stage = data["stages"][g.name]
                 for n, q in enumerate(g.queries):
                     if self.diagnostic:
-                        mapping = I_REPLAY if self.phase_i else H_REPLAY
+                        mapping = self.mapping if self.phase_i else H_REPLAY
                         for arm in plans:
                             if (
                                 arm in mapping
@@ -423,7 +441,7 @@ class Study:
                             profile = runner.profiles(base, p, [g])[g.name]
                             paired_h: dict = {}
                             derived_plans = {
-                                a: plans[a]
+                                J_SOURCE.get(a, a): plans[a]
                                 for a, parent in mapping.items()
                                 if parent == arm
                             }
@@ -465,7 +483,12 @@ class Study:
                             self.records[arm][q.id] = result
                             for derived_arm, derived_result in paired_h.items():
                                 derived_result["index"] = result["index"]
-                                self.records[derived_arm][q.id] = derived_result
+                                label = next(
+                                    a
+                                    for a in mapping
+                                    if J_SOURCE.get(a, a) == derived_arm
+                                )
+                                self.records[label][q.id] = derived_result
                             self.save(q.id)
                             progress(arm, g.scenario)
                         continue

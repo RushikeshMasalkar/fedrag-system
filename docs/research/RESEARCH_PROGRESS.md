@@ -2,7 +2,7 @@
 
 The immediate question is whether local evidence checks can preserve supported
 claims while enabling safe abstention. The [I6 candidate](BASELINE_CONFIGURATION.md)
-awaits broader development evaluation.
+is frozen for planned held-out evaluation.
 
 | Stage and question | Change and workload | Observation, status and limit |
 |---|---|---|
@@ -11,7 +11,7 @@ awaits broader development evaluation.
 | [Standalone generation](../VALIDATION_STATUS.md) · Can Qwen return structured answers? | One endpoint, three completions | Live checks finished, limited memory |
 | [Windows integration](../VALIDATION_STATUS.md) · Can five clients generate sequentially? | Two staged five-client trials | Both retrieved, RAM guard blocked generation |
 | [Kaggle migration](../results/KAGGLE_FIVE_CLIENT_PILOT.md) · Can a shared CUDA service finish? | T4, one parcel query | Live 5/5 valid packets and 1/1 correct answer, minimal scope |
-| [Next evaluation](FULL_DEVELOPMENT_PROTOCOL.md) · Does I6 tolerate conflicts? | Planned 16-instance pilot | Planner verified only, overlapping data |
+| [Full development](FULL_DEVELOPMENT_PROTOCOL.md) · Does I6 tolerate conflicts? | 16-instance pilot | 119 of 128 completed, overlapping data |
 
 ## Cross-phase evidence
 
@@ -29,3 +29,8 @@ have different eligibility and cannot be ranked as a single trend.
 
 [Decision history](DECISION_LOG.md) records why I6 supersedes I2 for
 development. Independent held-out and real benchmark work remain future stages.
+
+[Full 3I](FULL_DEVELOPMENT_RESULTS.md) used 234 calls across eight arms.
+I6 retained 54/54 supported claims, with 10/15 factual EM and 16/16 strict
+compliance. [Phase 3J](PHASE3J_HELDOUT_PROTOCOL.md) will evaluate new
+instances using the same templates. No live held-out scores are available.

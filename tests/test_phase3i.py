@@ -264,83 +264,8 @@ def test_profiles(tmp_path, monkeypatch):
 def test_offline_notebook(tmp_path, monkeypatch, fault):
     env, cells = notebook(tmp_path, monkeypatch)
     import register_experiment as registry
-    import run_scenario_evaluation as cli
 
-    calls = []
-    handles = set()
-
-    def model(req):
-        if req.method == "GET":
-            return httpx.Response(200, json={"data": [{"id": "qwen3-8b"}]})
-        data = json.loads(req.content)
-        if req.url.path.endswith("apply-template"):
-            return httpx.Response(200, json={"prompt": json.dumps(data["messages"])})
-        if req.url.path.endswith("tokenize"):
-            return httpx.Response(200, json={"tokens": [1] * 500})
-        assert data["temperature"] == 0 and data["max_tokens"] == 256
-        user = json.loads(data["messages"][1]["content"])
-        assert set(user) == {"question", "evidence"}
-        rows = user["evidence"]
-        assert all(set(r) == {"text", "handle"} for r in rows)
-        row = rows[0]
-        handles.add(row["handle"])
-        calls.append(
-            (
-                user["question"],
-                [r["text"] for r in rows],
-                data["messages"][0]["content"],
-            )
-        )
-        # Exercise a unanimous unsupported vote and one rejected k=5 origin.
-        value = row["text"] if fault and len(calls) == 6 else "unsubstantiated"
-        content = json.dumps(output(value, row["handle"]))
-        return httpx.Response(
-            200,
-            json=dict(
-                model="qwen3-8b",
-                usage=dict(prompt_tokens=500, completion_tokens=8),
-                choices=[dict(finish_reason="stop", message=dict(content=content))],
-            ),
-        )
-
-    monkeypatch.setattr(
-        staged.Service,
-        "connect",
-        lambda self: httpx.Client(
-            base_url=self.url, transport=httpx.MockTransport(model)
-        ),
-    )
-    monkeypatch.setattr(runner, "Encoder", lambda c: Encoder(Settings()))
-    monkeypatch.setattr(runner, "child", runner.prepare)
-    monkeypatch.setattr(cli.pilot, "compatibility", lambda: {"test": "offline"})
-
-    def weights(args, root, manifest):
-        manifest["encoder_files_sha256"] = {"test": "offline"}
-        return tmp_path / "unused"
-
-    monkeypatch.setattr(cli.pilot, "weights", weights)
-    monkeypatch.setattr(
-        cli.kg, "resources", lambda *a: dict(gpu=dict(uuid="GPU-secret", name="mock"))
-    )
-    monkeypatch.setattr(cli.kg, "monitor", lambda *a: nullcontext())
-    monkeypatch.setattr(cli.kg, "backend", lambda *a: (tmp_path, {}))
-    monkeypatch.setattr(cli.kg, "serving", lambda *a: nullcontext())
-    monkeypatch.setattr(
-        cli.subprocess,
-        "check_output",
-        lambda cmd, **kw: "" if "status" in cmd else "a" * 40,
-    )
-
-    def execute(name, action="run"):
-        args = cli.parse(
-            env["build_evaluation_args"](
-                action, tmp_path / "report", tmp_path / "progress"
-            )[2:]
-        )
-        meta = dict(run_id=name, _start=time.perf_counter())
-        cli.execute(args, tmp_path / name, meta)
-        return meta
-
+    execute, calls, handles = offline_cli(tmp_path, monkeypatch, env, fault)
     plan = execute("plan", "plan")["budget"]
     env["check_workload"](plan)
     assert (
@@ -543,3 +468,84 @@ def test_invalid_registration(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="checksum"):
         register(archive, tmp_path, True)
     assert not (tmp_path / "EXPERIMENT_REGISTRY.md").exists()
+
+
+def offline_cli(tmp_path, monkeypatch, env, fault):
+    import run_scenario_evaluation as cli
+
+    calls = []
+    handles = set()
+
+    def model(req):
+        if req.method == "GET":
+            return httpx.Response(200, json={"data": [{"id": "qwen3-8b"}]})
+        data = json.loads(req.content)
+        if req.url.path.endswith("apply-template"):
+            return httpx.Response(200, json={"prompt": json.dumps(data["messages"])})
+        if req.url.path.endswith("tokenize"):
+            return httpx.Response(200, json={"tokens": [1] * 500})
+        assert data["temperature"] == 0 and data["max_tokens"] == 256
+        user = json.loads(data["messages"][1]["content"])
+        assert set(user) == {"question", "evidence"}
+        rows = user["evidence"]
+        assert all(set(r) == {"text", "handle"} for r in rows)
+        row = rows[0]
+        handles.add(row["handle"])
+        calls.append(
+            (
+                user["question"],
+                [r["text"] for r in rows],
+                data["messages"][0]["content"],
+            )
+        )
+        # Exercise a unanimous unsupported vote and one rejected k=5 origin.
+        value = row["text"] if fault and len(calls) == 6 else "unsubstantiated"
+        content = json.dumps(output(value, row["handle"]))
+        return httpx.Response(
+            200,
+            json=dict(
+                model="qwen3-8b",
+                usage=dict(prompt_tokens=500, completion_tokens=8),
+                choices=[dict(finish_reason="stop", message=dict(content=content))],
+            ),
+        )
+
+    monkeypatch.setattr(
+        staged.Service,
+        "connect",
+        lambda self: httpx.Client(
+            base_url=self.url, transport=httpx.MockTransport(model)
+        ),
+    )
+    monkeypatch.setattr(runner, "Encoder", lambda c: Encoder(Settings()))
+    monkeypatch.setattr(runner, "child", runner.prepare)
+    monkeypatch.setattr(cli.pilot, "compatibility", lambda: {"test": "offline"})
+
+    def weights(args, root, manifest):
+        manifest["encoder_files_sha256"] = {"test": "offline"}
+        return tmp_path / "unused"
+
+    monkeypatch.setattr(cli.pilot, "weights", weights)
+    monkeypatch.setattr(
+        cli.kg, "resources", lambda *a: dict(gpu=dict(uuid="GPU-secret", name="mock"))
+    )
+    monkeypatch.setattr(cli.kg, "monitor", lambda *a: nullcontext())
+    monkeypatch.setattr(cli.kg, "backend", lambda *a: (tmp_path, {}))
+    monkeypatch.setattr(cli.kg, "serving", lambda *a: nullcontext())
+    monkeypatch.setattr(
+        cli.subprocess,
+        "check_output",
+        lambda cmd, **kw: "" if "status" in cmd else "a" * 40,
+    )
+
+    def execute(name, action="run"):
+        args = cli.parse(
+            env["build_evaluation_args"](
+                action, tmp_path / "report", tmp_path / "progress"
+            )[2:]
+        )
+        meta = dict(run_id=name, _start=time.perf_counter())
+        cli.execute(args, tmp_path / name, meta)
+        return meta
+
+    return execute, calls, handles

@@ -11,7 +11,7 @@ Start with [progress](RESEARCH_PROGRESS.md), [chronology](RESEARCH_LOG.md),
 | Generation, verification and disclosure | [3H](PHASE3H_RESULTS.md) and [3I](PHASE3I_RESULTS.md), partial live diagnostics, F09–F18 |
 | Aggregation and efficiency | [3I counts, policy replays and resources](PHASE3I_RESULTS.md), F19 |
 | Reproducibility | [Limitations](LIMITATIONS.md), F20 earlier attempt unverified |
-| Roadmap | [Full development](FULL_DEVELOPMENT_PROTOCOL.md) planned, independent and benchmark stages pending |
+| Roadmap | [Full development](FULL_DEVELOPMENT_RESULTS.md) partially observed, [frozen baseline](BASELINE_FREEZE.md) and [3J evaluation](PHASE3J_HELDOUT_PROTOCOL.md) prepared |
 
 ## Registering a run
 

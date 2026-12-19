@@ -1,5 +1,7 @@
 # Cross-silo FedRAG
 
+The full synthetic development study completed 119/128 observations. I6 completed 16/16, with 10/15 factual EM and 16/16 strict compliance. Phase 3J freezes I6 as J2 for a planned 80-question study. No live held-out results exist.
+
 FedRAG studies when independent retrieval clients can support a cited
 answer or abstain without sending raw passages to the coordinator.
 The [Phase 3I diagnostic](docs/research/PHASE3I_RESULTS.md) was partial
@@ -30,7 +32,7 @@ The code also supports dense-only or BM25 retrieval and mock, endpoint
 or Transformers generation. The research profile freezes the retriever.
 The training demo below is separate.
 
-[Research index](docs/research/README.md) · [Progress](docs/research/RESEARCH_PROGRESS.md) · [Installation](docs/ENVIRONMENT_SETUP.md) · [3H notebook](notebooks/FedRAG_Phase3H_Kaggle.ipynb) · [3I notebook](notebooks/FedRAG_Phase3I_Kaggle.ipynb) · [Next development pilot](docs/research/FULL_DEVELOPMENT_PROTOCOL.md)
+[Research index](docs/research/README.md) · [Progress](docs/research/RESEARCH_PROGRESS.md) · [Installation](docs/ENVIRONMENT_SETUP.md) · [3H notebook](notebooks/FedRAG_Phase3H_Kaggle.ipynb) · [3I notebook](notebooks/FedRAG_Phase3I_Kaggle.ipynb) · [Full development results](docs/research/FULL_DEVELOPMENT_RESULTS.md) · [3J held-out protocol](docs/research/PHASE3J_HELDOUT_PROTOCOL.md) · [3J notebook](notebooks/FedRAG_Phase3J_Heldout_Kaggle.ipynb)
 
 ## Research documentation workflow
 

@@ -79,3 +79,11 @@ An initial attempt reported 27/40 complete before storage loss. No archive
 survives. The separately [registered rerun](EXPERIMENT_REGISTRY.md) was
 partial at 32/40. [Recomputed results](PHASE3I_RESULTS.md) support the
 [provisional I6 decision](DECISION_LOG.md). The next pilot was planned only.
+
+## 2026-12-19 · Development registration and Phase 3J preparation
+
+The [full archive](FULL_DEVELOPMENT_RESULTS.md) verified against all 51
+member hashes. Recomputed 119/128 observations and 234 calls. The
+[metric audit](METRIC_DEFINITIONS.md) separates fixed and policy-specific
+targets. Freeze I6 for the [planned study](PHASE3J_HELDOUT_PROTOCOL.md).
+Only metadata and simulated endpoints were exercised for J arms.

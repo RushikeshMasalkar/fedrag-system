@@ -7,3 +7,12 @@
 | [3H](PHASE3H_RESULTS.md) showed false consensus | Compare H4 and H5 on H3 packets | H4 retained 8/8 supported claims versus H5 4/8 | Generic overlap and paraphrases may explain this small sample. Use I2 as initial control. |
 | [3I](PHASE3I_RESULTS.md) investigated copied documents | Compare V2/V3 at k=5 and replay H4 versus relation screening | V3 had 0/25 rejections. H4 preserved 19/19 versus 18/19. | Shared errors, run variation and selected examples remain plausible. Advance I6 provisionally and retain I7. |
 | Policy choice after 3I | Compare strict veto and both vote thresholds | All three reached 5/5 on I6 | No designed conflicts. Keep strict as reference pending [development](FULL_DEVELOPMENT_PROTOCOL.md). |
+
+## Phase 3J
+
+The [full study](FULL_DEVELOPMENT_RESULTS.md) showed that I7 removed one
+more unsupported claim but lost three supported claims. Retain I6 to test
+preservation, recognizing the small overlapping sample. All three voting
+rules achieved 16/16 against different targets. Freeze strict as the primary
+reference and evaluate all policies against that same target as well as
+their own. Preserve historical fields and compare paired events prospectively.

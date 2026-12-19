@@ -1,4 +1,6 @@
-# Provisional clean development reference
+# Frozen synthetic reference · I6 clean v1
+
+See the [freeze record](BASELINE_FREEZE.md) and [development evidence](FULL_DEVELOPMENT_RESULTS.md).
 
 I6 uses five logical cross-silo clients on one Kaggle Tesla T4 host.
 Each store has independent CPU FAISS and BM25 indexes. Frozen
@@ -18,6 +20,6 @@ Replay majority and supermajority separately. See [ordering](ARCHITECTURE.md).
 
 This documentation decision changes no defaults. Shared infrastructure
 limits isolation and H4 cannot prove semantic entailment. This is frozen
-federated inference without federated training. Full development, independent
+federated inference without federated training. Full development completed for I6. Independent
 held-out and real benchmark validation remain outstanding. Production
 readiness has not been established.

@@ -3,7 +3,7 @@
 from collections import Counter
 
 from .reporting import ratio
-from .scenarios import I_REPLAY, hashed
+from .scenarios import hashed
 from .study import Study
 
 
@@ -56,7 +56,7 @@ def accounting(study: Study, tables: dict, manifest: dict) -> dict:
     local = tables["generation"]
     for r in local:
         arm = r["arm"]
-        origin = I_REPLAY.get(arm, arm)
+        origin = study.mapping.get(arm, arm)
         r.update(
             origin=origin,
             inherited=origin != arm,
@@ -124,11 +124,11 @@ def accounting(study: Study, tables: dict, manifest: dict) -> dict:
                     ),
                 )
             )
-            if a in I_REPLAY:
+            if a in study.mapping:
                 tables["verification"].append(
                     dict(
                         arm=a,
-                        origin=I_REPLAY[a],
+                        origin=study.mapping[a],
                         scope=scope,
                         **verification(subset, before),
                     )

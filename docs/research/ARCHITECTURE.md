@@ -41,3 +41,10 @@ routing equality and votes. Fixture integrity checks bind all files,
 including judgments. Only scoring reads labels to determine correctness,
 support or expected policy decisions. The label perturbation regression
 holds inputs constant and checks generation, screening and contributions.
+
+## Phase 3J execution
+
+J0 and J1 use the historical I0 and I5 paths. J2 and J3 reuse J1 with the
+I6 and I7 checks. The coordinator receives opaque routing IDs. Scenario
+metadata belongs to study orchestration and reporting. New metrics are
+computed from scored decisions after inference. See [freeze](BASELINE_FREEZE.md).

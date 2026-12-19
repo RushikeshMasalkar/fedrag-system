@@ -1,0 +1,50 @@
+fingerprint: 37b2e81361fae392a45977ee53f9d409ce3906b8c1dfbf3ebf77fcc9022e8909
+version: i6-clean-v1
+reference: bd38c3d550afa36a618a3cfae1a53ea34969eed3
+encoder: BAAI/bge-small-en-v1.5
+dimension: 384
+encoder_revision: 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+encoder_sha256: 3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad
+generator:
+  repo: lmstudio-community/Qwen3-8B-GGUF
+  revision: 07ebe812301319d9947477e3a94ab8aa587bb3af
+  filename: Qwen3-8B-Q4_K_M.gguf
+  sha256: a7676d257b10f3ce23aedba45e64ba61a5aa295f0009d87c5627f6c026a8f35f
+  size_bytes: 5027783968
+  alias: qwen3-8b
+  context: 2048
+  parallel: 1
+  temperature: 0
+backend: 0c93da0d76cbbb62489684e048407cfeff73bd31
+contract:
+  contract: direct-answer.v3
+  system_prompt_sha256: 987ec55f4b6613fb9cf64be2108959277a99c9305400121fda3e4fd514ea8859
+  verifier: H4
+schema_sha256: d2ad15b682eb3dc81ba430cfd495cb533799742384e0d6f4c1ab7181fa6c4ad6
+aggregation: strict.v1
+privacy: EgressGuard with opaque handles
+retrieval: CPU FAISS + BM25 RRF
+clients: 5
+workers: 1
+k: 5
+min_support: 2
+max_tokens: 256
+files:
+  uv.lock: fc5363f0a55a02795e5ca2db38ae10da2cb98d833ae532b76989251b00810605
+  configs/models.yaml: f522c06901b74ff60ce8f2500a3b422ee65c754cb0f007e2fad8863efaee6286
+  configs/kaggle.yaml: d9b82287930a2b3b7f851c8ea39d578d2678b654243d640f9652e13a1daffc59
+  configs/evaluation/standard.yaml: 13f8c0df9bdccbac8a56a4b1b8dcc74acbfd2ab4f941026b083cbbec5e2768a8
+  prompts/minimal.v3: e77afb47e7d18c7c91ef3223d778850a38229468da450c63648a98e02354fdf3
+  prompts/local.v2: 7603045da018454087ecd696d1e5ab9751fbccb2ebd1710767353d697335541e
+  scripts/check_fedrag_kaggle.py: e41004f9418f1cac64cc0f86646cf032c23d38a98b190eadefe300a34474a8ee
+  scripts/check_bge_small.py: a8cfeefc9e5bba3e42124746b5dbb7371c048b85e1e463f3864d0aa2766280d5
+  src/fedrag/generation.py: f3f81f380627bfc1cd2a66db1d8c621aa70324e9db986910a7d559de88c61141
+  src/fedrag/grounding.py: 147e8d6ec0eaed53024bd3d1c9a0b924b84b34c12c8d3a3ffb7bd4cb136e8ad2
+  src/fedrag/retrieval.py: e2821e8273c7fd09d95965fce99722aa2384017cb6ba525d83e8e8d95d995e8a
+  src/fedrag/aggregation.py: 0885f84e6405f2e5047e1f4fbf391ad62358aa5847dfbe920959d50ef9b81d8f
+  src/fedrag/privacy.py: a4243f8603d478cb68d3ebd8a38b95a5abe7d31f171e47cfb7cc5a7ea54e632b
+  src/fedrag/staged.py: 2ac1cb57fbef5faf3980b56db6e27566b8fb299b438569d7ed709eb5cb009634
+  src/fedrag/schema.py: 8248c7fbfaf9f35ca7522fd7261d23d0a29e7594ac0bf21ee1cf01041e4cc4b3
+  src/fedrag/endpoint.py: 6bbb7dce1174d0cb643cf5d5ef14d9a394d7b009f7ab5444192de743c8a71400
+  src/fedrag/kaggle.py: 7e85849e6e6dea76654ecb53e31446237a26751ab471a13acdbc3c8454d95387
+  src/fedrag/evaluation_runner.py: a6fcc227ea992a96cef79bc48f4b13f7172113683ff3add971abdfe23511324c

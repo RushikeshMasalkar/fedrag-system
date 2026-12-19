@@ -68,3 +68,21 @@ G denotes generation_metrics.csv, A aggregation_metrics.csv and Q query_metrics.
 | F18 | G, I7 removed 6/6 unsupported but lost 1/19 supported on S14 | Stricter relation checks may reduce coverage. One paraphrase cannot characterize recall. | Vary syntax and inspect preservation. |
 | F19 | A, I6 5/5 correct decisions per policy | Replays share votes. No designed contradiction distinguishes the policies. | Compare S07–S09. |
 | F20 | Investigator console only, prior ID unavailable, 27/40 versus recovered Q 32/40 | Lost runtime storage prevents attribution. Repeatability remains unresolved. | Retain separate signed-off archives and compare matched routes. |
+
+## F21–F25 · Full development, 19 December 2026
+
+[Run 79be9a5ccbeb45e5bac71ac300446b81](FULL_DEVELOPMENT_RESULTS.md)
+provides the client-event and aggregation evidence. Each interpretation
+requires validation on new instances.
+
+| ID | Observation | Interpretation, alternative and follow-up |
+|---|---|---|
+| F21 | Matched I2 to I6 strict compliance 13/14 to 14/14, EM 7/13 to 8/13 | S14 alone changed. Prompt sensitivity or sampling variation could explain it. Test frozen V3 without further tuning. |
+| F22 | H4 preserved 54/54 supported and rejected 23/24 unsupported | Identifier consistency may help, but templated fields simplify checking. Compare J1/J2. |
+| F23 | One unsupported S15 claim survived among 55 I6 answers. Strict accepted unsupported answers on 0/16 questions. | One relevant link cannot establish a chain. Quorum protected this instance. Check distributed examples. |
+| F24 | I7 rejected 24/24 unsupported and 3/54 supported claims | Stricter binding reduced coverage. S13 repetition and S14 wording may matter. Compare J2/J3. |
+| F25 | I6 detected 3/3 conflicts and falsely flagged 0/13 | Explicit contradictory votes may be easy to identify. Test new split votes. |
+
+Majority recovered two additional designated answers but violated two fixed
+strict targets. Four-of-five matched 11/16 fixed targets. Policy-specific
+compliance alone cannot resolve this trade-off.

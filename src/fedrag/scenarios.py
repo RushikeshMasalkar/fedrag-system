@@ -35,6 +35,8 @@ DESIGNS = {
 }
 
 
+J_SOURCE = {"J0": "I0", "J1": "I5", "J2": "I6", "J3": "I7"}
+J_REPLAY = {"J2": "J1", "J3": "J1"}
 I_ARMS = tuple(f"I{i}" for i in range(8))
 I_REPLAY = {"I2": "I1", "I3": "I1", "I4": "I1", "I6": "I5", "I7": "I5"}
 H_REPLAY = {"H2": "H1", "H4": "H3", "H5": "H3"}
@@ -168,23 +170,26 @@ def hashed(value: object) -> str:
     return digest(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
 
 
-def generate(plan: Plan, root: Path) -> list[Group]:
+def generate(plan: Plan, root: Path, *, opaque=False) -> list[Group]:
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     scenarios = plan.scenarios or tuple(DESIGNS)
     return [
-        _group(root, scenario, seed, variant, plan.per_category)
+        _group(root, scenario, seed, variant, plan.per_category, opaque)
         for seed in plan.seeds
         for scenario in scenarios
         for variant in range(2 if scenario == "S12" else 1)
     ]
 
 
-def _group(root: Path, sid: str, seed: int, variant: int, count: int) -> Group:
+def _group(
+    root: Path, sid: str, seed: int, variant: int, count: int, opaque=False
+) -> Group:
     _, pattern, noun, field = DESIGNS[sid]
     rng = random.Random(f"{VERSION}/{sid}/{seed}")
     roles = list(pattern)
     rng.shuffle(roles)
-    folder = root / f"{sid}-{seed}-{variant}"
+    prefix = "S" + hashed([seed, sid])[:12] if opaque else sid
+    folder = root / f"{prefix}-{seed}-{variant}"
     folder.mkdir(mode=0o700)
     # Values are sampled without replacement in each isolated corpus.
     palette = rng.sample(

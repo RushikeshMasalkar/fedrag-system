@@ -20,7 +20,7 @@ from fedrag.evaluation_runner import pipeline
 from fedrag.generation import generation_schema, system_prompt
 from fedrag.reporting import Recovery, atomic, export
 from fedrag.retrieval import checksum
-from fedrag.scenarios import I_ARMS, Plan, estimate, generate, hashed
+from fedrag.scenarios import I_ARMS, J_SOURCE, Plan, estimate, generate, hashed
 from fedrag.schema import digest
 from fedrag.study import Study, contracts, design
 
@@ -30,7 +30,7 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     cli.add_argument("action", choices=("plan", "models", "preflight", "run"))
     cli.add_argument(
         "--profile",
-        choices=("diagnostic", "pilot", "standard", "extended"),
+        choices=("heldout", "diagnostic", "pilot", "standard", "extended"),
         default="pilot",
     )
     cli.add_argument("--seeds", type=int, nargs="+")
@@ -42,6 +42,8 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
         "ablate",
         "retrieval-only",
         "allow-large",
+        "allow-heldout",
+        "confirm-frozen",
         "confirm-synthetic",
         "download",
         "resume",
@@ -81,6 +83,7 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
             "H4",
             "H5",
             *I_ARMS,
+            *J_SOURCE,
         ),
     )
     cli.add_argument("--replay", action="store_true")
@@ -88,7 +91,13 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def execute(args: argparse.Namespace, root: Path, manifest: dict) -> None:
-    if args.profile == "diagnostic" and not getattr(args, "arms", None):
+    if (
+        args.profile == "heldout"
+        and args.action != "plan"
+        and not (args.allow_heldout and args.confirm_frozen and args.confirm_synthetic)
+    ):
+        raise kg.Blocked("Explicit heldout and freeze consent required")
+    if args.profile in ("heldout", "diagnostic") and not getattr(args, "arms", None):
         raise ValueError("Diagnostic execution requires explicit study arms")
     options = {
         k: v
@@ -316,6 +325,14 @@ def run_study(args, root, manifest, plans, groups, base, device, service):
         ]
         + [manifest.get("generator"), kg.COMMIT]
     )
+    if args.profile == "heldout":
+        identity = hashed(
+            [
+                identity,
+                manifest["budget"]["baseline_sha256"],
+                manifest["budget"]["metric_schema"],
+            ]
+        )
     manifest.update(signature=identity, contract="per-arm", actual_calls=0)
     folder = args.checkpoint or args.cache.parent / "study-checkpoints" / identity
     recovery = Study(
@@ -327,7 +344,12 @@ def run_study(args, root, manifest, plans, groups, base, device, service):
         manifest["actual_calls"] = recovery.actual_calls
         manifest["max_completion_calls"] = manifest["budget"]["max_calls"]
     if args.resume_from:
-        recovery.load(args.resume_from)
+        if recovery.heldout and args.resume_from.suffix == ".zip":
+            from fedrag.heldout import restore
+
+            restore(args.resume_from, root, recovery)
+        else:
+            recovery.load(args.resume_from)
         for qid in set().union(*(set(items) for items in recovery.records.values())):
             recovery.save(qid)
     if recovery.phase_i:
@@ -341,6 +363,10 @@ def run_study(args, root, manifest, plans, groups, base, device, service):
 
     def progress(arm, scenario):
         count, ok = recovery.counts()
+        if recovery.heldout and count % 40 == 0:
+            from fedrag.heldout import snapshot
+
+            snapshot(args.output, manifest["run_id"], recovery, count)
         elapsed = time.perf_counter() - start
         rate = (count - initial) / elapsed
         data = dict(
