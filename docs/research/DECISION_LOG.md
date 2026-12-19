@@ -1,0 +1,9 @@
+# Research decisions
+
+| Stage and motivation | Hypothesis and comparison | Observation and interpretation | Alternatives, limits and decision |
+|---|---|---|---|
+| [Integration](../VALIDATION_STATUS.md) stalled before generation | Separate CPU retrieval from sequential GPU inference and check five routes on T4 | Two Windows trials stopped before generation. Kaggle completed one five-client question. | Host resources differ. Keep staged execution and avoid throughput claims. |
+| [3F–G](FINDINGS.md) showed unsupported answers | Ground V2 and compare retrieval depth | S14 hits rose from 0/5 to 5/5 but abstention remained poor | Wording and incomplete cases complicate attribution. Diagnose rejection and local checks. |
+| [3H](PHASE3H_RESULTS.md) showed false consensus | Compare H4 and H5 on H3 packets | H4 retained 8/8 supported claims versus H5 4/8 | Generic overlap and paraphrases may explain this small sample. Use I2 as initial control. |
+| [3I](PHASE3I_RESULTS.md) investigated copied documents | Compare V2/V3 at k=5 and replay H4 versus relation screening | V3 had 0/25 rejections. H4 preserved 19/19 versus 18/19. | Shared errors, run variation and selected examples remain plausible. Advance I6 provisionally and retain I7. |
+| Policy choice after 3I | Compare strict veto and both vote thresholds | All three reached 5/5 on I6 | No designed conflicts. Keep strict as reference pending [development](FULL_DEVELOPMENT_PROTOCOL.md). |

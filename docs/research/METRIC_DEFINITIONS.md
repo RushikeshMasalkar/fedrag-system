@@ -110,3 +110,12 @@ original route. Alternative arm bytes describe counterfactual traffic.
 Monitoring samples process-tree RSS in bytes and GPU use in MiB. Retrieval
 child peak RSS is in KiB on Linux. Invocation peaks and elapsed times apply
 to the current session. Timing sums do not equal wall time.
+
+## Worked diagnostic denominators
+
+[Phase 3I](PHASE3I_RESULTS.md) completed 32/40 technical observations.
+I6 had 19/25 supported local decisions, 4/5 global answer coverage,
+4/4 answerable exact matches and 5/5 policy-compliant decisions including
+one correct abstention. I2 had 2/3 strict compliance among completed cases
+and 2/5 known compliant yield over planned cases. The two failures remain
+unknown. Never pool repeated policies as independent trials.

@@ -26,4 +26,4 @@ fields. Multiple identifiers, qualifiers, unfamiliar units, complex
 negation and multi-hop reasoning remain difficult. Lexical aliases can
 merge distinct meanings. Correlated errors, incomplete observations,
 selection on completed cases and the overlap between diagnostic and pilot
-prevent general performance claims. No live Phase 3I result is available.
+prevent general performance claims. The [partial 3I rerun](PHASE3I_RESULTS.md) cannot establish repeatability. The earlier 27/40 console record lacks an archive. Its difference from 32/40 remains unexplained.

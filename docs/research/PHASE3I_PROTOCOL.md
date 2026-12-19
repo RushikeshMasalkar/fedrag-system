@@ -1,6 +1,6 @@
 # Phase 3I · Controlled development protocol
 
-Prepared 2026-12-19. No live Phase 3I run or performance estimate exists.
+Prepared 2026-12-19. The [subsequent diagnostic](PHASE3I_RESULTS.md) completed partially.
 The notebook pins the execution commit. Register each new run using
 the archive manifest and SHA-256. Keep the raw ZIP out of version control.
 
@@ -10,7 +10,7 @@ Use the Phase 3H [fixed models and runtime](PHASE3H_RESULTS.md) with the
 existing lock and checksums. Keep all five logical clients, independent
 FAISS and BM25 indexes, hybrid RRF and sequential generation. Preserve
 historical E and H arms. Only the I design changes reporting and recovery.
-The provisional reference is I2 with strict aggregation.
+The original diagnostic reference was I2 with strict aggregation.
 
 | Arm | Generation | k | Local screen |
 |---|---|---:|---|

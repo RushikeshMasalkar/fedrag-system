@@ -5,6 +5,7 @@
 | 8fa04b9607794e629fcb8a77f2419c73 (3F) | `83c272b542067246c2266d489bd01524fa6a2bf5` | `synthetic-3f-v1` / `b0ad8941d58bc454519c3a3fadc573c6ef584d40563107c419759eb72b84fba3` | BGE-small revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`; Qwen3-8B Q4_K_M | Linux / Kaggle Tesla T4 / Python 3.11.18 | Hybrid k=1 / direct-answer.v1 | Strict | 5 | 16 | 16 / 16 | 0 | 284.7 s; Recall@5 100%; local EM 90.74%; unsupported local claims 37.18%; abstention recall 7.69%; global EM 33.33% | `57fb1208aa334807f93a5ee6c5a30482d948e6142e8ff7d93b6394009c2896ef` |
 | b57207e616d4484e920176eb0524387a (3G) | `7df9ab0bd5a47403b0efff85f7247140531ab2c2` | `synthetic-3f-v1` / `b0ad8941d58bc454519c3a3fadc573c6ef584d40563107c419759eb72b84fba3` | BGE-small revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`; Qwen3-8B Q4_K_M | Linux / Kaggle Tesla T4 / Python 3.11.18 | Hybrid k=1/3/5 with dense/BM25 retrieval comparison / per-arm V1-V2 | Strict, majority and supermajority replay | 5 | 16 | 57 / 64 arm-query combinations | 31 client routes (7 failed combinations) | 1139.4 s | 312 generation attempts; archive summary reports E3 local EM 97.73% and unsupported claims 36.76% on its matched denominator | `e54cd5ee695ab6c5e1046e534b42e4841bf2bd2ef558d1018efb5184fdd74610` |
 | e34bf32e90094ed8be44e80dbfc1e881 | 61a3275c5d4d89dbb46a43e174cb5e665fe0d11f | 883f07623916a925317a706010eb448003f6d6c9544cbe2a385a23473fe95078 | BGE-small / Qwen3-8B | Tesla T4 | hybrid H0 H1 H2 H3 H4 H5 | strict / majority / supermajority | 5 | 5 | 19 / 30 | 11 observations | 269.654 s | partial 75 calls, 21 original and 30 inherited route failures | 69738c6ced052ec42c6702cf6edc5914fbc8a11fcd29d6c5e47d9f4d59c56429 |
+| d1822c08b3a64fcd8379667d03038f9c (3I) | bd38c3d550afa36a618a3cfae1a53ea34969eed3 | 883f07623916a925317a706010eb448003f6d6c9544cbe2a385a23473fe95078 | BGE-small / Qwen3-8B | Tesla T4 | hybrid I0 I1 I2 I3 I4 I5 I6 I7 | strict / majority / supermajority | 5 | 5 | 32 / 40 | 8 observations | 242.542 s | partial 75 calls, 10 original and 30 inherited route failures | 8a9664cc0445246b8ac359791cca660282b9c2d6dc6492b9d21dc948005906ee |
 
 Archive durations and configuration values above come from their manifests. Phase 3G includes 31 failed client routes; its metrics are incomplete and must not be interpreted as a complete-case success rate. Historical findings remain limited to synthetic development observations.
 
@@ -14,5 +15,5 @@ For 3H the completed and failed counts use arm-question observations.
 [The detailed record](PHASE3H_RESULTS.md) includes date, fixed revisions,
 hardware, hypothesis, runtime scopes, matched results and verification
 status. All 21 original failures were egress rejections. The 30 inherited
-records are excluded from the unique failure count. The Phase 3I protocol
-is prepared only. Offline tests do not constitute a live registry entry.
+records are excluded from the unique failure count. The [3I rerun](PHASE3I_RESULTS.md)
+is partial. Its eight failures count arm-question observations. Offline tests do not constitute a live registry entry.

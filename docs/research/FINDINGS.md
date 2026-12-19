@@ -52,3 +52,19 @@ observations are descriptive and conditional on synthetic development data.
 | F12 | H4 abstained on S06 while H3 and H5 accepted an unsupported five-way vote. | Local rejection may interrupt correlated errors. | All stores contained similar distractors and shared a generator. | One no-evidence question cannot identify the effect of sharing. |
 | F13 | S14 had 5/5 shown hits and H4 retained a 4–1 split. Strict abstained and both voting policies answered correctly. | A single unsupported dissent can suppress a correct answer. | Strict veto responds to disagreement even when retrieval succeeds. | Voting can also accept a correlated error. |
 | F14 | 150 client metric rows represented 75 requests. | Summing replay rows inflates costs and failures. | Derived arms copied generation metrics. | H5 overhead was not timed separately. Future runs require explicit linkage. |
+
+## F15–F20 · 2026-12-19
+
+The [recovered diagnostic](PHASE3I_RESULTS.md), ID
+`d1822c08b3a64fcd8379667d03038f9c`, supplies all archived evidence below.
+Five clients shared one T4 generator across five synthetic questions.
+G denotes generation_metrics.csv, A aggregation_metrics.csv and Q query_metrics.csv.
+
+| Finding | Evidence | Interpretation and limitation | Further test |
+|---|---|---|---|
+| F15 | G, V3 0/25 versus V2 10/25 original rejections at k=5 | Minimal instructions may reduce copying. One prompt pair on selected fixtures cannot isolate cause. | Repeat across fields and runs. |
+| F16 | G, I6 removed 6/6 unsupported and retained 19/19 supported I5 claims | H4 separated these outputs under synthetic judgments. Semantic support elsewhere is unknown. | Check misleading and incomplete evidence. |
+| F17 | Q+A, I2 2/3 versus I6 3/3 strict agreement at k=5 with H4 | S14 accounts for the difference. Two failed questions are excluded. | Repeat paired analysis alongside planned completion. |
+| F18 | G, I7 removed 6/6 unsupported but lost 1/19 supported on S14 | Stricter relation checks may reduce coverage. One paraphrase cannot characterize recall. | Vary syntax and inspect preservation. |
+| F19 | A, I6 5/5 correct decisions per policy | Replays share votes. No designed contradiction distinguishes the policies. | Compare S07–S09. |
+| F20 | Investigator console only, prior ID unavailable, 27/40 versus recovered Q 32/40 | Lost runtime storage prevents attribution. Repeatability remains unresolved. | Retain separate signed-off archives and compare matched routes. |

@@ -1,5 +1,8 @@
 # Phase 3G · Grounded direct answers
 
+For the current shared-service study see the [I6 architecture](research/ARCHITECTURE.md) and [live experiment history](research/RESEARCH_PROGRESS.md). The following material retains its original scope and chronology.
+
+
 ## Why compare these changes?
 
 The investigator reported a successful Tesla T4 development run `8fa04b9607794e629fcb8a77f2419c73` with 450 synthetic documents, five clients, 16 instances, 80 routes, 78 successful calls and zero technical failures. The corresponding ZIP was unavailable for this implementation review. All figures in this section come from the supplied observations.

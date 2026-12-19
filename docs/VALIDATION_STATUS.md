@@ -1,5 +1,8 @@
 # FedRAG validation checkpoint
 
+For the current shared-service study see the [I6 architecture](research/ARCHITECTURE.md) and [live experiment history](research/RESEARCH_PROGRESS.md). The following material retains its original scope and chronology.
+
+
 ## Phase 3G · Offline validation
 
 The full suite passed 148 tests with three dependency warnings, including all 139 prior tests. Ruff and mypy passed. The mocked matched study exercised four generating arms on 16 development questions, one optional verifier replay and three decision policies. It made 312 simulated requests. The CLI recovery test used deliberately incorrect simulated answers to exercise filtering and resumed with zero new requests. These tests check plumbing and scoring. Real Qwen behavior, the live server token-counting endpoints and the held-out results require a [Kaggle run](BASELINE_V2.md).

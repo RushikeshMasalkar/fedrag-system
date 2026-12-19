@@ -1,5 +1,37 @@
 # Cross-silo FedRAG
 
+FedRAG studies when independent retrieval clients can support a cited
+answer or abstain without sending raw passages to the coordinator.
+The [Phase 3I diagnostic](docs/research/PHASE3I_RESULTS.md) was partial
+(32/40 arm-question observations). The [provisional I6 reference](docs/research/BASELINE_CONFIGURATION.md)
+uses frozen BAAI/bge-small-en-v1.5, hybrid top-five retrieval, Qwen3-8B
+Q4_K_M with direct-answer.v3, unchanged H4 and strict two-client support.
+The shared generator limits isolation. Lexical verification cannot guarantee
+entailment. No independent benchmark conclusion follows.
+
+```mermaid
+flowchart TD
+    U[User query] --> C[Coordinator]
+    subgraph Local[Five logical silos on one host]
+      S[Five separate SQLite stores and indexes] --> R[Per-client CPU FAISS and BM25]
+      R --> T[Hybrid RRF top five within budget]
+      J[Local structured claim validation] --> P[EgressGuard and citation checks]
+      P -->|Approved packet| V[Local H4 decision]
+      P -->|Rejected| F[Technical failure]
+    end
+    C --> R
+    T --> G[One shared sequential Qwen3-8B CUDA service]
+    G --> J
+    V -->|Approved votes or abstentions| A[Deterministic policy replay]
+    A --> O[Answer or abstention]
+```
+
+The code also supports dense-only or BM25 retrieval and mock, endpoint
+or Transformers generation. The research profile freezes the retriever.
+The training demo below is separate.
+
+[Research index](docs/research/README.md) · [Progress](docs/research/RESEARCH_PROGRESS.md) · [Installation](docs/ENVIRONMENT_SETUP.md) · [3H notebook](notebooks/FedRAG_Phase3H_Kaggle.ipynb) · [3I notebook](notebooks/FedRAG_Phase3I_Kaggle.ipynb) · [Next development pilot](docs/research/FULL_DEVELOPMENT_PROTOCOL.md)
+
 ## Research documentation workflow
 
 Validated research changes and experiments must update [docs/research/](docs/research/).
@@ -16,7 +48,7 @@ content and avoids duplicate run IDs. Keep private evidence and raw model output
 
 [Download the V2 Kaggle notebook](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/main/notebooks/FedRAG_Baseline_V2_Kaggle.ipynb) · [First execution](docs/BASELINE_V2.md) · [Ablation protocol](docs/ABLATION_PROTOCOL.md)
 
-The development pilot pairs V1 and grounded V2 on identical queries, varies hybrid depth and replays three decision rules. Optional local verification reuses V2 outputs. The separate 80-instance split requires explicit consent. Live V2 performance is unknown.
+The development pilot pairs V1 and grounded V2 on identical queries, varies hybrid depth and replays three decision rules. Optional local verification reuses V2 outputs. The separate 80-instance split requires explicit consent. The [registry](docs/research/EXPERIMENT_REGISTRY.md) records incomplete live V2 results.
 
 ## Phase 3F · Multi-scenario evaluation
 

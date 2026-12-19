@@ -1,0 +1,34 @@
+# Research index and evidence map
+
+Start with [progress](RESEARCH_PROGRESS.md), [chronology](RESEARCH_LOG.md),
+[decisions](DECISION_LOG.md) and the [experiment registry](EXPERIMENT_REGISTRY.md).
+
+| Potential paper section | Evidence and status |
+|---|---|
+| Problem and architecture | [Logical silos](ARCHITECTURE.md) implemented and offline tested |
+| Experimental setup | [Model revisions and I6](BASELINE_CONFIGURATION.md), [arm definitions](PHASE3I_PROTOCOL.md), [metrics](METRIC_DEFINITIONS.md) |
+| Baseline and retrieval | [F01–F08](FINDINGS.md), live 3F and partial 3G |
+| Generation, verification and disclosure | [3H](PHASE3H_RESULTS.md) and [3I](PHASE3I_RESULTS.md), partial live diagnostics, F09–F18 |
+| Aggregation and efficiency | [3I counts, policy replays and resources](PHASE3I_RESULTS.md), F19 |
+| Reproducibility | [Limitations](LIMITATIONS.md), F20 earlier attempt unverified |
+| Roadmap | [Full development](FULL_DEVELOPMENT_PROTOCOL.md) planned, independent and benchmark stages pending |
+
+## Registering a run
+
+Keep the ZIP outside Git. Compare its SHA-256 with the notebook output.
+From the root run the following preview. Check member hashes, identity,
+original versus replay counts and denominators. Repeat without the last
+flag once reviewed. The utility detects existing run IDs.
+
+```bash
+python3 scripts/register_experiment.py --archive FILE.zip --research-dir docs/research --dry-run
+```
+
+Use this entry template in the research log and link supporting findings.
+
+- Date, run ID, execution and notebook commits, archive hash and verification status
+- Question, prior observation, hypothesis, proposed change and fixed controls
+- Dataset version, hash, sample, arms, model revisions, hardware and resource budget
+- Planned, complete, failed and pending counts, original calls and inherited records
+- Eligible numerators, denominators, timings, evidence files and negative results
+- Interpretation, alternatives, uncertainty, limitations and next decision

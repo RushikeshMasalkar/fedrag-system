@@ -72,3 +72,10 @@ Next, collect the first confirmed diagnostic and compare I2 with I6 before
 deciding whether to authorize the full development pilot.
 
 The reviewed execution commit is `bd38c3d550afa36a618a3cfae1a53ea34969eed3`. The subsequent notebook pin changes no runtime code. Offline validation passed 188 tests (156 existing and 32 new), Ruff and mypy.
+
+## 2026-12-19 · Live Phase 3I checkpoint
+
+An initial attempt reported 27/40 complete before storage loss. No archive
+survives. The separately [registered rerun](EXPERIMENT_REGISTRY.md) was
+partial at 32/40. [Recomputed results](PHASE3I_RESULTS.md) support the
+[provisional I6 decision](DECISION_LOG.md). The next pilot was planned only.
