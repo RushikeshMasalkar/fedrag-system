@@ -6,7 +6,7 @@ and [historical evidence](docs/research/EXPERIMENT_REGISTRY.md) have different s
 
 ## Frozen track
 
-I6 is provisional. The [development study](docs/research/FULL_DEVELOPMENT_RESULTS.md)
+I6 remains frozen. The [development study](docs/research/FULL_DEVELOPMENT_RESULTS.md)
 finished 119/128 observations with 234 calls. I6 completed 16/16, scored
 10/15 factual EM and let one unsupported S15 answer through. These synthetic
 results say nothing about benchmark accuracy. All five prior ZIPs from
@@ -35,7 +35,14 @@ LM Studio 0.4.31+1 installed, configured alias qwen3-8b, loopback
 byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 [the freeze](configs/baselines/i6_clean_v1.yaml). No benchmark raw directory.
 
-## Current checkpoint · clean-pilot.v1
+## Phase 3K · 2026-12-21
+
+[Private Kaggle instructions](docs/research/PHASE3K_KAGGLE.md) and
+[registered protocol](docs/research/PHASE3K_PROTOCOL.md) cover matched
+frozen and FedProx retrieval. Public source previews and offline fixtures
+only. Real Kaggle measurements remain pending.
+
+## Earlier checkpoint · clean-pilot.v1
 
 [Protocol, commands, resource estimates and limitations](docs/research/CLEAN_PILOT.md).
 Offline tested for a bounded clean pilot. New local support, training,
@@ -43,14 +50,11 @@ publication, benchmark and privacy checks are separate from J. LM Studio
 preferences show numeric loopback, CORS off, sensitive/token logging off
 and file logging off. Live listener ownership remains unverified.
 
-1. Run the CPU smoke with `bash run run --no-sync python scripts/clean_pilot.py run`.
-2. Review a small authorized HotpotQA development subset on a dedicated
-   host. Start with the small retriever before scaling to base. Real model
-   and dataset results are blocked by data, compute and approval.
-3. Validate real Flower transport, multi-site recovery, empirical memory
-   and calibration, matched seeds, official scoring and larger partitions.
-4. Keep [synthetic sensitivity](docs/research/extensions/SYNTHETIC_RESTORE.md)
-   disabled outside its test. The mathematical research design is pending.
+The earlier CPU smoke remains available. The new comparison uses
+BGE-small on a dedicated Kaggle session. Distributed transport, empirical
+memory, multiple seeds and official scoring remain open.
+Keep [synthetic sensitivity](docs/research/extensions/SYNTHETIC_RESTORE.md)
+disabled outside its test.
 
 ## Reproducibility record
 
@@ -61,7 +65,7 @@ refreshes. The single mock QA case completed with an abstention. The
 [notebook](notebooks/FedRAG_Clean_Pilot_v1_Kaggle.ipynb) pins this runtime.
 See [handoff and remaining gates](docs/research/NEXT_SESSION.md).
 
-Final launcher checkpoint on main passed 239 tests including 46 new
+The earlier CPU launcher checkpoint passed 239 tests including 46 new
 cases, zero failed, zero skipped and three dependency warnings (two
 Typer/Click, one Starlette/AnyIO). Whole-tree Ruff passed. No notebook
 output, model, DB, private prompt or raw archive is tracked by this change.

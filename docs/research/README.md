@@ -43,4 +43,4 @@ See [current status](../../PROJECT_STATUS.md), [audit](IMPLEMENTATION_AUDIT.md),
 and the unresolved benchmark requirements.
 
 [Phase 3K](PHASE3K_PROTOCOL.md) registers the separate real-data retrieval
-comparison. No live measurements yet.
+comparison. See [Kaggle instructions](PHASE3K_KAGGLE.md). No live measurements yet.

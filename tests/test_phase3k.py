@@ -199,3 +199,103 @@ def test_paired_end_to_end(pilot, tmp_path, monkeypatch):
         z.writestr("extra", "")
     with pytest.raises(ValueError, match="membership"):
         verify(dest)
+
+
+def test_launcher(pilot, tmp_path, monkeypatch):
+    """Execute the approval gates, CLI, tiny arms, reuse and verified links offline."""
+    import subprocess
+    import sys
+    from contextlib import redirect_stdout
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from fedrag.benchmark import plan
+
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    import clean_pilot
+    import phase3k
+
+    links = []
+    monkeypatch.setitem(
+        sys.modules, "IPython.display", SimpleNamespace(HTML=str, display=links.append)
+    )
+    cells = json.loads(
+        Path("notebooks/FedRAG_Phase3K_Hotpot_Kaggle.ipynb").read_text()
+    )["cells"]
+    code = {}
+    for i, cell in enumerate(cells[1:], 2):
+        assert cell["execution_count"] is None and not cell["outputs"]
+        code[i] = "".join(cell["source"])
+        compile(code[i], str(i), "exec")
+    env: dict = {}
+    for device in ("cuda", "cpu"):
+        exec(code[2].replace('DEVICE = "cuda"', f'DEVICE = "{device}"'), env)
+        for arm, pin in env["PINS"].items():
+            c = Pilot.load("configs/pilot/phase3k-" + arm + ".yaml")
+            c.device = device
+            assert plan(c)["config"] == pin
+    with pytest.raises(RuntimeError, match="ALLOW_SETUP"):
+        exec(code[3], env)
+    with pytest.raises(RuntimeError, match="APPROVE_BOTH"):
+        exec(code[4], env)
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "configs").symlink_to(Path("configs").resolve())
+    (repo / "uv.lock").symlink_to(Path("uv.lock").resolve())
+    (repo / "data").mkdir()
+    (repo / "data/raw").symlink_to(tmp_path)
+    env.update(SESSION_KEY=(env["REF"], "cpu", ""), ROOT=tmp_path)
+    original = subprocess.run
+
+    def simulate(args, **kwargs):
+        if args[0] == "git":
+            return SimpleNamespace(
+                stdout=env["REF"] if args[1] == "rev-parse" else "", returncode=0
+            )
+        if len(args) < 2 or args[1] not in (
+            "scripts/setup_kaggle.py",
+            "scripts/phase3k.py",
+            "scripts/clean_pilot.py",
+        ):
+            return original(args, **kwargs)
+        if args[1] == "scripts/setup_kaggle.py":
+            assert args[-1] == "cpu"
+            return SimpleNamespace(stdout="", returncode=0)
+        if args[1] == "scripts/phase3k.py" and args[2] != "combine":
+            return SimpleNamespace(
+                stdout=json.dumps(dict(device="cpu", model_hashes={})), returncode=0
+            )
+        buf = io.StringIO()
+        with redirect_stdout(buf), monkeypatch.context() as m:
+            m.setattr(sys, "argv", list(map(str, args[1:])))
+            m.setattr(clean_pilot.platform, "release", lambda: "fixture")
+            (clean_pilot if args[1] == "scripts/clean_pilot.py" else phase3k).main()
+        return SimpleNamespace(stdout=buf.getvalue(), returncode=0)
+
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(subprocess, "run", simulate)
+    exec(code[3].replace("ALLOW_SETUP = False", "ALLOW_SETUP = True"), env)
+    env["OUT"] = tmp_path / "out"
+    for arm, file in env["CONFIG"].items():
+        c = pilot(arm)
+        file.write_text(c.model_dump_json())
+        env["PINS"][arm] = c.signature()
+    env["REVIEW"] = env["plans"]()
+    details = prepared(pilot("frozen"), tmp_path)["audit"]
+    env["EXPECTED"] = (
+        details["train"]["ids"],
+        details["dev"]["ids"],
+        details["assignment"],
+    )
+    exec(
+        code[4].replace(
+            "APPROVE_BOTH_AND_DATA = False", "APPROVE_BOTH_AND_DATA = True"
+        ),
+        env,
+    )
+    for i in (5, 6, 7, 6):
+        exec(code[i], env)
+    assert len(links) == 4 and links[1] == links[3]
+    assert verify(env["COMBINED"])["common"] == 10
+    assert len(list(env["OUT"].glob("fedprox/*.zip"))) == 1

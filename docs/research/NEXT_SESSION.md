@@ -1,4 +1,12 @@
-# Continue clean-pilot.v1
+# Phase 3K next session
+
+Follow [the Kaggle handoff](PHASE3K_KAGGLE.md). Retain the verified
+combined ZIP outside Git. Check its SHA-256 and both arm reports before
+recording any [retrieval outcomes](PHASE3K_PROTOCOL.md). The historical
+synthetic registrar does not accept this format. [3J](PHASE3J_RESULTS.md)
+is already registered.
+
+## Earlier clean-pilot.v1 handoff
 
 Branch main. Implementation and notebook runtime
 `eec19dc6d53e2cad34a2ed0b09f5946010f7d628`. Parent a23c370.

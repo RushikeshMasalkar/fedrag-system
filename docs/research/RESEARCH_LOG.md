@@ -113,3 +113,16 @@ Local Python and a stub for the IPython display replaced Kaggle hosting.
 against the supplied SHA-256, CRC and all 53 internal hashes. Recounted
 planned, aggregation and generation CSVs for [F26–F27](FINDINGS.md).
 One synthetic registry entry. No further tuning or inference on J.
+
+### 2026-12-21 · Phase 3K offline validation
+
+Runtime `06c2c5a22f094ce2895989950864044a8709fe74`.
+[Protocol](PHASE3K_PROTOCOL.md) and [launcher](PHASE3K_KAGGLE.md).
+The CLI plan reproduced both original 3J fingerprints. The offline suite
+passed 245 tests with three dependency deprecations. Synthetic prefixes
+exercised exclusion, missing evidence, stale indexes, zero changes, a
+route outage, two-round recovery and ZIP tamper detection. The launcher
+test ran both CLI arms and paired export with a tiny CPU projection,
+fixture sources and simulated setup, device, Git and display. Both
+device plans matched their pins. No large download, real model inference,
+real training or live Kaggle execution. Real retrieval outcomes pending.
