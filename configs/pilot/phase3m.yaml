@@ -1,0 +1,13 @@
+protocol: hotpot-diagnostic.v1
+parent_plan: ccd70d420fc0cd4ef6afa544283bffe14f91493232a82d52bb1be79d23d2a529
+documents: 200
+order: 6aa56f52dd61cc1fd0238e34533b2b38e30b5d051aae64ec49c6d1aa804dae94
+seed: 42
+margin: 32
+gpu: 0
+primary: M0_H4
+arms:
+  M0: {depth: 5, encoder: frozen, contract: direct-answer.v3, verifier: none}
+  M0_H4: {depth: 5, encoder: frozen, contract: direct-answer.v3, verifier: H4, replay: M0}
+  M1: {depth: 10, encoder: public, contract: direct-answer.v3, verifier: none}
+  M1_H4: {depth: 10, encoder: public, contract: direct-answer.v3, verifier: H4, replay: M1}

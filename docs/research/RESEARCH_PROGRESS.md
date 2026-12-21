@@ -56,3 +56,16 @@ The source preview supports a bounded prefix with no monitor questions.
 [Kaggle workflow](PHASE3L_KAGGLE.md) prepared. Offline tests exercise
 local generation, verification, policy replay and partial reporting.
 Real answer quality, evidence sufficiency and costs are pending.
+
+### Phase 3L receipt · 21 December 2026
+
+[Partial run registered](PHASE3L_RESULTS.md). Six of ten questions per arm
+were scorable after guard failures. Strict EM was zero on those six.
+The separate failed attempt did not contribute observations.
+
+### Phase 3M · 21 December 2026
+
+[Public comparison](PHASE3M_PROTOCOL.md) specified for the same ten
+development questions, 60 original study calls at most. Separate
+strict outcomes, descriptive policy replays and public responses.
+Live measurements pending.

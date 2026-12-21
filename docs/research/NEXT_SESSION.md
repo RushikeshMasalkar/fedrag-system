@@ -1,4 +1,12 @@
-# Phase 3L next session
+# Phase 3M next session
+
+Run the [bounded diagnostic](PHASE3M_PROTOCOL.md) on Kaggle. Return
+only the verified metrics ZIP and SHA-256. Review missing routes and
+the all-valid and matched denominators before comparing arms.
+[Phase 3L](PHASE3L_RESULTS.md) is registered. Keep its partial receipt
+and the earlier zero-record attempt separate.
+
+## Previous Phase 3L handoff
 
 Use [the 3L runbook](PHASE3L_KAGGLE.md) for the ten-question baseline.
 Retain the sanitized ZIP and external SHA-256. Keep closed attempts

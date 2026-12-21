@@ -12,6 +12,7 @@ from .generation import RejectedPacket, Silo, StructuredOutputError
 from .grounding import fit
 from .local import CHAIN, Service
 from .optimization import sentence
+from .privacy import EgressReason
 from .retrieval import Store
 from .schema import Document, Packet, Query, Question
 
@@ -27,7 +28,31 @@ class Local:
     stats: dict
 
 
-def infer(q: Query, site: int, store: Store, ranked: list, services: dict, arms: dict):
+def guard_categories(exc: RejectedPacket):
+    """Only fixed categories can cross the diagnostic boundary."""
+    bins = ("1", "2-4", "5-8", "9-16", "17+")
+    fields = dict(
+        source_type=("title", "chunk", "document"),
+        source_length=bins,
+        claim_length=bins,
+    )
+    result = {}
+    for key, allowed in fields.items():
+        value = exc.diagnostics.get(key)
+        result[key] = value if value in allowed else "unknown"
+    return result
+
+
+def infer(
+    q: Query,
+    site: int,
+    store: Store,
+    ranked: list,
+    services: dict,
+    arms: dict,
+    *,
+    diagnostics=False,
+):
     outputs: dict[str, Local] = {}
     cache: dict = {}
     for name, spec in arms.items():
@@ -92,9 +117,20 @@ def infer(q: Query, site: int, store: Store, ranked: list, services: dict, arms:
             )
             stats.update(status="ok", response_bytes=len(local.wire))
         except (RejectedPacket, StructuredOutputError) as exc:
-            stats["failure"] = (
-                exc.reason if isinstance(exc, RejectedPacket) else exc.stage
-            )
+            if isinstance(exc, RejectedPacket):
+                stats["failure"] = (
+                    exc.reason
+                    if exc.reason in tuple(r.value for r in EgressReason)
+                    else "other_egress_rejection"
+                )
+                if diagnostics:
+                    stats.update(guard_categories(exc))
+            else:
+                stats["failure"] = (
+                    exc.stage
+                    if exc.stage in ("missing_citation", "answer_key_schema_rejection")
+                    else "invalid_structured_output"
+                )
         except (ValueError, RuntimeError, KeyError, TypeError) as exc:
             stats["failure"] = (
                 "budget_or_template"
@@ -155,7 +191,8 @@ def local_score(store: Store, label: Question, outcome: Local):
     stats["retrieved_facts"] = observe(
         store, label, outcome.ranked[: stats["depth"]], packet
     )["fact_hits"]
-    facts = defaultdict(set)
+    # Short-circuit proxy checks may skip later non-gold citations.
+    facts: dict[str, set[tuple[str, int]]] = {r["handle"]: set() for r in outcome.shown}
     for doc, n in label.facts:
         row = store.db.execute("SELECT raw FROM docs WHERE id=?", (doc,)).fetchone()
         if row:
@@ -246,6 +283,12 @@ def score_question(
         cited = {
             h for a in d["claims"] for handles in a["sources"].values() for h in handles
         }
+        for claim in d["claims"]:
+            for owner, handles in claim["sources"].items():
+                if not set(handles) <= {
+                    r["handle"] for r in outcomes[int(owner)].shown
+                }:
+                    raise ValueError("unresolved citation")
         covered = set().union(*(references[h] for h in cited))
         correct = answer_metrics(label, d["answer"])
         conflict = bool(d["conflicts"])

@@ -147,38 +147,43 @@ def stage(root, p, checkpoint=None):
             for j, x in enumerate(questions(c.root / "held.json"))
         ]
         training = index(c, m, p, checkpoint)
-        receipts = []
-        expected = (
-            training["rounds"][-1]["after"]
-            if training["rounds"]
-            else p["reference"]["trained" if key == "fedprox" else "frozen"]
-        )
-        validate_model(key, expected, p)
-        for i in range(5):
-            s = opened(c, i, m["partition"], expected)
-            with closing(s.db):
-                handles = []
-                seconds = []
-                for q in queries:
-                    start = time.perf_counter()
-                    rows = s.search(q.query)[:10]
-                    seconds.append(time.perf_counter() - start)
-                    if len(rows) != 10:
-                        raise ValueError("short top ten")
-                    handles.append([r["handle"] for r in rows])
-                path = c.root / str(i)
-                publish(path / "ranking.json", handles)
-                receipts.append(
-                    dict(
-                        index=s.active,
-                        seal=checksum(path / "ranking.json"),
-                        active=checksum(path / "active.json"),
-                        retrieval_s=seconds,
-                    )
-                )
-            del s
+        expected, receipts = rankings(c, m, p, key, queries, training)
         output[key] = dict(version=expected, training=training, sites=receipts)
     return dict(data=shared, models=output, plan=p["signature"])
+
+
+def rankings(c, m, p, key, queries, training):
+    receipts = []
+    expected = (
+        training["rounds"][-1]["after"]
+        if training["rounds"]
+        else p["reference"]["trained" if key == "fedprox" else "frozen"]
+    )
+    validate_model(key, expected, p)
+    for i in range(c.clients):
+        s = opened(c, i, m["partition"], expected)
+        with closing(s.db):
+            handles = []
+            seconds = []
+            for q in queries:
+                start = time.perf_counter()
+                rows = s.search(q.query)[:10]
+                seconds.append(time.perf_counter() - start)
+                if len(rows) != 10:
+                    raise ValueError("short top ten")
+                handles.append([r["handle"] for r in rows])
+            path = c.root / str(i)
+            publish(path / "ranking.json", handles)
+            receipts.append(
+                dict(
+                    index=s.active,
+                    seal=checksum(path / "ranking.json"),
+                    active=checksum(path / "active.json"),
+                    retrieval_s=seconds,
+                )
+            )
+        del s
+    return expected, receipts
 
 
 def reopen(stack, c, m, receipt, i):

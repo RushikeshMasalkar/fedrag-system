@@ -40,3 +40,18 @@ Measure H4 on replayed guarded packets. Preserve strict quorum and use
 chain.v1 only in an optional arm. Disable optional Hub kernels before
 Transformers imports for both arms after the reported offline activation
 failure. Preserve the CUDA, cache and file integrity checks.
+
+### Phase 3L review · 21 December 2026
+
+Keep [the partial result](PHASE3L_RESULTS.md) and quarantine the earlier
+zero-record attempt. Preserve quorum, vetoes and guard. Diagnose evidence
+per prompt and vote survival before expanding the sample. Treat guard
+failures as missing. Do not select a policy by observed development EM.
+
+### Phase 3M design · 21 December 2026
+
+Rebuild a single public reference from the same checked prefixes. The
+[comparison](PHASE3M_PROTOCOL.md) changes ranking, context, guard scope
+and voting together. Retain all valid local routes alongside the common
+complete subset to reveal attrition. Disable public inference on failed
+isolation checks. Freeze the comparison before observing new scores.

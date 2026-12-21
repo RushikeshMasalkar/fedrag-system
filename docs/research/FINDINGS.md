@@ -129,3 +129,18 @@ achieved 20/20 document and 25/25 supporting sentence hits at ten.
 F29 — Seven of ten gold document pairs spanned sites. The evaluation union
 cannot establish what any local generator saw. Coverage under strict quorum
 is an open question for Phase 3L.
+
+### F30–F32 · [Phase 3L](PHASE3L_RESULTS.md)
+
+F30 — Eight guard blocks and four inherited failures left the same six
+questions scorable in all arms. Strict EM was 0/6 throughout. Primary L1
+answered 1/6 with selective EM 0/1 and mean F1 0.125.
+
+F31 — The union covered all 12 annotated facts on scorable questions.
+L2's three additional shown facts were confined to excluded questions.
+Individual prompt sufficiency remains unknown.
+
+F32 — On 30 matched local routes H4 reduced exact answers from seven to
+one. Strict conflict blocked L0 on question 9 despite four exact local
+answers. L0 majority reached 2/6 EM but three of four answers failed
+the global support proxy. These observations cannot justify weakening vetoes.

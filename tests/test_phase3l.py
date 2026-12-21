@@ -522,3 +522,63 @@ def test_notebook_offline(tmp_path, runner, simulation, monkeypatch):
 def test_notebook_default_pin():
     launcher = Path("notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb")
     assert stage.plan()["signature"] in launcher.read_text()
+
+
+def test_shown_non_gold_citations_and_ownership(tmp_path):
+    from contextlib import ExitStack
+
+    from fedrag.phase3l import Local, score_question
+
+    c = stage.config("frozen", tmp_path)
+    q = Query(id="q0", query="Which signal?")
+    label = Question(
+        id="0", query=q.query, answers=["blue"], gold=["0"], facts=[("0", 1)]
+    )
+    stores, outcomes = [], []
+    with ExitStack() as stack:
+        for i in range(5):
+            s = Store(tmp_path / str(i), c)
+            stack.callback(s.db.close)
+            lines = [f"Signal {i} at station {j}" for j in range(3)]
+            s.ingest(
+                [
+                    Document(
+                        id=str(i),
+                        title="Signal record",
+                        text="\n\n".join(lines),
+                        metadata={"sentences": lines},
+                    )
+                ]
+            )
+            rows = s.db.execute("select * from chunks order by rowid").fetchall()
+            stores.append(s)
+            outcomes.append(Local(rows, rows, None, None, dict(site=i, depth=5)))
+
+        def score(indices, extra=None):
+            for i, o in enumerate(outcomes):
+                refs = [o.shown[j]["handle"] for j in indices]
+                if i == 0 and extra:
+                    refs.append(extra)
+                o.raw = Packet(
+                    client_id=i,
+                    query_id=q.id,
+                    model_version="endpoint",
+                    claims=[Claim(key="answer", value="blue", sources=refs)],
+                )
+                o.wire = (
+                    Envelope(protocol="clean-claims.v1", packet=o.raw)
+                    .model_dump_json()
+                    .encode()
+                )
+            d = coordinate(
+                q, [(i, o.wire) for i, o in enumerate(outcomes)], ["strict"], False
+            )
+            return score_question(0, label, "L0", outcomes, d, stores)
+
+        for indices, hits in [([0, 1, 2], 1), ([0, 2], 0)]:
+            routes, scores = score(indices)
+            assert scores[0]["cited_facts"] == hits and scores[0]["em"] == 1
+            assert not any(r["supported"] for r in routes)
+        for bad in ("0" * 32, outcomes[1].shown[1]["handle"]):
+            with pytest.raises(ValueError, match="^unresolved citation$"):
+                score([0, 2], bad)

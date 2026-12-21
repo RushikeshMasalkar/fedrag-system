@@ -216,3 +216,24 @@ query and response bytes are simulated per arm. Completion times and
 reported usage accrue only to fresh calls. Missing token usage is flagged.
 Retrieval time is recorded once per encoder and site. Resource peaks
 sample process-tree RSS in bytes and device-wide VRAM in MiB by stage.
+
+## Phase 3M · Evidence flow
+
+Use 3L answer normalization and F1. The vote key uses the coordinator's
+word normalization, which can disagree with EM (for example, articles).
+Count the largest group of distinct sites agreeing on a normalized answer,
+and separately the largest agreeing EM group. Exact-site counts alone
+cannot establish quorum. A local support proxy requires EM, a citation
+and an annotated sentence match for each cited handle. It does not
+establish entailment or full coverage. Count the union of annotated
+(document, sentence) pairs shown and whether a single prompt contains
+all pairs. H4 reuses its source prompt. Missing routes can contribute
+known prompt coverage but never count as votes or valid abstentions.
+
+Completion divides valid decisions by planned questions. Coverage, EM
+and mean F1 divide by complete decisions, counting valid abstentions
+as zero. Selective EM divides by answered decisions. Empty denominators
+are undefined. Local summaries use all valid routes and separately those
+on questions technically complete across enabled arms. Paired differences
+use their own common questions. M1 inherits M0 placement for analysis
+only and has no quorum, agreement or conflict fields.

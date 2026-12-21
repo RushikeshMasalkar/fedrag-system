@@ -35,12 +35,18 @@ LM Studio 0.4.31+1 installed, configured alias qwen3-8b, loopback
 byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 [the freeze](configs/baselines/i6_clean_v1.yaml). No benchmark raw directory.
 
+## Phase 3M · Public comparison
+
+[Prospective protocol](docs/research/PHASE3M_PROTOCOL.md) for a fresh
+five-site diagnostic and independent public reference. Live results pending.
+
 ## Phase 3L · End-to-end pilot
 
 [Notebook and recovery](docs/research/PHASE3L_KAGGLE.md) and
 [protocol](docs/research/PHASE3L_PROTOCOL.md) prepared for a private T4.
 Default L0, L1 and L2 permit 106 Qwen calls including checks. L3 and
-L4 remain opt-in. Mocked execution only. Live 3L results pending.
+L4 were omitted. [Verified partial results](docs/research/PHASE3L_RESULTS.md)
+show 6/10 scorable per arm and strict EM 0/6 throughout.
 
 ## Phase 3K · 2026-12-21
 

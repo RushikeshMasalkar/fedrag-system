@@ -3,7 +3,7 @@
 The full synthetic development study completed 119/128 observations. I6 completed 16/16, with 10/15 factual EM and 16/16 strict compliance. [Held-out Phase 3J](docs/research/PHASE3J_RESULTS.md) completed 318/320 observations with 80/80 strict compliance for J2.
 
 [Phase 3K](docs/research/PHASE3K_RESULTS.md) completed 100/100 HotpotQA retrieval routes. Frozen and FedProx retrieval tied on all measured questions. Seven gold document pairs spanned clients.
-The [Phase 3L notebook](notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb) adds client-local generation and guarded policy replay. See [Kaggle instructions](docs/research/PHASE3L_KAGGLE.md) and [registered protocol](docs/research/PHASE3L_PROTOCOL.md). Live results are pending.
+The [Phase 3L notebook](notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb) adds client-local generation and guarded policy replay. See [Kaggle instructions](docs/research/PHASE3L_KAGGLE.md) and [registered protocol](docs/research/PHASE3L_PROTOCOL.md). [Verified partial results](docs/research/PHASE3L_RESULTS.md) cover six of ten questions per arm.
 
 FedRAG studies when independent retrieval clients can support a cited
 answer or abstain without sending raw passages to the coordinator.

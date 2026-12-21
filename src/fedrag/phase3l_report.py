@@ -171,7 +171,13 @@ def restore(path, signature):
 
 
 def files(state):
-    summary, paired, routes, scores = summarize(state)
+    diagnostic = "M0" in state["plan"]["arms"]
+    if diagnostic:
+        from . import phase3m_report
+
+        summary, paired, routes, scores = phase3m_report.summarize(state)
+    else:
+        summary, paired, routes, scores = summarize(state)
     meta = {k: v for k, v in state.items() if k != "records"}
     meta.update(
         summary=summary,
@@ -187,6 +193,22 @@ def files(state):
     )
     if meta["study_calls"] > state["plan"]["max_study_calls"]:
         raise ValueError("call cap exceeded")
+    if diagnostic:
+        md = phase3m_report.report(meta, scores)
+    else:
+        md = markdown(state, summary)
+    return {
+        "manifest.json": json.dumps(
+            meta, sort_keys=True, allow_nan=False, indent=2
+        ).encode(),
+        "routes.csv": table(routes),
+        "scores.csv": table(scores),
+        "paired.csv": table(paired),
+        "results.md": ("\n\n".join(md) + "\n").encode(),
+    }
+
+
+def markdown(state, summary):
     md = [
         "# HotpotQA pooled-context development pilot",
         state["status"],
@@ -211,15 +233,7 @@ def files(state):
             + " | ".join(f"{v['numerator']:.4g}/{v['denominator']}" for v in vals)
             + " |"
         )
-    return {
-        "manifest.json": json.dumps(
-            meta, sort_keys=True, allow_nan=False, indent=2
-        ).encode(),
-        "routes.csv": table(routes),
-        "scores.csv": table(scores),
-        "paired.csv": table(paired),
-        "results.md": ("\n\n".join(md) + "\n").encode(),
-    }
+    return md
 
 
 def sums(data):

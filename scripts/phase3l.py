@@ -20,7 +20,7 @@ from check_bge_small import prepare_files
 
 from fedrag import kaggle as kg
 from fedrag import phase3l_stage as stage
-from fedrag import staged
+from fedrag import phase3m, staged
 from fedrag.hotpot_pilot import fingerprint
 from fedrag.local import CHAIN, Service
 from fedrag.phase3l import question
@@ -111,8 +111,15 @@ def open_sites(stack, root, p, handoff):
     return groups
 
 
-def execute_questions(state, groups, held, api, persist):
+def execute_questions(state, groups, held, api, persist, label=None):
     p = state["plan"]
+    diagnostic = "M0" in p["arms"]
+    if diagnostic and (
+        len(held) != 10
+        or len(groups["frozen"]) != 5
+        or p["max_study_calls"] != (60 if p["public"] else 50)
+    ):
+        raise ValueError("plan mismatch")
     c = groups["frozen"][0][0].c
     services = {False: Service(c, api)}
     if "L4" in p["arms"]:
@@ -132,20 +139,24 @@ def execute_questions(state, groups, held, api, persist):
         state["pending_question"] = j
         persist()
         q = Query(id=f"q{j}", query=held[j].query)
-        record: dict = dict(routes=[], scores=[])
-        for key, sites in groups.items():
-            arms = {a: v for a, v in p["arms"].items() if v["encoder"] == key}
-            result = question(
-                j,
-                q,
-                held[j],
-                [s for s, _ in sites],
-                [r[j] for _, r in sites],
-                services,
-                dict(p, arms=arms),
-            )
-            for kind in record:
-                record[kind].extend(result[kind])
+        if diagnostic:
+            results = phase3m.decide(j, q, groups, services, p)
+            record = phase3m.score(j, label(j), groups, results, p)
+        else:
+            record = dict(routes=[], scores=[])
+            for key, sites in groups.items():
+                arms = {a: v for a, v in p["arms"].items() if v["encoder"] == key}
+                result = question(
+                    j,
+                    q,
+                    held[j],
+                    [s for s, _ in sites],
+                    [r[j] for _, r in sites],
+                    services,
+                    dict(p, arms=arms),
+                )
+                for kind in record:
+                    record[kind].extend(result[kind])
         state["records"].append(record)
         state.pop("pending_question")
         persist()
@@ -163,11 +174,10 @@ def execute_questions(state, groups, held, api, persist):
     complete = sum(
         r["complete"] for record in state["records"] for r in record["scores"]
     )
-    state["status"] = (
-        "complete"
-        if complete == p["questions"] * len(p["arms"]) * len(p["policies"])
-        else "partial"
-    )
+    expected = len(p["arms"]) * len(p["policies"])
+    if diagnostic:
+        expected = 2 * len(p["policies"]) + 2 * int(p["public"])
+    state["status"] = "complete" if complete == p["questions"] * expected else "partial"
     state["phase"] = "finished"
 
 
@@ -176,12 +186,24 @@ def run(root, out, p, revision, info):
     binary, backend = kg.backend(root, info, False)
     gguf, generator = model(root, False)
     hashes = prepare_files(False)
+    diagnostic = "M0" in p["arms"]
+    if diagnostic:
+        backend = dict(
+            {
+                k: v
+                for k, v in backend.items()
+                if k in ("kind", "commit", "binary_sha256", "cuda_toolkit", "compute")
+            },
+            seal=fingerprint(backend),
+        )
     signature = fingerprint([p, revision, handoff, backend, generator, hashes])
     progress = root / "progress.json"
-    dest = out / OUTPUT
+    dest = out / (phase3m.OUTPUT if diagnostic else OUTPUT)
     if progress.exists():
         state = restore(progress, signature)
     else:
+        if diagnostic and dest.exists():
+            raise ValueError("incompatible checkpoint")
         dispersion = handoff["data"]["dispersion"]
         state = dict(
             signature=signature,
@@ -229,7 +251,16 @@ def run(root, out, p, revision, info):
     try:
         with ExitStack() as stack:
             groups = open_sites(stack, root, p, handoff)
-            held = stage.labels(stage.config("frozen", root), p)
+            if diagnostic:
+                phase3m.check_data(handoff["data"], p)
+                if p["public"]:
+                    public = phase3m.open_public(stack, root, p, handoff, state)
+                    if public is not None:
+                        groups["public"] = public
+            c = stage.config("frozen", root)
+            held, label = (
+                phase3m.inputs(c, p) if diagnostic else (stage.labels(c, p), None)
+            )
             base = pilot.profile(0)
             device = info["gpu"]["uuid"]
             state["phase"] = "server"
@@ -244,7 +275,7 @@ def run(root, out, p, revision, info):
                     )
                 checks(base, root, state, persist)
                 with base.services[0].connect() as api:
-                    execute_questions(state, groups, held, api, persist)
+                    execute_questions(state, groups, held, api, persist, label)
     except (Exception, KeyboardInterrupt) as exc:
         attempt["error"] = type(exc).__name__
         state["status"] = "partial"
@@ -254,26 +285,37 @@ def run(root, out, p, revision, info):
         persist()
 
 
-def main():
+def main(diagnostic=False):
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "action", choices=["plan", "fetch", "backend", "data", "stage", "run", "verify"]
     )
-    parser.add_argument("--profile", choices=["pilot", "larger-dev"], default="pilot")
-    parser.add_argument("--l3", choices=["off", "recover", "retrain"], default="off")
-    parser.add_argument("--l4", action="store_true")
+    if diagnostic:
+        parser.add_argument("--m0-only", action="store_true")
+    else:
+        parser.add_argument("--checkpoint", type=Path)
+        parser.add_argument("--mount", type=Path)
+        parser.add_argument(
+            "--profile", choices=["pilot", "larger-dev"], default="pilot"
+        )
+        parser.add_argument(
+            "--l3", choices=["off", "recover", "retrain"], default="off"
+        )
+        parser.add_argument("--l4", action="store_true")
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--mount", type=Path)
-    parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--approve")
     args = parser.parse_args()
-    p = stage.plan(args.profile, args.l3, args.l4)
+    p = (
+        phase3m.plan(not args.m0_only)
+        if diagnostic
+        else stage.plan(args.profile, args.l3, args.l4)
+    )
     action = args.action
     if action == "plan":
         return p
     if action == "verify":
-        path = args.output / OUTPUT
+        path = args.output / (phase3m.OUTPUT if diagnostic else OUTPUT)
         meta = verify(path)
         if meta["plan"] != p:
             raise ValueError("plan mismatch")
@@ -291,7 +333,7 @@ def main():
     root = args.workspace / p["signature"]
     root.mkdir(parents=True, mode=0o700, exist_ok=True)
     if action == "fetch":
-        result = phase3k.fetch(args.mount)
+        result = phase3k.fetch(None if diagnostic else args.mount)
         result["qwen"] = model(root, True)[1]
         return result
     info = kg.resources(root)
@@ -306,6 +348,8 @@ def main():
     if action == "data":
         probe = phase3k.check(c)
         m = stage.data(c, p)
+        if diagnostic:
+            phase3m.check_data(m, p)
         return dict(
             probe=probe,
             **{k: m[k] for k in ("partition", "held", "corpus", "audit", "dispersion")},
@@ -319,25 +363,35 @@ def main():
         else:
             usage: dict = {}
             with kg.monitor(info["gpu"]["uuid"], usage):
-                handoff = stage.stage(root, p, args.checkpoint)
+                handoff = (
+                    phase3m.prepare(root, p)
+                    if diagnostic
+                    else stage.stage(root, p, args.checkpoint)
+                )
             handoff.update(signature=identity, resources=usage)
             save(path, handoff)
-        return {
+        result = {
             key: dict(
                 version=v["version"],
                 retrieval_s=sum(sum(i["retrieval_s"]) for i in v["sites"]),
             )
             for key, v in handoff["models"].items()
         }
+        if diagnostic and p["public"]:
+            result["public"] = handoff.get("public_disabled", "verified")
+        return result
     run(root, args.output, p, revision, info)
     return dict(saved=True)
 
 
-if __name__ == "__main__":
+def cli(diagnostic=False):
     try:
-        print(json.dumps(main()), flush=True)
+        print(json.dumps(main(diagnostic)), flush=True)
     except kg.Blocked as exc:
-        print(json.dumps(dict(blocked=str(exc))), flush=True)
+        print(
+            json.dumps(dict(blocked="preflight" if diagnostic else str(exc))),
+            flush=True,
+        )
         raise SystemExit(1) from None
     except Exception as exc:
         safe = {
@@ -368,3 +422,7 @@ if __name__ == "__main__":
         code = str(exc) if str(exc) in safe else type(exc).__name__
         print(json.dumps(dict(error=code)), flush=True)
         raise SystemExit(1) from None
+
+
+if __name__ == "__main__":
+    cli()

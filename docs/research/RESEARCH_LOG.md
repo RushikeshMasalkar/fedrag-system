@@ -144,3 +144,10 @@ cells and 106 simulated requests including checks. Recovery and corrupt
 state rejection were tested separately. Source records, model responses,
 GPU runtime and host setup were substituted with offline fixtures.
 No live 3L measurements. Follow the [runbook](PHASE3L_KAGGLE.md).
+
+### 2026-12-21 · Phase 3L receipt and repair
+
+Verified ZIP integrity, plan, pin, partition, CSV recount and downloaded
+patch equality. Recorded [F30–F32](FINDINGS.md) and [costs and exclusions](PHASE3L_RESULTS.md).
+Regression cases cover multiple shown distractors, later evidence, unknown
+handles and another site's handles. Historical plans and launchers stay pinned.

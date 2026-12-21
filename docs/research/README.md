@@ -47,3 +47,7 @@ comparison. See [Kaggle instructions](PHASE3K_KAGGLE.md). [Verified results](PHA
 
 [Phase 3L protocol](PHASE3L_PROTOCOL.md) · [Private Kaggle instructions](PHASE3L_KAGGLE.md).
 Live end-to-end pilot outcomes remain pending.
+
+[Phase 3L results and scoring repair](PHASE3L_RESULTS.md) · [F30–F32](FINDINGS.md)
+
+[Phase 3M prospective diagnostic](PHASE3M_PROTOCOL.md) · [Evidence-flow definitions](METRIC_DEFINITIONS.md#phase-3m--evidence-flow)
