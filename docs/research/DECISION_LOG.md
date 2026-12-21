@@ -32,3 +32,11 @@ contexts in the earlier pilot could enter negative mining. Use separate
 train-only stores and pay five additional evaluation builds. Retain the
 empty monitor bucket. Pin the HTTPS conversion because the original host
 was unreachable. See the [3K protocol](PHASE3K_PROTOCOL.md).
+
+### Phase 3L · Clean generation
+
+Keep frozen BGE as the primary retriever after the 3K ceiling result.
+Measure H4 on replayed guarded packets. Preserve strict quorum and use
+chain.v1 only in an optional arm. Disable optional Hub kernels before
+Transformers imports for both arms after the reported offline activation
+failure. Preserve the CUDA, cache and file integrity checks.

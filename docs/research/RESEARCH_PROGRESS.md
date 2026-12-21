@@ -48,4 +48,4 @@ Validation uses fixtures.
 
 [Matched retrieval protocol](PHASE3K_PROTOCOL.md) registered before execution.
 The source preview supports a bounded prefix with no monitor questions.
-Kaggle measurements remain pending.
+[Verified Kaggle results](PHASE3K_RESULTS.md) show identical retrieval measures in both arms, with 7/10 distributed questions.

@@ -67,3 +67,8 @@ trusted copy. Use exactly one pair. Copy the mounted directory path into
 cell 2 in a fresh session. Both formats require the registered sizes,
 hashes and ordered ID digests. Internet remains necessary for GitHub,
 dependencies and BGE. Stop on any integrity failure.
+
+The maintained launcher sets USE_HUB_KERNELS=0 in the kernel and child
+environment before Transformers loads. This prevents attempts to retrieve
+kernels-community/activation v2 during offline training. The historical
+[results](PHASE3K_RESULTS.md) document the original session sequence.

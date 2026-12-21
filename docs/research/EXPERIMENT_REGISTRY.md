@@ -32,3 +32,9 @@ research performance comparisons. No external completions were made.
 | 4b26bb68c55f427bb68bd5486295e6d5 | Precommit integration check with a dirty worktree | Mock abstention, superseded for reproducibility by the clean checkout below |
 | b7b1db38a1ae40cc84e94034ed66a226 | [P01](FINDINGS.md), implementation eec19dc6d53e2cad34a2ed0b09f5946010f7d628 | 1/1 technically complete, 0/1 answered. Local results/pilot ZIP SHA-256 `81cd0634ce2c054b6793864798964c8e4266aef34d5ef06bb00a3c2bb9f75a0f` |
 | 78c1cd7f45634d6f912f87c6bb2c58b5 | Fresh clone notebook command replay, same implementation, local display stub | Identical partition and final parameter digest, 1/1 technically complete and 0/1 answered. Ephemeral ZIP SHA-256 `d0d6fb631761084225dc5c03e7608a7de679cb774529ed038be59d5a1ef91bb1` |
+
+## Real-data development pilots
+
+| Study | Runtime | Evidence | Combined ZIP SHA-256 |
+|---|---|---|---|
+| [3K](PHASE3K_RESULTS.md) | 06c2c5a22f094ce2895989950864044a8709fe74 | HotpotQA frozen 070188e1f70e4dcd909fbce70e5705d2 and FedProx f2f6711a7c974338b9143410f7d5d58e, 100/100 routes, both 20/20 document hits at 10 | 094988e6ed6d4f130c5e75c262174b1e775491b9221d05db5164e2a66807894d |

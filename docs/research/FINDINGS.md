@@ -120,3 +120,12 @@ reached 80/80 strict compliance, and increased coverage from 25/80 to
 unsupported global answer, so the comparison cannot establish lower risk.
 F27 — Five unsupported S15 local votes survived H4, one per question.
 Strict quorum blocked each. Template reuse limits generalization.
+
+### F28–F29 · Phase 3K
+
+[F28](PHASE3K_RESULTS.md) — Training changed the retriever in both rounds
+but all measured paired retrieval effects were zero. The frozen arm already
+achieved 20/20 document and 25/25 supporting sentence hits at ten.
+F29 — Seven of ten gold document pairs spanned sites. The evaluation union
+cannot establish what any local generator saw. Coverage under strict quorum
+is an open question for Phase 3L.

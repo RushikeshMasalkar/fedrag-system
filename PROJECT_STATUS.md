@@ -39,8 +39,7 @@ byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 
 [Private Kaggle instructions](docs/research/PHASE3K_KAGGLE.md) and
 [registered protocol](docs/research/PHASE3K_PROTOCOL.md) cover matched
-frozen and FedProx retrieval. Public source previews and offline fixtures
-only. Real Kaggle measurements remain pending.
+frozen and FedProx retrieval. [Verified results](docs/research/PHASE3K_RESULTS.md) show 100/100 successful routes and identical per-question retrieval metrics after 24 optimizer steps.
 
 ## Earlier checkpoint · clean-pilot.v1
 
