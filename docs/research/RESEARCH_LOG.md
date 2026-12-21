@@ -106,3 +106,10 @@ ran its real smoke CLI preparation, evaluation, archive verification and
 both profile planners against that checkout. Setup was gated off.
 Local Python and a stub for the IPython display replaced Kaggle hosting.
 [P01](FINDINGS.md) records the abstention and measurement limits.
+
+### 2026-12-21 · Phase 3J registration
+
+[Run 74ee8e9d0c0f41468cc01e9f976d003b](PHASE3J_RESULTS.md) verified
+against the supplied SHA-256, CRC and all 53 internal hashes. Recounted
+planned, aggregation and generation CSVs for [F26–F27](FINDINGS.md).
+One synthetic registry entry. No further tuning or inference on J.

@@ -22,8 +22,12 @@ def test_research_registry_sanitized_archive(tmp_path):
 
     assert read_sanitized_archive(archive)["manifest"]["run_id"] == "test-run"
     research = tmp_path / "research"
+    research.mkdir()
+    registry = research / "EXPERIMENT_REGISTRY.md"
+    registry.write_text("| Synthetic |\n\n| Engineering |\n")
     assert "Registered: test-run" in register(archive, research, True)
     assert "Already registered: test-run" in register(archive, research, True)
+    assert registry.read_text().splitlines()[1].startswith("| test-run |")
 
 
 def test_research_registry_rejects_traversal(tmp_path):

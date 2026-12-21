@@ -198,10 +198,12 @@ def register(path: Path, research_dir: Path, append: bool) -> str:
     if append:
         registry.parent.mkdir(parents=True, exist_ok=True)
         lines = existing.splitlines()
-        at = max(
-            (i + 1 for i, line in enumerate(lines) if line.startswith("|")),
-            default=len(lines),
+        # Append to the first (synthetic) table, before engineering checks.
+        at = next(
+            (i for i, line in enumerate(lines) if line.startswith("|")), len(lines)
         )
+        while at < len(lines) and lines[at].startswith("|"):
+            at += 1
         lines.insert(at, row)
         registry.write_text("\n".join(lines) + "\n")
     else:

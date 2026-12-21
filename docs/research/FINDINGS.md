@@ -110,3 +110,13 @@ of 0/1. This is a lexical false rejection on a fixture. The fixture's
 wording and mock generator also limit interpretation. It provides no
 estimate of real generation accuracy, learning benefit or safety.
 Reproduce with the [CPU commands](CLEAN_PILOT.md) on a fresh root.
+
+### F26–F27 · Held-out synthetic instances · 2026-12-21
+
+[3J](PHASE3J_RESULTS.md) finished 318/320 observations. Two J0 failures
+remain unscored. F26 — On identical J1 packets, J2 completed 80/80,
+reached 80/80 strict compliance, and increased coverage from 25/80 to
+50/80 and factual EM from 25/75 to 50/75. Neither arm recorded an
+unsupported global answer, so the comparison cannot establish lower risk.
+F27 — Five unsupported S15 local votes survived H4, one per question.
+Strict quorum blocked each. Template reuse limits generalization.

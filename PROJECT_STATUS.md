@@ -11,17 +11,11 @@ finished 119/128 observations with 234 calls. I6 completed 16/16, scored
 10/15 factual EM and let one unsupported S15 answer through. These synthetic
 results say nothing about benchmark accuracy. All five prior ZIPs from
 3F through full development returned Already registered on dry run.
-No live 3J archive was located in the artifact or downloads directories.
 
-[Phase 3J](docs/research/PHASE3J_HELDOUT_PROTOCOL.md) stays manual on Kaggle at
-`3991aa4c2e7e3ba68160cdb600f847d22260468e`. The CLI reproduced I6
-`37b2e81361fae392a45977ee53f9d409ce3906b8c1dfbf3ebf77fcc9022e8909`
-and held-out `9994ca823f673f3de425e28345fdf47e36dcd1e75182b1aef594c89b6e2345f2`.
-Seed 20261220 gives 80 fresh instances on shared templates, five update pairs,
-2,250 documents, 800 routes minus 20 skips, at most 780 study + 6 check calls,
-320 observations and 960 policy decisions. J2 and J3 replay J1. Pre-change
-offline suite passed 193 tests with three dependency warnings, including
-mock recovery, partial export and call accounting. No additional inference.
+[Held-out Phase 3J](docs/research/PHASE3J_RESULTS.md) was partial at
+318/320. Frozen I6 (J2) completed 80/80 with 80/80 strict compliance,
+50/75 factual EM and 50/80 coverage. Five unsupported S15 local votes
+survived. None reached quorum. The original protocol and pins remain frozen.
 
 ## Host snapshot · 2026-12-19 UTC
 

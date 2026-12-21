@@ -2,7 +2,7 @@
 
 The immediate question is whether local evidence checks can preserve supported
 claims while enabling safe abstention. The [I6 candidate](BASELINE_CONFIGURATION.md)
-is frozen for planned held-out evaluation.
+remains frozen after held-out evaluation.
 
 | Stage and question | Change and workload | Observation, status and limit |
 |---|---|---|
@@ -28,16 +28,18 @@ have different eligibility and cannot be ranked as a single trend.
 | [3I](PHASE3I_RESULTS.md) · Can minimal answers reduce disclosure? | Same five, V1–V3 and three screens | 32/40, 75 calls | V3 rejected 0/25. I6 retained 19/19 supported claims. Selected cases lack designed conflicts. |
 
 [Decision history](DECISION_LOG.md) records why I6 supersedes I2 for
-development. Independent held-out and real benchmark work remain future stages.
+development. Real benchmark results remain pending.
 
 [Full 3I](FULL_DEVELOPMENT_RESULTS.md) used 234 calls across eight arms.
 I6 retained 54/54 supported claims, with 10/15 factual EM and 16/16 strict
-compliance. [Phase 3J](PHASE3J_HELDOUT_PROTOCOL.md) will evaluate new
-instances using the same templates. No live held-out scores are available.
+compliance. [Phase 3J](PHASE3J_RESULTS.md) tested fresh synthetic instances on
+shared templates. Overall 318/320 completed in 780 original calls.
+J2 completed 80/80 with 80/80 strict compliance, 50/75 factual EM,
+50/80 coverage and five unsupported S15 local votes below quorum.
 
 ### 2026-12-19 · Clean pilot v1
 
 The [implementation audit](IMPLEMENTATION_AUDIT.md) separates generic,
 staged and frozen execution. A [new pilot](CLEAN_PILOT.md) connects
 trained snapshots to local retrieval, explicit egress and QA scoring.
-Validation uses fixtures. J remains prospective.
+Validation uses fixtures.
