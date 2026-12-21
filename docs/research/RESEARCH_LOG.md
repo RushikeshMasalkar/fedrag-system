@@ -151,3 +151,14 @@ Verified ZIP integrity, plan, pin, partition, CSV recount and downloaded
 patch equality. Recorded [F30–F32](FINDINGS.md) and [costs and exclusions](PHASE3L_RESULTS.md).
 Regression cases cover multiple shown distractors, later evidence, unknown
 handles and another site's handles. Historical plans and launchers stay pinned.
+
+### 2026-12-21 · Phase 3M runtime and launcher
+
+Runtime `92f3beb195936b43264c4339365c417f3e24012b` passed 265 offline
+tests with three dependency warnings. Verified the I6 fingerprint
+and all 18 protected files. Ruff, lock and default mypy checks passed
+after annotating the repaired citation map. The [launcher](PHASE3M_KAGGLE.md)
+mock exercised the approval gates, public reconstruction, 66 requests,
+zero-call replays and verified export. Separate tests simulated loss of
+a public receipt, an interrupted question, and a blocked route. These
+checks provide no live QA measurements. Await the verified Kaggle ZIP.

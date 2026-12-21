@@ -279,3 +279,56 @@ def test_guard_missingness_and_pairs(tmp_path, runner, diagnostic, monkeypatch):
         pairs = list(csv.DictReader(io.StringIO(z.read("paired.csv").decode())))
         assert pairs[0]["missing"] == "1" and pairs[0]["n"] == "9"
         assert pairs[4]["missing"] == "0" and pairs[4]["n"] == "10"
+
+
+def test_notebook(tmp_path, runner, diagnostic, monkeypatch):
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    p, log = diagnostic
+    cells = json.loads(
+        Path("notebooks/FedRAG_Phase3M_Hotpot_Diagnostic_Kaggle.ipynb").read_text()
+    )["cells"]
+    assert len(cells) == 8 and cells[0]["cell_type"] == "markdown"
+    code = {}
+    for i, cell in enumerate(cells[1:], 2):
+        assert cell["execution_count"] is None and not cell["outputs"]
+        code[i] = "".join(cell["source"])
+        compile(code[i], f"cell {i}", "exec")
+    links = []
+    monkeypatch.setitem(
+        sys.modules,
+        "IPython.display",
+        SimpleNamespace(HTML=str, Markdown=str, display=links.append),
+    )
+    monkeypatch.setattr(m, "plan", lambda public: p)
+    env = {}
+    exec(code[2], env)
+    assert len(env["REF"]) == 40 and env["CAP"] == 66 and env["PUBLIC"]
+    actions = fixtures.notebook_host(tmp_path, runner, monkeypatch, env, True)
+    exec(code[3], env)
+    for i, gate in [(4, "ALLOW_SETUP"), (5, "APPROVE_PLAN"), (7, "RUN_STUDY")]:
+        with pytest.raises(RuntimeError, match=gate):
+            exec(code[i], env)
+        exec(code[i].replace(gate + " = False", gate + " = True"), env)
+        if i == 4:
+            env["OUT"] = tmp_path / "out"
+            env["ZIP"] = env["OUT"] / m.OUTPUT
+        if i == 5:
+            exec(code[6], env)
+    exec(code[8], env)
+    assert actions == [
+        "plan",
+        "plan",
+        "fetch",
+        "backend",
+        "data",
+        "stage",
+        "plan",
+        "run",
+        "verify",
+        "verify",
+    ]
+    assert len(log) == 66 and verify(env["ZIP"])["status"] == "complete"
+    assert len(links) == 3 and links[0] == links[1] and m.OUTPUT in links[0]

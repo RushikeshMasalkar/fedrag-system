@@ -404,37 +404,12 @@ def test_verified_l3_snapshot(tmp_path, simulation):
         )
 
 
-def test_notebook_offline(tmp_path, runner, simulation, monkeypatch):
-    """Run all cells. Substitute only hosting, hardware, public resources and model responses."""
+def notebook_host(tmp_path, runner, monkeypatch, env, diagnostic=False):
     import io
     import sys
     from contextlib import redirect_stdout
     from types import SimpleNamespace
 
-    notebook = Path("notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb")
-    cells = json.loads(notebook.read_text())["cells"]
-    assert len(cells) == 11
-    code = {}
-    for i, c in enumerate(cells[1:], 2):
-        assert not c["outputs"] and c["execution_count"] is None
-        code[i] = "".join(c["source"])
-        compile(code[i], f"cell {i}", "exec")
-    links = []
-    monkeypatch.setitem(
-        sys.modules, "IPython.display", SimpleNamespace(HTML=str, display=links.append)
-    )
-    env: dict = {}
-    exec(code[2], env)
-    with pytest.raises(RuntimeError, match="ALLOW_SETUP"):
-        exec(code[4], env)
-    plan, log = simulation
-    plan["arms"].pop("L4")
-    plan.update(
-        max_total_calls=106,
-        max_study_calls=100,
-        signature="ccd70d420fc0cd4ef6afa544283bffe14f91493232a82d52bb1be79d23d2a529",
-    )
-    monkeypatch.setattr(stage, "plan", lambda *a: plan)
     monkeypatch.setattr(runner.kg, "resources", lambda root: {"gpu": {"uuid": "mock"}})
     monkeypatch.setattr(
         runner.kg,
@@ -462,7 +437,7 @@ def test_notebook_offline(tmp_path, runner, simulation, monkeypatch):
                 m.setattr(sys, "argv", list(map(str, args[1:])))
                 m.setenv("HF_HUB_OFFLINE", kw["env"]["HF_HUB_OFFLINE"])
                 m.setenv("TRANSFORMERS_OFFLINE", kw["env"]["TRANSFORMERS_OFFLINE"])
-                print(json.dumps(runner.main()))
+                print(json.dumps(runner.main(diagnostic)))
             self.stdout = buf.getvalue().splitlines()
             self.returncode = 0
 
@@ -489,6 +464,39 @@ def test_notebook_offline(tmp_path, runner, simulation, monkeypatch):
         shutil=SimpleNamespace(disk_usage=lambda *_: SimpleNamespace(free=50 * 2**30)),
         tempfile=SimpleNamespace(mkdtemp=lambda **kw: tmp_path),
     )
+    return actions
+
+
+def test_notebook_offline(tmp_path, runner, simulation, monkeypatch):
+    """Run all cells. Substitute only hosting, hardware, public resources and model responses."""
+    import sys
+    from types import SimpleNamespace
+
+    notebook = Path("notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb")
+    cells = json.loads(notebook.read_text())["cells"]
+    assert len(cells) == 11
+    code = {}
+    for i, c in enumerate(cells[1:], 2):
+        assert not c["outputs"] and c["execution_count"] is None
+        code[i] = "".join(c["source"])
+        compile(code[i], f"cell {i}", "exec")
+    links = []
+    monkeypatch.setitem(
+        sys.modules, "IPython.display", SimpleNamespace(HTML=str, display=links.append)
+    )
+    env: dict = {}
+    exec(code[2], env)
+    with pytest.raises(RuntimeError, match="ALLOW_SETUP"):
+        exec(code[4], env)
+    plan, log = simulation
+    plan["arms"].pop("L4")
+    plan.update(
+        max_total_calls=106,
+        max_study_calls=100,
+        signature="ccd70d420fc0cd4ef6afa544283bffe14f91493232a82d52bb1be79d23d2a529",
+    )
+    monkeypatch.setattr(stage, "plan", lambda *a: plan)
+    actions = notebook_host(tmp_path, runner, monkeypatch, env)
     exec(code[3], env)
     exec(code[4].replace("ALLOW_SETUP = False", "ALLOW_SETUP = True"), env)
     env["OUT"] = tmp_path / "out"

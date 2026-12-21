@@ -38,7 +38,8 @@ byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 ## Phase 3M · Public comparison
 
 [Prospective protocol](docs/research/PHASE3M_PROTOCOL.md) for a fresh
-five-site diagnostic and independent public reference. Live results pending.
+five-site diagnostic and independent public reference. The [private
+notebook](docs/research/PHASE3M_KAGGLE.md) pins the tested runtime. Live results pending.
 
 ## Phase 3L · End-to-end pilot
 
