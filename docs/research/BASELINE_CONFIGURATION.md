@@ -23,3 +23,12 @@ limits isolation and H4 cannot prove semantic entailment. This is frozen
 federated inference without federated training. Full development completed for I6. Independent
 held-out and real benchmark validation remain outstanding. Production
 readiness has not been established.
+
+## Phase 3L · Separate real-data reference
+
+[hotpot-e2e.v1](../../configs/pilot/phase3l.yaml) uses L1 as the primary
+reference, with the same direct-answer.v3 prompt, H4, guard and strict
+minimum two as frozen I6. The corpus, GPU retriever and question scoring
+differ. The five-site top-five prompt uses a whole-chunk budget. [3K](PHASE3K_RESULTS.md)
+pins the shared document assignment. See the [3L protocol](PHASE3L_PROTOCOL.md)
+for L0, L2 and the optional trained and chain arms.

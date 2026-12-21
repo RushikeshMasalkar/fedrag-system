@@ -126,3 +126,21 @@ test ran both CLI arms and paired export with a tiny CPU projection,
 fixture sources and simulated setup, device, Git and display. Both
 device plans matched their pins. No large download, real model inference,
 real training or live Kaggle execution. Real retrieval outcomes pending.
+
+### 2026-12-21 · Live 3K registration and Phase 3L preparation
+
+Verified [3K](PHASE3K_RESULTS.md) once against the supplied combined hash,
+both nested ZIPs, source and plan fingerprints and recomputed route
+totals. The primary metric was at ceiling. [F28–F29](FINDINGS.md)
+motivate measuring actual evidence supply and quorum effects.
+
+Registered [hotpot-e2e.v1](PHASE3L_PROTOCOL.md) at runtime
+`0223ca0914e22b6edd718fbbb7fb31d8a4c19bed`. The maintained launchers
+disable optional Hub kernels before model imports. The full offline
+suite passed 256 tests including the prior 245, with three dependency
+deprecations. Ruff and lock checks passed. Default mypy passed on 75
+files, excluding untyped bodies. The mocked notebook exercised all 11
+cells and 106 simulated requests including checks. Recovery and corrupt
+state rejection were tested separately. Source records, model responses,
+GPU runtime and host setup were substituted with offline fixtures.
+No live 3L measurements. Follow the [runbook](PHASE3L_KAGGLE.md).

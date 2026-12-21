@@ -44,3 +44,6 @@ and the unresolved benchmark requirements.
 
 [Phase 3K](PHASE3K_PROTOCOL.md) registers the separate real-data retrieval
 comparison. See [Kaggle instructions](PHASE3K_KAGGLE.md). [Verified results](PHASE3K_RESULTS.md) show a retrieval tie.
+
+[Phase 3L protocol](PHASE3L_PROTOCOL.md) · [Private Kaggle instructions](PHASE3L_KAGGLE.md).
+Live end-to-end pilot outcomes remain pending.

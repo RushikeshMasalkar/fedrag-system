@@ -43,3 +43,16 @@ unless specified. [Execution protocol](CLEAN_PILOT.md) lists the remaining gates
 | Publication · offline tested | snapshots.refresh/opened | interrupted build, corruption and stale generation tests | single-writer per client, no cross-host transaction | test crashes across independent hosts | P1 |
 | Reporting · offline tested | benchmark.evaluate, pilot_report.run | verified ZIP, matched scoring and missing client fixture | local round resume, evaluation restarts, no automated publication | validate real pilot archive and official scoring parity | P1 |
 | Research boundary · pending research specification | research.sensitivity.measure | tests/research/test_sensitivity.py, fixed synthetic restoration | no experimental objective | approved scope and mathematical design | P2 |
+
+## Phase 3L update · 21 December 2026
+
+| Component | Evidence | Outstanding limit |
+|---|---|---|
+| Phase 3K frozen and trained retrieval | [Live archive](PHASE3K_RESULTS.md) and route recount | Original tensors absent, no QA evaluation |
+| Stage and model identity | [Staging](../../src/fedrag/phase3l_stage.py), private signed-off plan, hash-bound site handoff | GPU restoration of an original private checkpoint remains untested |
+| Local generation and replay | [Worker](../../src/fedrag/phase3l.py), real request construction with mocked HTTP responses | No live 3L Qwen results |
+| Packet-only reduction | Reused decide and chain.v1, policies tested offline | Logical isolation, shared service, lexical checks |
+| Reporting and resume | [Report code](../../src/fedrag/phase3l_report.py), [offline tests](../../tests/test_phase3l.py) | In-flight calls may be unknown, recovery requires the private workspace |
+
+The dedicated [Kaggle launcher](PHASE3L_KAGGLE.md) uses the existing
+locked GPU, models and evaluation extras. No historical freeze changes.

@@ -402,3 +402,123 @@ def test_verified_l3_snapshot(tmp_path, simulation):
             json.loads((c.root / str(i) / "active.json").read_text())["version"]
             == e.version()
         )
+
+
+def test_notebook_offline(tmp_path, runner, simulation, monkeypatch):
+    """Run all cells. Substitute only hosting, hardware, public resources and model responses."""
+    import io
+    import sys
+    from contextlib import redirect_stdout
+    from types import SimpleNamespace
+
+    notebook = Path("notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb")
+    cells = json.loads(notebook.read_text())["cells"]
+    assert len(cells) == 11
+    code = {}
+    for i, c in enumerate(cells[1:], 2):
+        assert not c["outputs"] and c["execution_count"] is None
+        code[i] = "".join(c["source"])
+        compile(code[i], f"cell {i}", "exec")
+    links = []
+    monkeypatch.setitem(
+        sys.modules, "IPython.display", SimpleNamespace(HTML=str, display=links.append)
+    )
+    env: dict = {}
+    exec(code[2], env)
+    with pytest.raises(RuntimeError, match="ALLOW_SETUP"):
+        exec(code[4], env)
+    plan, log = simulation
+    plan["arms"].pop("L4")
+    plan.update(
+        max_total_calls=106,
+        max_study_calls=100,
+        signature="ccd70d420fc0cd4ef6afa544283bffe14f91493232a82d52bb1be79d23d2a529",
+    )
+    monkeypatch.setattr(stage, "plan", lambda *a: plan)
+    monkeypatch.setattr(runner.kg, "resources", lambda root: {"gpu": {"uuid": "mock"}})
+    monkeypatch.setattr(
+        runner.kg,
+        "backend",
+        lambda *a: ("fake", dict(kind="mock", commit="mock", binary_sha256="mock")),
+    )
+    monkeypatch.setattr(
+        runner.phase3k, "fetch", lambda *_: dict(dataset="mock", model_hashes={})
+    )
+    monkeypatch.setattr(runner.phase3k, "check", lambda *_: dict(device="cuda"))
+    monkeypatch.setattr(
+        runner.subprocess,
+        "check_output",
+        lambda args, **kw: env["REF"] if "rev-parse" in args else b"",
+    )
+    actions = []
+
+    class Process:
+        def __init__(self, args, **kw):
+            assert kw["env"]["USE_HUB_KERNELS"] == "0"
+            assert kw["env"]["HF_HUB_OFFLINE"] == ("0" if args[2] == "fetch" else "1")
+            actions.append(args[2])
+            buf = io.StringIO()
+            with monkeypatch.context() as m, redirect_stdout(buf):
+                m.setattr(sys, "argv", list(map(str, args[1:])))
+                m.setenv("HF_HUB_OFFLINE", kw["env"]["HF_HUB_OFFLINE"])
+                m.setenv("TRANSFORMERS_OFFLINE", kw["env"]["TRANSFORMERS_OFFLINE"])
+                print(json.dumps(runner.main()))
+            self.stdout = buf.getvalue().splitlines()
+            self.returncode = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    def setup(args, **kw):
+        assert kw["env"]["USE_HUB_KERNELS"] == "0"
+        return SimpleNamespace(
+            returncode=0, stdout=env["REF"] if "rev-parse" in args else ""
+        )
+
+    env.update(
+        subprocess=SimpleNamespace(
+            run=setup,
+            Popen=Process,
+            PIPE=-1,
+            DEVNULL=-3,
+            check_output=lambda *a, **kw: "T4, 1, 16000, 15000",
+        ),
+        shutil=SimpleNamespace(disk_usage=lambda *_: SimpleNamespace(free=50 * 2**30)),
+        tempfile=SimpleNamespace(mkdtemp=lambda **kw: tmp_path),
+    )
+    exec(code[3], env)
+    exec(code[4].replace("ALLOW_SETUP = False", "ALLOW_SETUP = True"), env)
+    env["OUT"] = tmp_path / "out"
+    env["ZIP"] = env["OUT"] / runner.OUTPUT
+    with pytest.raises(RuntimeError, match="APPROVE_PLAN"):
+        exec(code[5], env)
+    exec(code[5].replace("APPROVE_PLAN = False", "APPROVE_PLAN = True"), env)
+    for i in (6, 7):
+        exec(code[i], env)
+    with pytest.raises(RuntimeError, match="RUN_STUDY"):
+        exec(code[8], env)
+    exec(code[8].replace("RUN_STUDY = False", "RUN_STUDY = True"), env)
+    for i in (9, 10, 11):
+        exec(code[i], env)
+    assert actions == [
+        "plan",
+        "plan",
+        "fetch",
+        "backend",
+        "data",
+        "stage",
+        "plan",
+        "run",
+        "verify",
+        "verify",
+    ]
+    assert len(log) == 106 and len(links) == 3
+    assert verify(env["ZIP"])["status"] == "complete"
+
+
+def test_notebook_default_pin():
+    launcher = Path("notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb")
+    assert stage.plan()["signature"] in launcher.read_text()

@@ -35,6 +35,13 @@ LM Studio 0.4.31+1 installed, configured alias qwen3-8b, loopback
 byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 [the freeze](configs/baselines/i6_clean_v1.yaml). No benchmark raw directory.
 
+## Phase 3L · End-to-end pilot
+
+[Notebook and recovery](docs/research/PHASE3L_KAGGLE.md) and
+[protocol](docs/research/PHASE3L_PROTOCOL.md) prepared for a private T4.
+Default L0, L1 and L2 permit 106 Qwen calls including checks. L3 and
+L4 remain opt-in. Mocked execution only. Live 3L results pending.
+
 ## Phase 3K · 2026-12-21
 
 [Private Kaggle instructions](docs/research/PHASE3K_KAGGLE.md) and

@@ -49,3 +49,10 @@ Validation uses fixtures.
 [Matched retrieval protocol](PHASE3K_PROTOCOL.md) registered before execution.
 The source preview supports a bounded prefix with no monitor questions.
 [Verified Kaggle results](PHASE3K_RESULTS.md) show identical retrieval measures in both arms, with 7/10 distributed questions.
+
+### Phase 3L · 21 December 2026
+
+[End-to-end development protocol](PHASE3L_PROTOCOL.md) and
+[Kaggle workflow](PHASE3L_KAGGLE.md) prepared. Offline tests exercise
+local generation, verification, policy replay and partial reporting.
+Real answer quality, evidence sufficiency and costs are pending.

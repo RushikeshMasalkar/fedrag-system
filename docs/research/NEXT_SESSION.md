@@ -1,4 +1,10 @@
-# Phase 3K next session
+# Phase 3L next session
+
+Use [the 3L runbook](PHASE3L_KAGGLE.md) for the ten-question baseline.
+Retain the sanitized ZIP and external SHA-256. Keep closed attempts
+separate. [3K](PHASE3K_RESULTS.md) is already registered.
+
+## Previous Phase 3K handoff
 
 Follow [the Kaggle handoff](PHASE3K_KAGGLE.md). Retain the verified
 combined ZIP outside Git. Check its SHA-256 and both arm reports before
