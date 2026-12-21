@@ -24,3 +24,11 @@ annotated sentences, local single-writer generations and strict missing
 client accounting. Use constrained approval for central selection.
 Defer general composition, distributed recovery claims and any experimental
 optimization until their respective evidence or specifications exist.
+
+### 2026-12-21 · Separate retrieval effect
+
+Measure frozen versus FedProx on identical HotpotQA prefixes. Pooled dev
+contexts in the earlier pilot could enter negative mining. Use separate
+train-only stores and pay five additional evaluation builds. Retain the
+empty monitor bucket. Pin the HTTPS conversion because the original host
+was unreachable. See the [3K protocol](PHASE3K_PROTOCOL.md).

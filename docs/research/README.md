@@ -41,3 +41,6 @@ See [current status](../../PROJECT_STATUS.md), [audit](IMPLEMENTATION_AUDIT.md),
 
 [Continuation notes](NEXT_SESSION.md) include the pinned CPU notebook
 and the unresolved benchmark requirements.
+
+[Phase 3K](PHASE3K_PROTOCOL.md) registers the separate real-data retrieval
+comparison. No live measurements yet.

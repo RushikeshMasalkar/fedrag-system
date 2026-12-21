@@ -43,3 +43,9 @@ The [implementation audit](IMPLEMENTATION_AUDIT.md) separates generic,
 staged and frozen execution. A [new pilot](CLEAN_PILOT.md) connects
 trained snapshots to local retrieval, explicit egress and QA scoring.
 Validation uses fixtures.
+
+### 2026-12-21 · Phase 3K
+
+[Matched retrieval protocol](PHASE3K_PROTOCOL.md) registered before execution.
+The source preview supports a bounded prefix with no monitor questions.
+Kaggle measurements remain pending.

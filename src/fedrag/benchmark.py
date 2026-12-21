@@ -35,6 +35,8 @@ def plan(c: Pilot) -> dict:
     }
     model = max(size[n] for n in c.families or [c.encoder])
     refreshes = max(1, rounds_count if c.refresh == "every" else 1) + int(c.personalize)
+    if c.hotpot_source and rounds_count:
+        refreshes += 1  # Separate final indexes over the pooled evaluation corpus.
     n = 1 if c.dataset == "demo" else (c.limit or 0) * (5 if c.dataset == "nq" else 1)
     calls = 0 if c.contract == "retrieval" or c.generator == "mock" else n * c.clients
     return dict(
@@ -69,6 +71,10 @@ def prepared(c: Pilot, raw: Path) -> dict:
         raise ValueError("incompatible prepared data")
     for i in range(c.clients):
         verify_partition(c, i, data["partition"])
+    if c.hotpot_source:
+        from .hotpot_pilot import check_inputs
+
+        check_inputs(c, raw / "hotpot", data)
     return data
 
 
@@ -77,8 +83,11 @@ def build(c: Pilot, partition: str) -> dict:
     local = []
     torch.manual_seed(c.seed)
     if c.algorithm in ("fedavg", "fedprox"):
-        history = rounds(c, c.root / "server")
-        if not c.personalize:
+        from .hotpot_pilot import fit_config
+
+        trainer = fit_config(c) if c.hotpot_source else c
+        history = rounds(trainer, c.root / "server")
+        if not c.personalize and not c.hotpot_source:
             return dict(rounds=history, sites=[])
     shared = None
     for i in range(c.clients):
@@ -86,11 +95,15 @@ def build(c: Pilot, partition: str) -> dict:
         if shared is None or current.encoder != shared.c.encoder:
             shared = CheckedEncoder(current)
         e = shared
-        if history:
+        if history and (not c.hotpot_source or i == 0):
+            if c.hotpot_source and e.version() != history[0]["before"]:
+                raise ValueError("initial model mismatch")
             load(e, c.root / "server" / f"round-{c.rounds}.pt")
+            if e.version() != history[-1]["after"]:
+                raise ValueError("wrong global model")
         parent = e.version()
         metrics = {}
-        if c.algorithm != "frozen":
+        if c.algorithm != "frozen" and not c.hotpot_source:
             verify_partition(current, i, partition)
             s = Store(c.root / str(i), current)
             try:
@@ -108,7 +121,7 @@ def build(c: Pilot, partition: str) -> dict:
                     current,
                     i,
                     e,
-                    len(history) + int(c.algorithm != "frozen"),
+                    len(history) + int(c.algorithm != "frozen" and not c.hotpot_source),
                     parent,
                     partition,
                 ),
@@ -231,6 +244,8 @@ def evaluate(
                 try:
 
                     def scorer(rows, p, store=s):
+                        if c.hotpot_source and len(rows) != min(c.k, len(store.rows)):
+                            raise ValueError("unexpected retrieval depth")
                         row.update(observe(store, label, rows, p))
 
                     wire = service.respond(i, s, q, row, scorer)
@@ -298,6 +313,8 @@ def evaluate(
             "relevant",
         ):
             result[key] = sum(x[key] for x in scores)
+        if c.hotpot_source:
+            result["all5"] = int(result["hits5"] == result["gold"])
         if c.contract != "retrieval":
             result.update(
                 answer_metrics(label, decision["answer"]),
@@ -334,6 +351,8 @@ def summarize(scores: list[dict]) -> dict:
         results[metric] = rate(
             sum(s[hits] for s in complete), sum(s[total] for s in complete)
         )
+    if any("all5" in s for s in complete):
+        results["all_gold_at5"] = rate(sum(s["all5"] for s in complete), len(complete))
     if complete and all(s.get("em") is not None for s in complete):
         hits = results["em"]["numerator"]
         results["em_lower"] = rate(hits, len(scores))

@@ -69,6 +69,8 @@ def pairs(store: Store, c: Pilot, seed: int):
             if doc not in gold and t not in pos
         )
         neg = list(dict.fromkeys(t for _, t in heapq.nlargest(c.negatives, candidates)))
+        if c.hotpot_source and len(neg) != c.negatives:
+            continue
         if neg:
             yield Pair(q.query, list(pos), neg, gold, set(pos.values()))
 

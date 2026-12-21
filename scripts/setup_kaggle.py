@@ -80,7 +80,9 @@ def run_stage(stage: str, command: list, env: dict | None = None) -> None:
         raise SystemExit(f"Blocked: {stage} failed during isolated Kaggle setup.") from None
 
 
-def setup(root: Path) -> None:
+def setup(root: Path, pilot_device: str | None = None) -> None:
+    if pilot_device not in (None, "cuda", "cpu"):
+        raise ValueError("unsupported device")
     root.mkdir(parents=True, mode=0o700, exist_ok=True)
     uv = resolve_uv(root)
     if uv is None:
@@ -103,7 +105,9 @@ def setup(root: Path) -> None:
         )
         uv = resolve_uv(root)
         if uv is None:
-            raise SystemExit("Blocked: uv install did not provide the pinned executable.")
+            raise SystemExit(
+                "Blocked: uv install did not provide the pinned executable."
+            )
     env = dict(
         os.environ,
         UV_PROJECT_ENVIRONMENT=str(root / "venv"),
@@ -126,9 +130,10 @@ def setup(root: Path) -> None:
             "3.11",
             "--no-dev",
             "--extra",
-            "cpu",
+            "gpu" if pilot_device == "cuda" else "cpu",
             "--extra",
             "models",
+            *(["--extra", "evaluation"] if pilot_device else []),
         ],
         env=env,
     )
@@ -141,7 +146,7 @@ def setup(root: Path) -> None:
 
 if __name__ == "__main__":
     try:
-        setup(Path(sys.argv[1]).resolve())
+        setup(Path(sys.argv[1]).resolve(), *sys.argv[2:])
     except (OSError, subprocess.SubprocessError):
         raise SystemExit(
             "Blocked: check Internet, storage and locked Python 3.11 wheel availability."

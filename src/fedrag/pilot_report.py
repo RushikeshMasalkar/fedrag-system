@@ -19,7 +19,7 @@ import torch
 from .benchmark import build, evaluate, plan, prepared
 from .heldout import paired_stats
 from .local import Service, transport
-from .pilot import Pilot, generator_file
+from .pilot import WEIGHTS, Pilot, generator_file
 from .retrieval import checksum
 from .schema import digest, models
 
@@ -53,7 +53,7 @@ def export(report: dict, dest: Path):
     os.replace(tmp, dest)
 
 
-def read(path: Path) -> dict:
+def read(path: Path | io.BytesIO) -> dict:
     with ZipFile(path) as z:
         names = {"manifest.json", "report.md", "routes.csv", "scores.csv"}
         if (
@@ -148,6 +148,31 @@ def run(c: Pilot, dest: Path, raw: Path = Path("data/raw")) -> Path:
                 )
             }
         )
+        if c.hotpot_source:
+            from importlib.metadata import version
+
+            report.update(
+                audit=m["audit"],
+                weights_sha256=WEIGHTS.get(c.encoder),
+                planned=c.limit,
+                environment=dict(
+                    cuda=torch.version.cuda,
+                    device=torch.cuda.get_device_name()
+                    if c.device == "cuda"
+                    else "cpu",
+                    packages={
+                        name: version(name)
+                        for name in (
+                            "sentence-transformers",
+                            "transformers",
+                            "flwr",
+                            "faiss-cpu",
+                            "pyarrow",
+                            "numpy",
+                        )
+                    },
+                ),
+            )
         report["raw_hashes"] = sorted(m["files"].values())
         report["clients"] = [
             {k: s[k] for k in ("documents", "validation", "pairs", "covered")}
@@ -158,6 +183,8 @@ def run(c: Pilot, dest: Path, raw: Path = Path("data/raw")) -> Path:
         report["reused_rounds"] = (
             len(json.loads(ledger.read_text())) if ledger.exists() else 0
         )
+        if c.hotpot_source:
+            checkpoint()
         report["training"] = build(c, m["partition"])
         checkpoint()
         report["stage"] = "evaluation"
@@ -170,11 +197,31 @@ def run(c: Pilot, dest: Path, raw: Path = Path("data/raw")) -> Path:
                 evaluate(c, m, report["training"], service, report, checkpoint)
             finally:
                 report["calls"] = service.calls["completion_attempts"]
+        if c.hotpot_source:
+            rounds = report["training"]["rounds"]
+            report["timings"] = dict(
+                training_s=sum(
+                    sum(t["seconds"] for t in r["train"].values())
+                    + r["aggregation_seconds"]
+                    for r in rounds
+                ),
+                train_index_s=sum(
+                    t["build_s"] for r in rounds for t in r["validation"].values()
+                ),
+                evaluation_index_s=sum(
+                    t["build_s"] for t in report["training"]["sites"]
+                ),
+                retrieval_s=sum(t.get("retrieval_s", 0) for t in report["routes"]),
+            )
         if report["completed"] == report["planned"]:
             report["stage"] = "done"
             report["status"] = "complete"
-    except Exception:
+    except Exception as exc:
         report["status"] = "failed"
+        if c.hotpot_source:
+            report["error_type"] = type(exc).__name__
+            if report["stage"] == "training-and-refresh" and ledger.exists():
+                report["completed_rounds"] = json.loads(ledger.read_text())
     finally:
         checkpoint()
     return path

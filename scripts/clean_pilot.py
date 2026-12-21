@@ -33,6 +33,30 @@ def main():
                 if args.action == "compare"
                 else dict(
                     status=report["status"],
+                    stage=report.get("stage"),
+                    error=report.get("error_type"),
+                    config=report["plan"]["config"],
+                    git=report["git"],
+                    dirty=report["dirty"],
+                    partition=report.get("partition"),
+                    rounds=[
+                        {
+                            k: r[k]
+                            for k in (
+                                "round",
+                                "steps",
+                                "trainers",
+                                "before",
+                                "after",
+                                "indexes",
+                                "changed",
+                            )
+                            if k in r
+                        }
+                        for r in report.get("training", {}).get("rounds", [])
+                    ],
+                    reused_rounds=report.get("reused_rounds"),
+                    timings=report.get("timings"),
                     sha256=checksum(args.archive),
                     summary=report.get("summary"),
                 )
@@ -54,7 +78,18 @@ def main():
     if heavy and args.approve != c.signature():
         p.error("review plan and explicitly approve its configuration fingerprint")
     if args.action == "prepare":
-        print(prepared(c, Path("data/raw"))["partition"])
+        data = prepared(c, Path("data/raw"))
+        if c.hotpot_source:
+            print(
+                json.dumps(
+                    {
+                        k: data[k]
+                        for k in ("partition", "held", "audit", "corpus", "duplicates")
+                    }
+                )
+            )
+        else:
+            print(data["partition"])
         return
     if heavy and "microsoft" in platform.release().lower():
         import check_fedrag

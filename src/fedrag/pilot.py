@@ -22,6 +22,9 @@ WEIGHTS = {
 class Pilot(Settings):
     protocol: Literal["clean-pilot.v1"]
     experiment: str = Field(pattern=r"^[a-z0-9-]{1,60}$")
+    hotpot_source: Literal["distractor-v1"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     wiki_documents: PositiveInt | None = None
     partition_seed: int = 42
     selected: list[int] = []
@@ -50,6 +53,22 @@ class Pilot(Settings):
 
     @model_validator(mode="after")
     def check_pilot(self):
+        if self.hotpot_source and (
+            self.dataset != "hotpot"
+            or self.wiki_documents
+            or self.limit != 10
+            or self.contract != "retrieval"
+            or self.algorithm not in ("frozen", "fedprox")
+            or self.personalize
+            or self.families
+            or self.selected
+            or self.rerank
+            or self.partition != "iid"
+            or self.allocation != "standard"
+            or self.k != 10
+            or self.refresh != "every"
+        ):
+            raise ValueError("invalid paired HotpotQA profile")
         if self.wiki_documents and (
             self.dataset != "hotpot"
             or self.partition != "iid"

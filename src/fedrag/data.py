@@ -186,6 +186,10 @@ def prepare(c: Settings, raw=Path("data/raw")):
     from .partitioning import assignment, isolate, seal, stream_wiki
     from .pilot import Pilot
 
+    if isinstance(c, Pilot) and c.hotpot_source:
+        from .hotpot_pilot import prepare_contexts
+
+        return prepare_contexts(c, raw / "hotpot")
     duplicates = 0
     streamed: dict = {}
     path = raw / c.dataset

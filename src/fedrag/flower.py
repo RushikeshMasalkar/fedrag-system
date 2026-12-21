@@ -22,7 +22,7 @@ from flwr.serverapp.strategy import FedAvg
 from .optimization import train
 from .pilot import CheckedEncoder, Pilot, configuration
 from .retrieval import Encoder, Store, checksum
-from .schema import Settings
+from .schema import Settings, digest
 from .snapshots import (
     identity,
     publish,
@@ -155,6 +155,26 @@ def checked_updates(e: Encoder, replies: list[Message], maximum: int) -> list[Me
     return valid
 
 
+def parameter_hashes(e: Encoder) -> dict[str, str]:
+    return {
+        k: digest(p.detach().cpu().contiguous().numpy().tobytes())
+        for k, p in e.named_parameters()
+    }
+
+
+def changed_parameters(e: Encoder, previous: dict[str, str]) -> dict:
+    current = parameter_hashes(e)
+    changed = sorted(k for k in previous if current[k] != previous[k])
+    trainable = sorted(k for k, p in e.named_parameters() if p.requires_grad)
+    if not changed or not set(changed) <= set(trainable):
+        raise ValueError("zero update or frozen weights changed")
+    return dict(
+        changed=changed,
+        trainable=trainable,
+        trainable_count=sum(p.numel() for p in e.parameters() if p.requires_grad),
+    )
+
+
 def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
     if c.algorithm not in ("fedavg", "fedprox"):
         raise ValueError("select a federated algorithm")
@@ -164,6 +184,13 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
 
     if isinstance(c, Pilot):
         layers_for_training(e, c)
+    audited = isinstance(c, Pilot) and bool(c.hotpot_source)
+    if audited and c.encoder == "small":
+        last = e.net[0].auto_model.encoder.layer[-1]
+        if {id(p) for p in last.parameters()} != {
+            id(p) for p in e.parameters() if p.requires_grad
+        }:
+            raise ValueError("expected only final encoder block")
     rng = random.Random(c.seed)
     if grid is None:
         from flwr.supercore.task_identity import TaskIdentity
@@ -210,6 +237,7 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
         if r <= len(history):
             continue
         before = e.version()
+        previous = parameter_hashes(e) if audited else {}
 
         def send(kind: str, ids: list[int]):
             arrays = ArrayRecord(e.state_dict())
@@ -292,6 +320,17 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
         state.update(aggregated.to_torch_state_dict())
         restore(e, state)
         server_time = time.perf_counter() - t
+        audit = {}
+        if audited:
+            steps = sum(int(str(x.content["metrics"]["steps"])) for x in valid)
+            if steps <= 0 or any(
+                x.content["metrics"]["steps"] != x.content["metrics"]["num-examples"]
+                for x in valid
+            ):
+                raise ValueError("ineffective local training")
+            audit = dict(
+                **changed_parameters(e, previous), steps=steps, trainers=len(valid)
+            )
         checkpoint = dest / f"round-{r}.pt"
         save_model(
             e,
@@ -308,10 +347,19 @@ def rounds(c: Settings, dest: Path, grid=None) -> list[dict]:
             for x in results
             if x.content["metrics"]["num-examples"]
         ]
+        if audited:
+            indexes = []
+            for i in range(c.clients):
+                active = json.loads((c.root / str(i) / "active.json").read_text())
+                if active["version"] != e.version() or active["metadata"]["round"] != r:
+                    raise ValueError("stale round index")
+                indexes.append(active["index"])
+            audit["indexes"] = indexes
         history.append(
             dict(
                 round=r,
                 before=before,
+                **audit,
                 after=e.version(),
                 loss=metrics["loss"],
                 bytes=up + down + dist + ack,
