@@ -160,3 +160,59 @@ micro document and sentence recall, citation relevance and matched
 question statistics. Denominators include missing gold documents and
 exclude failed decisions from conditional outcomes. Pilot results must
 remain separate from synthetic aggregation.v2.
+
+## Phase 3L · hotpot-e2e.v1
+
+Let N be planned questions, C those with five valid routes and a valid
+decision, and A the answered subset of C. Report every rate as numerator,
+denominator and value. Undefined rates with zero denominator are null.
+Technical completion is |C|/N. Missing or rejected routes invalidate the
+question for that arm. No-vote packets and filtered packets can be valid
+abstentions. Coverage is |A|/|C|, abstention is (|C|−|A|)/|C|. Selective
+accuracy is Σ EM / |A|. EM and F1 average over C, assigning zero to
+abstentions. Normalization lowercases, removes ASCII punctuation and the
+articles a, an and the, and collapses whitespace. Token F1 is twice the
+multiset token overlap divided by the sum of lengths. Mismatched yes,
+no and noanswer score zero. Score the actual coordinator answer.
+
+For gold document sets Dᵢ and the union Uᵢₖ of each site's first k chunks'
+document IDs, micro recall = Σ |Dᵢ ∩ Uᵢₖ| / Σ |Dᵢ| over C. All-gold
+coverage counts subset inclusion per question. Recall at 1, 5 and 10 uses
+the cached ranking, including depths beyond the arm's prompt. Fact recall
+requires an exact whole normalized sentence from the correct document.
+Distinguish top ten, the arm's requested depth and the actual budgeted
+prefix. Missing facts = annotated facts minus shown hits. No official
+supporting or joint scores without explicit evidence predictions.
+
+For successful local routes, count resolved supplied handles over distinct
+cited handles and exact fact matches over cited handles. Report invalid
+citation routes separately, including inherited failures. Local EM and
+F1 use direct answers. A supported direct answer proxy requires EM and
+every citation to match an annotated supporting sentence. Preservation
+is retained supported answers / supported answers before screening.
+Unsupported local claims lack relevant citations or fail direct EM.
+For chain links only citation relevance is testable. Verifier rejection
+is filtered / pre-screen claims. Global unsupported acceptance counts
+answered decisions with wrong EM or incomplete cited gold fact coverage
+over C and separately over A. These are conservative annotation proxies.
+Alternative evidence may be valid. No entailment judgment is implied.
+
+Report detected conflicts over C. Separate disagreements remaining after
+Hotpot normalization from normalization-only conflicts and composition
+vetoes. Gold answers do not label genuine semantic contradictions or
+false alarms. Those semantic fields remain null. Separate absent votes,
+nonconflicting subthreshold votes and incomplete chains. Cross-client
+composition requires an accepted bridge/via path with multiple contributing
+sites. Score EM on those paths and separately require full cited fact
+coverage. Report per-client and pooled local outcomes, and global and
+local outcomes stratified by document placement.
+
+For paired differences average right minus left by question. At least
+ten common questions enable 2,000 seeded question bootstrap draws and
+percentile endpoints. Binary metrics include exploratory exact two-sided
+McNemar results. No multiplicity adjustment. Questions may share evidence.
+Never count sites or policy replays as independent trials. Serialized
+query and response bytes are simulated per arm. Completion times and
+reported usage accrue only to fresh calls. Missing token usage is flagged.
+Retrieval time is recorded once per encoder and site. Resource peaks
+sample process-tree RSS in bytes and device-wide VRAM in MiB by stage.

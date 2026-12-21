@@ -62,10 +62,10 @@ def sources(path: Path):
     return pins
 
 
-def prefix(file: Path) -> list:
+def prefix(file: Path, count: int = 10) -> list:
     if file.suffix == ".json":
         with file.open("rb") as stream:
-            return list(islice(ijson.items(stream, "item"), 10))
+            return list(islice(ijson.items(stream, "item"), count))
     import pyarrow.parquet as pq
 
     def unpack(data, field):
@@ -73,7 +73,7 @@ def prefix(file: Path) -> list:
             return list(zip(data["title"], data[field], strict=True))
         return [(d["title"], d[field]) for d in data]
 
-    batch = next(pq.ParquetFile(file).iter_batches(batch_size=10, use_threads=False))
+    batch = next(pq.ParquetFile(file).iter_batches(batch_size=count, use_threads=False))
     return [
         dict(
             _id=r["id"],
@@ -94,9 +94,9 @@ def fingerprint(items):
     return digest(json.dumps(items, sort_keys=True).encode())
 
 
-def parse(records: list, c: Pilot):
-    if len(records) != 10:
-        raise ValueError("expected ten records")
+def parse(records: list, c: Pilot, count: int = 10):
+    if len(records) != count:
+        raise ValueError("unexpected record count")
     qs: list[Question] = []
     docs: dict[str, Document] = {}
     duplicates = missing = unaligned = 0
@@ -217,10 +217,10 @@ def stores(
     return manifest
 
 
-def prepare_contexts(c: Pilot, path: Path):
+def prepare_contexts(c: Pilot, path: Path, *, dev_count: int = 10):
     pins = sources(path)
     train_docs, train, a = parse(prefix(path / pins["train"][0]), c)
-    dev_docs, held, b = parse(prefix(path / pins["dev"][0]), c)
+    dev_docs, held, b = parse(prefix(path / pins["dev"][0], dev_count), c, dev_count)
     pool = dict(train_docs)
     for key, d in dev_docs.items():
         if pool.setdefault(key, d) != d:

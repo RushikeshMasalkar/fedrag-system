@@ -104,6 +104,16 @@ class Service:
         start = time.perf_counter()
         p = Silo(i, store, invoke).answer(q, evidence)
         stats["generation_guard_s"] = time.perf_counter() - start
+        packet = self.screen(q, p, evidence, stats)
+        wire = (
+            Envelope(protocol="clean-claims.v1", packet=packet)
+            .model_dump_json()
+            .encode()
+        )
+        observe(rows[: self.c.k], packet)
+        return wire
+
+    def screen(self, q: Query, p, evidence: list, stats: dict):
         passed = []
         for claim in p.claims:
             key = normalized(claim.key)
@@ -127,13 +137,7 @@ class Service:
                 "direct" if "answer" in keys else "partial" if keys else "insufficient"
             )
         packet = p.model_copy(update={"claims": passed})
-        wire = (
-            Envelope(protocol="clean-claims.v1", packet=packet)
-            .model_dump_json()
-            .encode()
-        )
-        observe(rows[: self.c.k], packet)
-        return wire
+        return packet
 
 
 def transport(c: Pilot) -> httpx.Client | None:

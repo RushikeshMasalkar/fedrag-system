@@ -54,3 +54,31 @@ computed from scored decisions after inference. See [freeze](BASELINE_FREEZE.md)
 The [pilot diagram](CLEAN_PILOT.md) shows model distribution, local
 generation, packet-only decisions and trusted scoring. The experimental
 protocol excludes the frozen J execution path.
+
+## Phase 3L · Private single-machine simulation
+
+```mermaid
+flowchart TD
+    P[Hash-verified HotpotQA] --> T[Trusted prefix and partition preparation]
+    T --> F[Training stores for optional FedProx]
+    T --> E[Five separate pooled evaluation stores]
+    F --> B[Encoder and index verification]
+    E --> B
+    B --> R[Local top-ten handle lists]
+    R --> S[Retrieval process exits]
+    S --> L[Site-local evidence budgeting]
+    L --> Q[One authenticated loopback Qwen server]
+    Q --> G[Schema and EgressGuard]
+    G --> H[Local H4 or chain checks]
+    G --> D[Guarded L0 envelope]
+    H --> D2[Guarded filtered envelope]
+    D --> C[Packet-only policy replay]
+    D2 --> C
+    C --> A[Trusted scoring]
+    T -->|Labels only here after decisions| A
+    A --> Z[Sanitized progress and report ZIP]
+```
+
+Raw evidence stays outside the reducer. The shared server sees one site's
+prompt per request. The trusted harness can access all stores, labels and
+weights. There is no physical client isolation or formal privacy guarantee.

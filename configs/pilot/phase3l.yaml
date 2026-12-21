@@ -1,0 +1,27 @@
+protocol: hotpot-e2e.v1
+profiles:
+  pilot: 10
+  larger-dev: 25
+arms:
+  L0: {depth: 5, encoder: frozen, contract: direct-answer.v3, verifier: none}
+  L1: {depth: 5, encoder: frozen, contract: direct-answer.v3, verifier: H4, replay: L0}
+  L2: {depth: 10, encoder: frozen, contract: direct-answer.v3, verifier: H4}
+  L3: {depth: 5, encoder: fedprox, contract: direct-answer.v3, verifier: H4}
+  L4: {depth: 5, encoder: frozen, contract: chain.v1, verifier: chain.v1}
+primary: L1
+policies: [strict, majority, supermajority]
+min_support: 2
+clients: 5
+max_tokens: 256
+context: 2048
+temperature: 0
+parallel: 1
+reference:
+  corpus: fffe285ecba2926ec6dde5440ea7d3de3c6a0a276657e7cc11b6f96b526e265e
+  held: 656ea144f7ab0b30ab6e4b9bda846b292901efd2f0aba288a29c505da855a078
+  partition: a7e7e90b4fd05a6040671adda8f148bdc59b9130b8868896c28e00a9c7158274
+  assignment: e9751bb5092caa54964f18e7218867bcb73c9548a47f90b4584fe2442e8dfe7e
+  fit_partition: 6a304380afc34686818acbbe9ad26dd9cd156d3cc12dcab8e1f24f17ac7b6e76
+  frozen: 89a88535931921f90abd476321dffc7f9db3ef63ab41b8be93746e4dc13b7575
+  trained: 54ee84580785e269c8dd5692805f6365bfb514cb33fed65f8aca109f8db21b42
+  checkpoint: 5aa427b3c920fa913eacb869889000d8d80b3bab48594f9370d404e234336736
