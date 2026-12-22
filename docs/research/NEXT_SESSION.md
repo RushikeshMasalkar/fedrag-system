@@ -1,4 +1,10 @@
-# Phase 3M next session
+# Phase 3N next session
+
+[Phase 3M](PHASE3M_RESULTS.md) is registered. Keep the partial 3L and
+3M results separate. Test a prospective composition candidate on the
+same development questions before any expansion.
+
+## Previous Phase 3M handoff
 
 Run the [bounded diagnostic](PHASE3M_PROTOCOL.md) using the [Kaggle runbook](PHASE3M_KAGGLE.md). Return
 only the verified metrics ZIP and SHA-256. Review missing routes and

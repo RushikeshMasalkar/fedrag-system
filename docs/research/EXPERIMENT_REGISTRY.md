@@ -39,3 +39,4 @@ research performance comparisons. No external completions were made.
 |---|---|---|---|
 | [3K](PHASE3K_RESULTS.md) | 06c2c5a22f094ce2895989950864044a8709fe74 | HotpotQA frozen 070188e1f70e4dcd909fbce70e5705d2 and FedProx f2f6711a7c974338b9143410f7d5d58e, 100/100 routes, both 20/20 document hits at 10 | 094988e6ed6d4f130c5e75c262174b1e775491b9221d05db5164e2a66807894d |
 | [3L](PHASE3L_RESULTS.md) | 71510ee717c65d04e6e438c680b51e0959351bc4 (Kaggle-local repair) | 47ca62d4a5f440dcaadf7c693ad95ee7, partial, 10 recorded, 6/10 scorable per arm, strict EM 0/6 in each | 87d94841a6422ab271b4c5179885db25e32a89ec2f9d6242e2a72f4be59060c2 |
+| [3M](PHASE3M_RESULTS.md) | 92f3beb195936b43264c4339365c417f3e24012b | 3489f628343e4138a541698004bf16c1, partial, same 6/10 scorable, strict EM 0/6 before and after H4, public EM 4/6 and 1/6 | 665aac0d4910e1d78706990033cdb84b2f5775cc0283d6a93e30d347f8f0a6cf (computed on receipt) |

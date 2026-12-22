@@ -20,7 +20,7 @@ from check_bge_small import prepare_files
 
 from fedrag import kaggle as kg
 from fedrag import phase3l_stage as stage
-from fedrag import phase3m, staged
+from fedrag import phase3m, phase3n, staged
 from fedrag.hotpot_pilot import fingerprint
 from fedrag.local import CHAIN, Service
 from fedrag.phase3l import question
@@ -113,11 +113,18 @@ def open_sites(stack, root, p, handoff):
 
 def execute_questions(state, groups, held, api, persist, label=None):
     p = state["plan"]
-    diagnostic = "M0" in p["arms"]
+    composition = "N1" in p["arms"]
+    diagnostic = composition or "M0" in p["arms"]
     if diagnostic and (
         len(held) != 10
         or len(groups["frozen"]) != 5
-        or p["max_study_calls"] != (60 if p["public"] else 50)
+        or p["max_study_calls"] != (110 if composition else 60 if p["public"] else 50)
+        or (
+            composition
+            and (
+                p["public"] or p["max_total_calls"] != 116 or set(groups) != {"frozen"}
+            )
+        )
     ):
         raise ValueError("plan mismatch")
     c = groups["frozen"][0][0].c
@@ -140,8 +147,9 @@ def execute_questions(state, groups, held, api, persist, label=None):
         persist()
         q = Query(id=f"q{j}", query=held[j].query)
         if diagnostic:
-            results = phase3m.decide(j, q, groups, services, p)
-            record = phase3m.score(j, label(j), groups, results, p)
+            pipeline = phase3n if composition else phase3m
+            results = pipeline.decide(j, q, groups, services, p)
+            record = pipeline.score(j, label(j), groups, results, p)
         else:
             record = dict(routes=[], scores=[])
             for key, sites in groups.items():
@@ -176,7 +184,9 @@ def execute_questions(state, groups, held, api, persist, label=None):
     )
     expected = len(p["arms"]) * len(p["policies"])
     if diagnostic:
-        expected = 2 * len(p["policies"]) + 2 * int(p["public"])
+        expected = 2 * len(p["policies"]) + (
+            len(p["link_quorums"]) if composition else 2 * int(p["public"])
+        )
     state["status"] = "complete" if complete == p["questions"] * expected else "partial"
     state["phase"] = "finished"
 
@@ -186,7 +196,8 @@ def run(root, out, p, revision, info):
     binary, backend = kg.backend(root, info, False)
     gguf, generator = model(root, False)
     hashes = prepare_files(False)
-    diagnostic = "M0" in p["arms"]
+    composition = "N1" in p["arms"]
+    diagnostic = composition or "M0" in p["arms"]
     if diagnostic:
         backend = dict(
             {
@@ -198,7 +209,9 @@ def run(root, out, p, revision, info):
         )
     signature = fingerprint([p, revision, handoff, backend, generator, hashes])
     progress = root / "progress.json"
-    dest = out / (phase3m.OUTPUT if diagnostic else OUTPUT)
+    dest = out / (
+        phase3n.OUTPUT if composition else phase3m.OUTPUT if diagnostic else OUTPUT
+    )
     if progress.exists():
         state = restore(progress, signature)
     else:
@@ -290,9 +303,10 @@ def main(diagnostic=False):
     parser.add_argument(
         "action", choices=["plan", "fetch", "backend", "data", "stage", "run", "verify"]
     )
-    if diagnostic:
+    composition = diagnostic == "3n"
+    if diagnostic and not composition:
         parser.add_argument("--m0-only", action="store_true")
-    else:
+    elif not diagnostic:
         parser.add_argument("--checkpoint", type=Path)
         parser.add_argument("--mount", type=Path)
         parser.add_argument(
@@ -306,16 +320,19 @@ def main(diagnostic=False):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--approve")
     args = parser.parse_args()
-    p = (
-        phase3m.plan(not args.m0_only)
-        if diagnostic
-        else stage.plan(args.profile, args.l3, args.l4)
-    )
+    if composition:
+        p = phase3n.plan()
+    elif diagnostic:
+        p = phase3m.plan(not args.m0_only)
+    else:
+        p = stage.plan(args.profile, args.l3, args.l4)
     action = args.action
     if action == "plan":
         return p
     if action == "verify":
-        path = args.output / (phase3m.OUTPUT if diagnostic else OUTPUT)
+        path = args.output / (
+            phase3n.OUTPUT if composition else phase3m.OUTPUT if diagnostic else OUTPUT
+        )
         meta = verify(path)
         if meta["plan"] != p:
             raise ValueError("plan mismatch")

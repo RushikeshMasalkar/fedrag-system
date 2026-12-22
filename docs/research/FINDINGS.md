@@ -144,3 +144,18 @@ F32 — On 30 matched local routes H4 reduced exact answers from seven to
 one. Strict conflict blocked L0 on question 9 despite four exact local
 answers. L0 majority reached 2/6 EM but three of four answers failed
 the global support proxy. These observations cannot justify weakening vetoes.
+
+### F33–F35 · [Phase 3M](PHASE3M_RESULTS.md)
+
+F33 — The same six questions were scorable across conditions. Eight title
+overlaps blocked original routes and eight replay records inherited them.
+Strict M0 and M0_H4 scored 0/6 EM. M1 and M1_H4 scored 4/6 and 1/6.
+The public store changed several factors at once.
+
+F34 — On those six questions the five-client union contained all annotated
+facts six times, a single client prompt twice, and a public prompt four
+times. M1 found one exact answer with incomplete annotated evidence.
+
+F35 — Before H4 two questions had two or more agreeing exact votes and a
+conflicting vote. After H4 none had two agreeing exact votes. Changing
+the threshold alone cannot recover two-client exact agreement.

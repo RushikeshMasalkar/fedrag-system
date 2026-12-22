@@ -69,3 +69,16 @@ The separate failed attempt did not contribute observations.
 development questions, 60 original study calls at most. Separate
 strict outcomes, descriptive policy replays and public responses.
 Live measurements pending.
+
+### Phase 3M receipt · 22 December 2026
+
+[Registered partial measurements](PHASE3M_RESULTS.md). All ten questions
+recorded, six jointly scorable, strict EM 0/6 with and without H4. Eight
+original title blocks. The public comparison remains descriptive.
+
+### Phase 3N · 22 December 2026
+
+[Registered comparison](PHASE3N_PROTOCOL.md) of a fresh strict H4 reference
+and a separate two-link protocol. N1 requires distinct sites, allows one
+client per link, and replays two per link without extra calls. The 116-call
+ceiling includes checks. Live performance and feasibility are pending.

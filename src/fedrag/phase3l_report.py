@@ -171,11 +171,18 @@ def restore(path, signature):
 
 
 def files(state):
-    diagnostic = "M0" in state["plan"]["arms"]
-    if diagnostic:
+    if "N1" in state["plan"]["arms"]:
+        from . import phase3n_report
+
+        reporter = phase3n_report
+    elif "M0" in state["plan"]["arms"]:
         from . import phase3m_report
 
-        summary, paired, routes, scores = phase3m_report.summarize(state)
+        reporter = phase3m_report
+    else:
+        reporter = None
+    if reporter:
+        summary, paired, routes, scores = reporter.summarize(state)
     else:
         summary, paired, routes, scores = summarize(state)
     meta = {k: v for k, v in state.items() if k != "records"}
@@ -193,8 +200,8 @@ def files(state):
     )
     if meta["study_calls"] > state["plan"]["max_study_calls"]:
         raise ValueError("call cap exceeded")
-    if diagnostic:
-        md = phase3m_report.report(meta, scores)
+    if reporter:
+        md = reporter.report(meta, scores)
     else:
         md = markdown(state, summary)
     return {

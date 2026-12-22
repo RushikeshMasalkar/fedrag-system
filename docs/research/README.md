@@ -51,3 +51,7 @@ Live end-to-end pilot outcomes remain pending.
 [Phase 3L results and scoring repair](PHASE3L_RESULTS.md) · [F30–F32](FINDINGS.md)
 
 [Phase 3M prospective diagnostic](PHASE3M_PROTOCOL.md) · [Kaggle runbook](PHASE3M_KAGGLE.md) · [Evidence-flow definitions](METRIC_DEFINITIONS.md#phase-3m--evidence-flow)
+
+[Phase 3M results](PHASE3M_RESULTS.md) · [F33–F35](FINDINGS.md)
+
+[Phase 3N prospective comparison](PHASE3N_PROTOCOL.md) · [Metrics and bounds](METRIC_DEFINITIONS.md#phase-3n--complementary-facts)

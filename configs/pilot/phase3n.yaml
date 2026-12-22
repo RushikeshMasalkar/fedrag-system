@@ -1,0 +1,10 @@
+protocol: complementary-facts.v1
+parent_plan: ec830ab283b040ea83ba2cd431e0b92dc2a1bdb967af5b9405ae41ab3b9bf44b
+public: false
+primary: N1
+control: N0_H4
+link_quorums: [1, 2]
+arms:
+  N0: {depth: 5, encoder: frozen, contract: direct-answer.v3, verifier: none}
+  N0_H4: {depth: 5, encoder: frozen, contract: direct-answer.v3, verifier: H4, replay: N0}
+  N1: {depth: 5, encoder: frozen, contract: complementary-facts.v1, verifier: atomic.v1}

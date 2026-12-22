@@ -162,3 +162,10 @@ mock exercised the approval gates, public reconstruction, 66 requests,
 zero-call replays and verified export. Separate tests simulated loss of
 a public receipt, an interrupted question, and a blocked route. These
 checks provide no live QA measurements. Await the verified Kaggle ZIP.
+
+### 2026-12-22 · Phase 3M receipt
+
+Verified CRC, member hashes, manifest and source attribution against
+the pinned runtime. Reproduced the 16 paired results from archived
+rows. Registered [3M](PHASE3M_RESULTS.md) separately from 3L. No
+external digest, raw responses or new model calls were involved.

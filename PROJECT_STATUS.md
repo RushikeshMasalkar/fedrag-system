@@ -35,11 +35,16 @@ LM Studio 0.4.31+1 installed, configured alias qwen3-8b, loopback
 byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 [the freeze](configs/baselines/i6_clean_v1.yaml). No benchmark raw directory.
 
+## Phase 3N · Composition candidate
+
+[Protocol](docs/research/PHASE3N_PROTOCOL.md) for two complementary local facts
+and a fresh strict H4 control. Development only. Live results pending.
+
 ## Phase 3M · Public comparison
 
 [Prospective protocol](docs/research/PHASE3M_PROTOCOL.md) for a fresh
 five-site diagnostic and independent public reference. The [private
-notebook](docs/research/PHASE3M_KAGGLE.md) pins the tested runtime. Live results pending.
+notebook](docs/research/PHASE3M_KAGGLE.md) pins the tested runtime. [Verified partial 3M results](docs/research/PHASE3M_RESULTS.md) show 0/6 strict EM in both five-site conditions.
 
 ## Phase 3L · End-to-end pilot
 

@@ -55,3 +55,21 @@ Rebuild a single public reference from the same checked prefixes. The
 and voting together. Retain all valid local routes alongside the common
 complete subset to reveal attrition. Disable public inference on failed
 isolation checks. Freeze the comparison before observing new scores.
+
+### 2026-12-22 · Complementary evidence
+
+Keep [3M](PHASE3M_RESULTS.md) as a finished partial diagnostic. Retain H4,
+guard and strict voting as the reference. Test separate, locally cited
+facts from distinct sites in a new protocol. The historical chain rule
+requires two votes on each link and cannot accept two singleton links.
+Do not select a policy by development EM or freeze the candidate.
+
+### Phase 3N · Contract choices
+
+Use literal question anchors, fixed slot types and one locally owned
+citation per atomic fact. All three spans must occur separately within
+40 words in one cited sentence. Require explicit bridge names, identical
+comparison attributes and compatible units. Conservative lexical validation
+may exclude paraphrases. Invalid claims fail the envelope. Empty outputs
+remain valid abstentions. Keep the stricter same-packet replay separate
+from strict voting on complete answers.

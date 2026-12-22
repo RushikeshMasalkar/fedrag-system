@@ -237,3 +237,45 @@ are undefined. Local summaries use all valid routes and separately those
 on questions technically complete across enabled arms. Paired differences
 use their own common questions. M1 inherits M0 placement for analysis
 only and has no quorum, agreement or conflict fields.
+
+## Phase 3N · Complementary facts
+
+The [protocol](PHASE3N_PROTOCOL.md) retains 3M answer scoring and evidence
+counts. N0_H4 reuses N0 prompts. N1 uses the same ranked top five and,
+where feasible, the same shown prefix. Use `retrieved_facts` for depth
+five. `fact_hits` in local rows is the historical top-ten retrieval
+diagnostic. The union sums shown hits across exclusive document owners.
+Single-prompt sufficiency requires one prompt to show every annotated
+fact. Include blocked prompts with known exposure. A valid unsupported
+plan shows no facts. Missing plans have no exposure observation.
+
+H4 reason counts describe the first failing condition, ordered by empty
+terms or citations, missing identifiers, missing value terms and question
+overlap. Missing responses, empty claims and passes have separate counts.
+The diagnostic never changes H4. Guard sources count original failures.
+Inherited records have zero calls. Route bytes describe simulated question
+and approved envelope sizes, including the validated plan sent to N1.
+Planner bytes measure the question and plan. Replay byte counts are
+hypothetical. Count generation only at its original route. Generation
+timing includes template fitting on N0 and measures completion requests
+on N1 and the planner. Use attempt times for the shared server cost.
+
+Control proxy claims require local answer EM and annotated matches for
+all cited handles. An N1 proxy claim requires an annotated sentence at
+its cited handle. The two proxies have different meanings. Each accepted
+link receives credit if at least one of its citations matches a support
+fact. Also record their union, both-link hits, full coverage and incorrect
+accepted paths (non-EM). Distinct sites count contributors across both
+links. A citation match cannot establish the relation or its direction.
+
+In `paired.csv` compare completion per planned question. Corrections and
+regressions count EM transitions only on common complete questions.
+Newly scorable and newly missing record asymmetric technical availability.
+Conditional rates in the manifest use each arm's complete questions and
+separately the common subset. Selective EM conditions on answered cases.
+Its paired delta uses jointly answered questions. Empty rates are null.
+Bound EM, F1 and coverage over all ten by assigning every missing value
+zero and one. For the lower difference use candidate lower minus control
+upper, reversing the endpoints for the upper difference. Bounds describe
+missingness alone. Placement-specific paired rows require known placement.
+An interrupted or pending question stays in the overall denominator.
