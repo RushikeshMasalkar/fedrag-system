@@ -169,3 +169,30 @@ Verified CRC, member hashes, manifest and source attribution against
 the pinned runtime. Reproduced the 16 paired results from archived
 rows. Registered [3M](PHASE3M_RESULTS.md) separately from 3L. No
 external digest, raw responses or new model calls were involved.
+
+### 2026-12-22 · Phase 3N implementation
+
+Runtime `c7fa3e82f4397ec06f19ceed4093f216c7355c80` adds
+[complementary-facts.v1](PHASE3N_PROTOCOL.md). Validated 281 offline
+tests, the I6 fingerprint and 18 protected files. Three existing dependency
+deprecations remain. Ruff, lock and repository-default mypy passed after
+adding an explicit type to the citation ownership map. Default mypy
+does not inspect every untyped function body.
+
+The [launcher](PHASE3N_KAGGLE.md) exercised all eight cells including
+approval gates and both download steps using mocked resources and
+responses. A full synthetic session used 116 requests. Separate tests
+covered title rejection, unsupported and malformed plans, interrupted
+recovery and correct and incorrect compositions. No Kaggle execution or
+live QA measurement. Keep the candidate unfrozen.
+
+Offline checks use `UV_OFFLINE=1`, `HF_HUB_OFFLINE=1` and
+`TRANSFORMERS_OFFLINE=1`.
+
+```bash
+bash run lock --check
+bash run run --no-sync pytest -q tests/test_phase3n.py tests/test_phase3m.py tests/test_phase3l.py tests/test_phase3j.py::test_freeze
+bash run run --no-sync pytest -q
+bash run run --no-sync ruff check .
+bash run run --no-sync mypy src scripts tests
+```

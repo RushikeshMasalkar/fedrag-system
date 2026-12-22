@@ -1,8 +1,9 @@
 # Phase 3N next session
 
 [Phase 3M](PHASE3M_RESULTS.md) is registered. Keep the partial 3L and
-3M results separate. Test a prospective composition candidate on the
-same development questions before any expansion.
+3M results separate. Run the [Phase 3N notebook](PHASE3N_KAGGLE.md) and return the
+verified metrics ZIP with its SHA-256. Compare N1 against strict N0_H4
+on common complete questions before considering any expansion.
 
 ## Previous Phase 3M handoff
 

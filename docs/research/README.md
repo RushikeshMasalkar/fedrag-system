@@ -54,4 +54,4 @@ Live end-to-end pilot outcomes remain pending.
 
 [Phase 3M results](PHASE3M_RESULTS.md) · [F33–F35](FINDINGS.md)
 
-[Phase 3N prospective comparison](PHASE3N_PROTOCOL.md) · [Metrics and bounds](METRIC_DEFINITIONS.md#phase-3n--complementary-facts)
+[Phase 3N prospective comparison](PHASE3N_PROTOCOL.md) · [Kaggle runbook](PHASE3N_KAGGLE.md) · [Metrics and bounds](METRIC_DEFINITIONS.md#phase-3n--complementary-facts)

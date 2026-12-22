@@ -7,6 +7,8 @@ The [Phase 3L notebook](notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb) a
 
 [Phase 3M](docs/research/PHASE3M_PROTOCOL.md) compares a fresh five-site run with an independent single-store public reference. [Private Kaggle runbook](docs/research/PHASE3M_KAGGLE.md) · [Notebook](notebooks/FedRAG_Phase3M_Hotpot_Diagnostic_Kaggle.ipynb). [Verified partial 3M results](docs/research/PHASE3M_RESULTS.md) show 0/6 strict EM in both five-site conditions.
 
+[Phase 3N](docs/research/PHASE3N_PROTOCOL.md) tests whether two clients can contribute complementary cited facts. [Private Kaggle notebook](notebooks/FedRAG_Phase3N_Hotpot_Composition_Kaggle.ipynb) · [Runbook](docs/research/PHASE3N_KAGGLE.md). Live measurements pending.
+
 FedRAG studies when independent retrieval clients can support a cited
 answer or abstain without sending raw passages to the coordinator.
 The [Phase 3I diagnostic](docs/research/PHASE3I_RESULTS.md) was partial

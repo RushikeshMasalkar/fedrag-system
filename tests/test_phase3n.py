@@ -549,3 +549,57 @@ def test_approved_proxy_scoring(sites):
     assert row["placement"] == "distributed"
     with pytest.raises(ValueError):
         atom.shape(p, [atom.Fact(slot="B", join="she", value="Delft", source="1" * 32)])
+
+
+def test_notebook(tmp_path, runner, diagnostic, monkeypatch):
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    p, log = diagnostic
+    cells = json.loads(
+        Path("notebooks/FedRAG_Phase3N_Hotpot_Composition_Kaggle.ipynb").read_text()
+    )["cells"]
+    assert len(cells) == 8 and cells[0]["cell_type"] == "markdown"
+    code = {}
+    for i, cell in enumerate(cells[1:], 2):
+        assert cell["execution_count"] is None and not cell["outputs"]
+        code[i] = "".join(cell["source"])
+        compile(code[i], f"cell {i}", "exec")
+    monkeypatch.setattr(staged.Service, "connect", lambda self: fake_api(log))
+    monkeypatch.setattr(n, "plan", lambda: p)
+    links = []
+    monkeypatch.setitem(
+        sys.modules,
+        "IPython.display",
+        SimpleNamespace(HTML=str, Markdown=str, display=links.append),
+    )
+    env = {}
+    exec(code[2], env)
+    assert len(env["REF"]) == 40 and env["CAP"] == 116
+    actions = fixtures.notebook_host(tmp_path, runner, monkeypatch, env, "3n")
+    exec(code[3], env)
+    for i, gate in [(4, "ALLOW_SETUP"), (5, "APPROVE_PLAN"), (7, "RUN_STUDY")]:
+        with pytest.raises(RuntimeError, match=gate):
+            exec(code[i], env)
+        exec(code[i].replace(gate + " = False", gate + " = True"), env)
+        if i == 4:
+            env["OUT"] = tmp_path / "out"
+            env["ZIP"] = env["OUT"] / n.OUTPUT
+        if i == 5:
+            exec(code[6], env)
+    exec(code[8], env)
+    assert actions == [
+        "plan",
+        "plan",
+        "fetch",
+        "backend",
+        "data",
+        "stage",
+        "plan",
+        "run",
+        "verify",
+        "verify",
+    ]
+    assert len(log) == 116 and verify(env["ZIP"])["status"] == "complete"
+    assert len(links) == 3 and links[0] == links[1] and n.OUTPUT in links[0]

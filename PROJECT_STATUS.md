@@ -38,7 +38,7 @@ byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 ## Phase 3N · Composition candidate
 
 [Protocol](docs/research/PHASE3N_PROTOCOL.md) for two complementary local facts
-and a fresh strict H4 control. Development only. Live results pending.
+and a fresh strict H4 control. [Private Kaggle runbook](docs/research/PHASE3N_KAGGLE.md). Development only. Live results pending.
 
 ## Phase 3M · Public comparison
 
