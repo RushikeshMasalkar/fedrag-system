@@ -1,5 +1,9 @@
 # Research Findings
 
+## Track A · reproduced guard behavior
+
+A short supported name can equal the complete normalized title and trigger the historical complete-source check. A controlled fixture reproduced this before the separate adapter was added. Measured prevalence, system accuracy and privacy error rates remain unknown. [Evidence register and historical context](TRACK_A_RESULTS.md).
+
 Empirical observations from the supplied pilot archives are separated from implementation hypotheses.
 
 ## F01 - Evidence retrieval does not guarantee local correctness
@@ -159,3 +163,37 @@ times. M1 found one exact answer with incomplete annotated evidence.
 F35 — Before H4 two questions had two or more agreeing exact votes and a
 conflicting vote. After H4 none had two agreeing exact votes. Changing
 the threshold alone cannot recover two-client exact agreement.
+
+### F36–F38 · [Phase 3N and separate diagnostics](PHASE3N_RESULTS.md)
+
+F36 — N1 failed planning on ten questions. Both strict controls scored 0/5.
+F37 — Guided planning passed 4/10, then span selection passed 10/10 in a
+separate run. No nonempty local fact packet passed.
+F38 — A fresh necessary-condition check permitted only 3/10 questions
+across distinct sites. Literal predicate absence accounted for six of ten
+missing links. Case folding added no eligible questions.
+
+### F39–F41 · [Phase 3O](PHASE3O_RESULTS.md)
+
+F39 — All 16 routes showing an annotation failed. Eight hit the subject
+check. Of 34 routes without annotations, 26 hit that check and three
+returned valid empties. The label covers multiple distinct failures.
+
+F40 — Despite 22/25 annotated facts shown, neither arm received a valid
+nonempty proposal. Zero verifier calls and no scorable pairs preclude
+a comparison of verifier accuracy.
+
+F41 — Offline only. [3P](PHASE3P_PROTOCOL.md) composed synthetic bridge
+and comparison answers through real validators with mocked transport.
+Real extraction quality remains unknown.
+
+### F42–F44 · [Local row selection](PHASE3P_RESULTS.md)
+
+F42 — O1 delivered one correct two-site annotated equality comparison
+per ten planned items. Nine incomplete, zero matched primary pairs.
+F43 — Eight of 30 bridge routes had a fixed A subject in a shown row.
+None approved A. Three of the eight first failed on B. A synthetic
+counterexample demonstrates possible loss of A, without assigning a
+cause to those historical failures.
+F44 — Offline [single local choice](CLEAN_FINAL.md) passed synthetic
+bridge, comparison and recovery checks. No real final result yet.

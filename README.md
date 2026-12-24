@@ -1,5 +1,7 @@
 # Cross-silo FedRAG
 
+**Current clean study** · [Track A](docs/research/TRACK_A_PREREGISTRATION.md) evaluates single-hop answers on bounded Natural Questions. [Private Kaggle notebook](notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Results and prior evidence](docs/research/TRACK_A_RESULTS.md) · [Freeze record](docs/research/TRACK_A_FREEZE.md). Real development and evaluation are pending. Earlier HotpotQA entries below are historical.
+
 The full synthetic development study completed 119/128 observations. I6 completed 16/16, with 10/15 factual EM and 16/16 strict compliance. [Held-out Phase 3J](docs/research/PHASE3J_RESULTS.md) completed 318/320 observations with 80/80 strict compliance for J2.
 
 [Phase 3K](docs/research/PHASE3K_RESULTS.md) completed 100/100 HotpotQA retrieval routes. Frozen and FedProx retrieval tied on all measured questions. Seven gold document pairs spanned clients.
@@ -7,7 +9,13 @@ The [Phase 3L notebook](notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb) a
 
 [Phase 3M](docs/research/PHASE3M_PROTOCOL.md) compares a fresh five-site run with an independent single-store public reference. [Private Kaggle runbook](docs/research/PHASE3M_KAGGLE.md) · [Notebook](notebooks/FedRAG_Phase3M_Hotpot_Diagnostic_Kaggle.ipynb). [Verified partial 3M results](docs/research/PHASE3M_RESULTS.md) show 0/6 strict EM in both five-site conditions.
 
-[Phase 3N](docs/research/PHASE3N_PROTOCOL.md) tests whether two clients can contribute complementary cited facts. [Private Kaggle notebook](notebooks/FedRAG_Phase3N_Hotpot_Composition_Kaggle.ipynb) · [Runbook](docs/research/PHASE3N_KAGGLE.md). Live measurements pending.
+[Clean final workflow](docs/research/CLEAN_FINAL.md) · [Private notebook](notebooks/FedRAG_Clean_Final_Kaggle.ipynb). Offline validated. Live evaluation pending.
+
+[Phase 3P results](docs/research/PHASE3P_RESULTS.md) include one correct annotated cross-client comparison and nine incomplete decisions.
+
+[Phase 3O](docs/research/PHASE3O_PROTOCOL.md) compares literal approval with local evidence verification. [Private runbook](docs/research/PHASE3O_KAGGLE.md). [Partial 3O receipt](docs/research/PHASE3O_RESULTS.md).
+
+[Phase 3N](docs/research/PHASE3N_PROTOCOL.md) tests whether two clients can contribute complementary cited facts. [Private Kaggle notebook](notebooks/FedRAG_Phase3N_Hotpot_Composition_Kaggle.ipynb) · [Runbook](docs/research/PHASE3N_KAGGLE.md). [Phase 3N diagnostics](docs/research/PHASE3N_RESULTS.md) document the literal matching bottleneck.
 
 FedRAG studies when independent retrieval clients can support a cited
 answer or abstain without sending raw passages to the coordinator.

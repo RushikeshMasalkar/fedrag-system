@@ -1,5 +1,7 @@
 # FedRAG implementation status
 
+**23 December 2026 · Track A.** The active study uses five logical sites and frozen retrieval for single-hop Natural Questions. Multi-hop development is paused. [Registered plan](docs/research/TRACK_A_PREREGISTRATION.md) · [Evidence status](docs/research/TRACK_A_RESULTS.md) · [Candidate and freeze](docs/research/TRACK_A_FREEZE.md). Development, evaluation and freeze await verified receipts. The earlier implementation audit below describes its original checkpoint.
+
 Audit base on main `a23c370ec71e14d5533290577f3648a321d84148`. The clean
 system is **partially implemented**. [Capability audit](docs/research/IMPLEMENTATION_AUDIT.md)
 and [historical evidence](docs/research/EXPERIMENT_REGISTRY.md) have different scopes.
@@ -35,10 +37,18 @@ LM Studio 0.4.31+1 installed, configured alias qwen3-8b, loopback
 byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 [the freeze](configs/baselines/i6_clean_v1.yaml). No benchmark raw directory.
 
+[Clean final workflow](docs/research/CLEAN_FINAL.md) · [Private notebook](notebooks/FedRAG_Clean_Final_Kaggle.ipynb). Offline validated. Live evaluation pending.
+
+[Phase 3P results](docs/research/PHASE3P_RESULTS.md) include one correct annotated cross-client comparison and nine incomplete decisions.
+
+## Phase 3O · Local evidence verification
+
+[Matched development protocol](docs/research/PHASE3O_PROTOCOL.md) and [private runbook](docs/research/PHASE3O_KAGGLE.md). [Partial 3O receipt](docs/research/PHASE3O_RESULTS.md). No baseline freeze.
+
 ## Phase 3N · Composition candidate
 
 [Protocol](docs/research/PHASE3N_PROTOCOL.md) for two complementary local facts
-and a fresh strict H4 control. [Private Kaggle runbook](docs/research/PHASE3N_KAGGLE.md). Development only. Live results pending.
+and a fresh strict H4 control. [Private Kaggle runbook](docs/research/PHASE3N_KAGGLE.md). [Development receipts](docs/research/PHASE3N_RESULTS.md) show 3/10 passed necessary literal conditions.
 
 ## Phase 3M · Public comparison
 

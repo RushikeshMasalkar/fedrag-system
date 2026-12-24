@@ -45,7 +45,7 @@ def summarize_rule(rows, planned):
             if planned
             else None
         )
-    if rows and rows[0]["arm"] == "N1":
+    if rows and rows[0]["arm"] in ("N1", "O0", "O1"):
         result.update(
             accepted_two_sites=sum(r["distinct_sites"] >= 2 for r in answered),
             incorrect_accepted=total(answered, "wrong_composition"),
@@ -58,10 +58,10 @@ def summarize_rule(rows, planned):
     return result
 
 
-def compare(scores, n):
+def compare(scores, n, rules=(("N0_H4", "strict"), ("N1", "compose"))):
     left, right = [
         {r["question"]: r for r in scores if r["arm"] == arm and r["policy"] == policy}
-        for arm, policy in (("N0_H4", "strict"), ("N1", "compose"))
+        for arm, policy in rules
     ]
     pairs = []
     for j in range(n):

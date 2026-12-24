@@ -125,6 +125,12 @@ def shape(plan, facts):
 
 def approve(q, plan, site, store, shown, extraction):
     """Local only. Every dynamic string goes through the guard before serialization."""
+    check_local(q, plan, site, store, shown, extraction)
+    return _serialize(q, plan, site, extraction.facts)
+
+
+def check_local(q, plan, site, store, shown, extraction, *, quotes=None):
+    """All shared checks. This function never releases a packet."""
     validate(q, plan)
     facts = extraction.facts
     shape(plan, facts)
@@ -165,8 +171,17 @@ def approve(q, plan, site, store, shown, extraction):
             raise EgressRejection(EgressReason.CITATION_OWNERSHIP_FAILURE)
         subject = plan.left if f.slot == "A" else f.join or plan.right
         predicate = plan.relation_a if f.slot == "A" else plan.relation_b
+        if quotes is not None:
+            predicate = quotes[f.slot]
         text = row["text"]
-        positions = [span(x, text) for x in (subject, predicate, f.value)]
+        positions = []
+        for stage, part in zip(
+            ("subject", "relation", "value"), (subject, predicate, f.value), strict=True
+        ):
+            try:
+                positions.append(span(part, text))
+            except ValueError as exc:
+                raise SpanFailure(stage, str(exc)) from None
         disjoint(positions)
         # A substring of a signed/decimal magnitude is not a comparable value.
         if plan.operation != "bridge" and plan.kind != "text":
@@ -181,6 +196,15 @@ def approve(q, plan, site, store, shown, extraction):
         end = max(b for a, b in positions)
         if len(words(text[start:end])) > 40:
             raise ValueError("span window")
+
+
+class SpanFailure(ValueError):
+    def __init__(self, stage, message):
+        super().__init__(message)
+        self.stage = stage
+
+
+def _serialize(q, plan, site, facts):
     return (
         Receipt(
             protocol=PROTOCOL,

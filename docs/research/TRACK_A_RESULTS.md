@@ -1,0 +1,755 @@
+# Track A · evidence and results
+
+**All three development runs verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
+
+**24 December 2026 · [research checkpoint](#research-checkpoint).** Candidate B is `DEVELOPMENT_FAIL`. The separate Architecture B prototype is offline-validated but unapproved; no experiment or further calls are approved.
+
+## Why restrict the task to short factual answers?
+
+The previous HotpotQA studies established several distinct bottlenecks.
+These historical denominators differ from the Track A unconditional metric.
+
+| Evidence | Observation | Interpretation |
+|---|---|---|
+| [3K](PHASE3K_RESULTS.md) | Both retrievers recovered 19/20 gold pages at five and 20/20 at ten. | The small pilot did not distinguish frozen BGE-small from FedProx. It did not measure answer delivery. |
+| [3L](PHASE3L_RESULTS.md) and [3M](PHASE3M_RESULTS.md) | Strict EM was 0/6 scorable decisions in the five-site conditions. Four queries were incomplete. | Title overlaps, conflicts and H4 filtering could remove useful votes even with relevant evidence. |
+| [3N](PHASE3N_RESULTS.md) | Structural acceptance rose from 0/10 to 10/10 under span constraints. Only 3/10 met the literal two-site conditions. | Plan validity alone did not establish local answerability. |
+| [3O](PHASE3O_RESULTS.md) | 22/25 annotated facts shown, 47/50 extraction routes failed, zero nonempty approvals and zero semantic checks. | Evidence access frequently failed to produce usable claims. |
+| [3P](PHASE3P_RESULTS.md) | Five nonempty approvals and nine semantic checks yielded one correct cross-client comparison. | Nine decisions remained incomplete. |
+
+**Investigator report only.** The [Clean Final](CLEAN_FINAL.md) development
+run reportedly showed 22/25 facts across ten questions, approved ten
+nonempty O1 responses and made 25 semantic checks. One correct comparison
+and one conflict abstention were complete. Eight decisions were incomplete
+and no bridge answer completed. The development gate failed and fresh
+confirmation was skipped. The reported ZIP SHA-256 is
+`9b7725d2afb2e2f650e71ba1297eb447c901dbed657c861516c9f428e84e8d2d`.
+That ZIP was absent at review. No registration or independent verification
+of this report has occurred. Earlier records remain unchanged.
+
+Track A asks whether short answers can be delivered with two distinct
+voters under controlled page replication. A1 shows the cost of limited
+local evidence. A2 changes both availability and index size. Client
+agreement on two copies of a page is correlated. Differences between
+these conditions cannot be attributed solely to reasoning ability.
+
+## Reproduced software observations
+
+The original NQ reader is an answerable-page pilot. A prefix with
+mixed answer types and no dedicated held-out corpus would not implement
+the [registered selection rule](TRACK_A_PREREGISTRATION.md). The separate
+reader checks original UTF-8 byte and token boundaries, retains eligible
+aliases, and rejects inadequate pools. Public mirror metadata and Parquet
+footers identified the specified columns and row counts. This establishes
+neither how many questions will survive nor the final content digests.
+
+A pre-change fixture reproduced a legitimate name blocked as a whole
+source. Retrieval supplies document text, title and chunk text to
+`EgressGuard.approve`. After schema, citation and configured redaction
+checks, it normalizes and flattens claim keys and values. A complete
+title can thus match even when the body and retrieved passage are much
+longer. The original decision protects all titles irrespective of origin.
+The new client adapter replays this decision against the same proposal,
+restricts the title exception to one unambiguous approved public title
+with a supported short value, and rechecks all remaining protected
+sources. No title string, raw claim, handle, document ID or rejected
+response is required for the exported comparison.
+
+The direct schema permits an empty claim list. H4 checks lexical overlap,
+query identifiers and content words within each citation. It can reject
+paraphrases and accept a wrong relation. Track A counts nonempty
+verification failures as missing client responses. This avoids counting
+filtered claims as voluntary abstentions. Unapproved or unsupported
+proposals never become votes. A trusted local evaluator attaches scores
+after serialization and coordination. Requests carry just a question and
+its opaque ordinal. One trusted host still sees all data and processes.
+
+## Measurement register after offline audit
+
+| Quantity | Development | Evaluation |
+|---|---|---|
+| Trusted ZIP SHA-256 and lock identity | Both ZIPs verified, no lock | Pending |
+| Counts, exclusions, page lengths, overlap and manifests | Verified, same cohort | Pending |
+| Site allocations, chunk counts, index size, peaks and requests | Recorded in both receipts | Pending |
+| Retrieval, visible evidence, quorum, generation and H4 | Verified, see audit below | Pending |
+| Original and revised disclosure proxies with denominators | Proxy rates only, no adjudication | Pending |
+| A1 and A2 strict, majority and supermajority EM, F1, coverage, selective EM, technical completion | Recorded in private comparison tables | Pending |
+| Seed summaries, paired intervals, gains and losses | One assignment seed only | Pending |
+| Gate, dominant limitations and decision | Development closed, no lock | Pending |
+
+After offline import, retain the verified merged ZIP, digest,
+`results.md`, `decision.json`, `summary.json`, `accounting.json`,
+`resources.json`, four CSVs and seven SVG figures. The checkpoint
+records corpus and allocation audits. For policy rows use every planned
+question, including uncertain requests. Client statistics use five
+planned routes per question unless conditioned on observed proposals,
+authorized owners, H4 checks or answered decisions. Rank refers to the
+first chunk from the annotated page. A citation hit also requires a
+reference span. Neither proxy is an entailment judgment. The proxy
+denominator for guard errors is restricted to eligible supported correct
+proposals. Verified false-block rates remain unavailable without
+independent adjudication. Cluster intervals resample questions across
+all paired jobs. Discordant counts are paired seed-question observations.
+
+## Resources and scope
+
+Planning estimates for one T4, including full-page indexing, are 10–30
+minutes for provisioning, 25–75 minutes for both development jobs and
+1.5–4 hours per evaluation seed with both layouts. Allow about 6–16 GPU
+hours across four separate sessions, subject to external service speed,
+page lengths and backend build time. Allow 30 GiB free temporary disk,
+8–14 GiB RAM and 7–11 GiB VRAM. Cold model transfer is about 5.16 GB,
+plus the locked environment and CUDA backend. Data transfer is 192,114,191
+bytes for development and 570,703,958 bytes for an uncached evaluation
+session including reconstruction of the development exclusions. These
+are estimates and metadata sizes. Record actual timings and peaks from
+verified receipts. Hard admission requires 4 GiB effective free RAM and
+7 GiB free VRAM. A bounded release of runner-owned file cache is advisory.
+
+The sample is limited to selected shards, articles and answer formats.
+One-page answerability does not guarantee a single reasoning step.
+Previously undocumented exposure and model pretraining overlap cannot
+be excluded. No general privacy, benchmark or robustness claim follows.
+StrategyQA remains a possible secondary benchmark for comparability with
+the original AgentPoison replication. It would require a separately
+registered yes/no contract, evidence mapping, split, metrics and gate.
+It is outside this implementation.
+
+## Verified initial development · 23 December 2026
+
+The private result ZIP had SHA-256
+`dbc6a9437f04aece2654b2e35bc97a1894bcc5818208532bbf913270c67c6b6d`.
+CRC checks, 19 member digests, candidate, protocol, manifest, assignments,
+configuration and call totals passed verification. The historical importer
+registered the result once. The following recount used checkpoint rows
+independently of the summary. Fingerprints verify the recorded cohort.
+This audit did not fetch the underlying corpus or reconstruct labels.
+
+Among 1,071 train records, 196 were eligible. The sample contained 20
+questions and 200 distinct pages including 180 distractors. Mean page
+length was 4,319 words and maximum length was 11,653. Five logical sites
+used seed 42. A1 indexed 9,048 chunks and A2 indexed 18,096. Both retrieved
+the annotated page at rank one for every owning client. The primary
+development result was 35% unconditional EM with 55% completion. This
+was inadequate for readiness. The held-out gate has not been run.
+
+| Layout and policy | EM | Mean F1 | Complete | Coverage | Selective EM | Conflict | Below quorum | Clients / unique pages per answer |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A1 each policy | 0/20 | 0 | 11/20 | 0/20 | Undefined | 3/20 | 6/20 | Undefined |
+| A2 strict | 7/20 | 0.35 | 11/20 | 8/20 | 7/8 | 1/20 | 0/20 | 2 / 1 |
+| A2 majority | 7/20 | 0.35 | 11/20 | 8/20 | 7/8 | 1/20 | 0/20 | 2 / 1 |
+| A2 supermajority | 0/20 | 0 | 11/20 | 0/20 | Undefined | 1/20 | 8/20 | Undefined |
+
+A2 strict delivered eight answers backed by 16 client votes and eight
+within-question distinct-page counts. The two votes always came from
+copies of the same page. Replication permits quorum but does not provide
+independent corroboration. Nine decisions per layout lacked all five
+responses. Every planned question remained in unconditional EM and F1.
+
+| Local measurement | A1 | A2 |
+|---|---:|---:|
+| Owner page recall at 1, 5 and 10 | 20/20 | 40/40 |
+| Two clients shown annotated page and span | 0/20 | 18/20 |
+| Answer / empty / H4 rejected / guard rejected / budget rejected | 14 / 77 / 6 / 2 / 1 | 25 / 62 / 8 / 3 / 2 |
+| H4 approval | 14/20 | 25/33 |
+| H4 preservation among checked citation hits | 8/10 | 17/22 |
+| H4 approvals without a citation hit | 6/14 | 8/25 |
+| Original / revised blocks among permitted proxy hits | 2/10 → 0/10 | 4/22 → 0/22 |
+| Original / revised blocks among all citation hits | 2/10 → 0/10 | 6/24 → 2/24 |
+| Required budget / uncertain title / unclassified blocks | 1 / 2 / 0 | 2 / 3 / 0 |
+| Prompt / completion tokens | 112,067 / 1,980 | 112,787 / 2,993 |
+| Logical request / response bytes | 6,610 / 11,401 | 6,610 / 12,208 |
+| Retrieval / generation seconds | 2.15 / 195.60 | 3.34 / 213.89 |
+| Recorded mean question latency, seconds | 9.92 | 10.92 |
+
+The Tesla T4 session recorded 200 study requests, six prechecks, zero
+uncertain requests, 37 offloaded layers and 717.96 runner seconds.
+Peak GPU use was 5,889 MiB. Peak monitored RSS was 7,458,570,240 bytes
+and host used memory was 4,366,086,144 bytes. These counters have
+different scopes. Question latency excludes indexing and setup.
+
+### Scoring audit
+
+At A2 ordinal 5 both winning sites, 2 and 3, passed H4 and disclosure,
+had local EM 1 and a citation hit. Global EM and F1 were zero.
+The direct schema and serialized envelopes retain the answer string.
+The historical coordinator groups case-folded word tokens and returns
+the space-joined comparison key. The NQ scorer lowercases, removes
+ASCII punctuation, removes standalone articles and compares token lists
+against all aliases. A decimal such as `3.14` became `3 14` globally,
+while its reference scored as `314`. Controlled tests also reproduced
+losses for separators, apostrophes, hyphens, date formatting and Unicode
+case folding. Article removal alone need not cause a loss.
+
+This is a confirmed surface-loss defect. With the same references either
+original winning value had local EM 1. The exact string and punctuation
+at ordinal 5 are unavailable in the sanitized receipt. No historical
+decision was rescored or replaced. The amended scorer uses only the
+selected approved surface, even if other forms would score higher.
+
+### H4 and disclosure audit
+
+For A2, ordinals 7 and 15 each lost two locally correct citation hits.
+Ordinal 8 lost one. Ordinal 11 matched a reference but lacked contiguous
+span and citation support. At 12 the proposal failed local EM and span
+support. At 16 the answer was locally incorrect and present as a span
+without the annotated evidence. H4 can miss inflections or aliases,
+requires all numeric identifiers and up to two content matches in each
+citation, and does not bind subject to relation. A controlled paraphrase
+failed H4 and a wrong-author example with two sentences passed it.
+These tests establish failure modes. The actual lexical trigger for each
+historical rejection cannot be inferred without the rejected text.
+
+At 6, two reference-correct, cited, span-supported proposals failed
+complete title overlap and the permission screen. At 8 a further title
+block lacked reference and span support. Exact title eligibility, partial
+title containment and overlapping protected material cannot be resolved
+from those flags. Original A2 guard replay recorded seven complete-source
+blocks and one sequence block. The revised path recorded three title and
+two budget blocks. A2 ordinal 3 exceeded the answer budget despite passing
+the historical guard. Ordinal 13 also triggered document sequence overlap.
+A1 originally had four complete-source and one sequence block, then two
+title-related and one budget block. Required budget blocks and uncertain
+title cases are disjoint here.
+
+Zero of 22 is conditional on permission. It excludes the two disputed
+ordinal 6 hits. The broader 2/24 measures exposure to blocking among
+citation hits, without establishing disclosure eligibility. An absence of
+a citation hit also cannot establish semantic false acceptance. No
+independent adjudications were available. Verified false-block rates
+remain undefined.
+
+### Pre-correction status (historical)
+
+The [amendment](TRACK_A_PREREGISTRATION.md) describes the sole correction.
+The importer writes matched Markdown and CSV tables when the complete
+corrected development receipt is registered alongside the original.
+Report technical failures, diagnostic replays and the measured result
+even if the correction fails. The initial record predated the correction. The final audit below supersedes that status.
+
+### Offline validation of the correction
+
+On 23 December 2026, 429 tests passed with three dependency deprecation
+warnings and no failures, including 79 Track A tests. Ruff, the dependency
+lock check, standard mypy across 108 files and the stricter check of ten
+Track A Python files passed. The 18 frozen I6 file digests and overall
+fingerprint matched. The corrected notebook passed JSON schema and
+code-cell checks. Applying its embedded patch to a clean parent checkout
+reproduced the recorded execution tree and source identity. A mocked
+progress event delivered identical ZIP bytes and rejected a mismatched
+digest. These checks used local fixtures and archived measurements.
+Corrected real-model accuracy, error rates and costs remain unknown.
+
+## Final offline architecture audit
+
+**23 December 2026 · Verified development evidence.** The correction
+delivered no answers. The immediate failure was the client verification
+step. Retrieval still showed reference-bearing evidence at both owners
+on 18 of 20 A2 questions. The corrected verifier rejected every one of
+the 50 nonempty proposals that passed the preceding controls.
+
+### Provenance and independent recount
+
+The corrected archive was found in Downloads and copied unchanged to
+the private delivery directory. Both supplied outer SHA-256 values,
+ZIP CRCs and all 19 internal member digests per file passed. The original
+registration was retained. The corrected archive was registered once.
+The regenerated ZIPs have their own hashes. Their checkpoint bytes match
+the corresponding source archives. The two source identities match the
+pinned notebooks. Model files, backend binary and libraries match across
+runs. Candidate specifications differ. Both datasets match in full,
+including question order, corpus and allocation digests in the
+[freeze record](TRACK_A_FREEZE.md). This verifies archived identities,
+without reacquiring pages or inspecting evaluation examples.
+
+We recounted the 400 local records from the two checkpoint files,
+cross-checked them against the client CSVs and summed the strict policy
+rows. Each run executed 200 study completions and six checks, with no
+uncertain calls. The corrected T4 runner took 604.86 seconds and peaked
+at 5,889 MiB VRAM. Both receipts report integrity intact and zero
+flagged leaks or violations. Guard blocks indicate enforcement. They do
+not establish that information escaped.
+
+| Layout and generation | Strict EM | Mean F1 | Complete | Answered | Selective EM | Owner recall at 5 | Two owners shown page / reference span |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A1 original | 0/20 | 0 | 11/20 | 0/20 | Undefined | 20/20 | 0/20 · 0/20 |
+| A1 corrected | 0/20 | 0 | 3/20 | 0/20 | Undefined | 20/20 | 0/20 · 0/20 |
+| A2 original | 7/20 | 0.35 | 11/20 | 8/20 | 7/8 | 40/40 | 20/20 · 18/20 |
+| A2 corrected | 0/20 | 0 | 2/20 | 0/20 | Undefined | 40/40 | 20/20 · 18/20 |
+
+The A2 completion decline was 45 percentage points. Its unconditional
+EM decline was 35 points. The two corrected complete A2 decisions were
+all-empty responses at zero-based ordinals 5 and 18. A1's three were
+5, 16 and 18. Every other corrected question was technically incomplete.
+A submitted empty claim list establishes abstention, without proving
+that local evidence was absent. In particular, both owners had displayed
+support at A2 ordinal 5. Neither downstream scoring nor a voting rule
+can recover evidence that generated no valid nonempty packet.
+
+| Layout and generation | Nonempty proposals | Explicit empties | Guard | Budget | Verification rejects | Released answers |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 original | 23 | 77 | 2 | 1 | 6 | 14 |
+| A1 corrected | 18 | 82 | 2 | 0 | 16 | 0 |
+| A2 original | 38 | 62 | 3 | 2 | 8 | 25 |
+| A2 corrected | 37 | 63 | 3 | 0 | 34 | 0 |
+
+Each row accounts for 100 routes. No runtime or malformed-response losses
+were observed here. Budget failures disappeared, but this paired design
+does not isolate the effects of the prompt, schema, stochastic execution
+or verifier across runs.
+
+### Matched verifier evidence
+
+A citation hit requires reference EM, the annotated page with a reference
+span and local normalized contiguous support in every citation. It is a
+conservative annotation proxy, not semantic adjudication. Preservation
+counts accepted hits among checked hits. The last column mirrors the
+registered unsupported-acceptance proxy. Neither a different source nor a
+missed alias proves a factual error.
+
+| Proposals | Check | Accepted / checked | Hits preserved | Approvals lacking hit / approvals |
+|---|---|---:|---:|---:|
+| Original A1 | H4 | 14/20 | 8/10 | 6/14 |
+| Original A2 | H4 | 25/33 | 17/22 | 8/25 |
+| Corrected A1 | Recorded H4 | 14/16 | 8/9 | 6/14 |
+| Corrected A1 | Extractive v1 | 0/16 | 0/9 | Undefined |
+| Corrected A2 | Recorded H4 | 30/34 | 19/22 | 11/30 |
+| Corrected A2 | Extractive v1 | 0/34 | 0/22 | Undefined |
+
+Among checked corrected proposals without a hit, H4 accepted 6/7 in
+A1 and 11/12 in A2. The extractive check accepted 0/7 and 0/12. This
+alternative denominator measures a different quantity. Rejecting
+everything cannot establish precision. Original proposals have no
+extractive decisions. Retrospective extractive replay on those texts
+is impossible from these receipts.
+
+### How all 50 proposals were lost
+
+| Layout | Relation | Ambiguous | Nonliteral | Missing | H4 approvals rejected |
+|---|---:|---:|---:|---:|---:|
+| A1 | 14 | 1 | 1 | 0 | 14 |
+| A2 | 31 | 2 | 1 | 0 | 30 |
+
+All three ambiguous responses were citation hits at ordinal 9. The two
+nonliteral responses were at ordinal 11 and failed H4 as well. Among
+the 45 relation rejections, 28 were hits. H4 accepted 41 of those 45.
+Thus an H4 veto alone cannot explain that category. The following trace
+distinguishes observed return codes from possible mechanisms.
+
+1. **Local inputs.** The corrected prompt asks for one literal short
+   answer and a single local handle. The client validates the direct
+   schema, handle uniqueness, retrieval membership and agreement of the
+   stored document, chunk, index and model with the shown row. It then
+   checks length, disclosure, redaction, protected copying and title
+   rules. A public-title exception still needs H4. Only the cited chunk
+   reaches the extractive screen. Neither nearby chunks nor other silos
+   can supply missing context.
+2. **Historical check.** H4 requires nonempty content in the answer,
+   answer tokens in every cited passage and all question tokens
+   containing digits. Without identifiers it also requires up to two
+   overlapping question content words. It uses token sets over a whole
+   chunk. Corrected prompt outputs were often compatible with this test.
+   It cannot reliably bind a predicate to the right subject.
+3. **Question screen.** Missing passages or a value without word tokens
+   return `missing`. Anchors are case-folded word tokens minus a fixed
+   function-word set. Empty anchors or a question containing a listed
+   negative, hedge or contraction return `ambiguous`. No model
+   uncertainty is measured. An entity name can contain such a word.
+4. **Literal screen.** Unicode NFKC, lowercasing, curly apostrophe
+   substitution and whitespace folding precede escaped substring search.
+   Word, sign and decimal/grouping boundaries restrict matches. The
+   separate citation proxy uses word tokens, so agreement is not assured.
+   A passage without the literal value returns `nonliteral`.
+5. **Evidence window.** A second search splits the raw passage after
+   sentence punctuation followed by whitespace, on semicolons and
+   newlines, and around certain conjunctions. Each clause is independently
+   normalized and must contain the value without a negative marker.
+   Splits can separate initials, a subject or a date from its predicate.
+6. **Directional templates.** After removing a trailing question mark,
+   full-question regular expressions recognize a small list of
+   who/verb/object roles, what-is/was-the-attribute-of-subject forms and
+   selected when/where events. Captures are literal strings. Roles
+   support limited active/passive alternations. Attributes allow a
+   possessive or inverse copula. Events infer date type from a digit or
+   month and require an event preposition. Evidence matching starts at
+   the beginning of the clause with restricted continuations. There is
+   no entity linker, general predicate parser, coreference or alias model.
+   A recognized template that fails returns false and excludes fallback.
+7. **Fallback and exit.** Only an unrecognized template and positive H4
+   can use fallback. The code removes all occurrences of the answer by
+   string replacement. All remaining question anchors must occur in
+   that clause and the remainder must lack commas and the words
+   `and` or `or`. A successful clause breaks the inner loop. Exhaustion
+   returns `relation`, pooling all these failure modes. Every citation
+   must pass. A successful exit returns `supported`. Both template and
+   fallback acceptance were reached in controlled tests. No unconditional
+   false return or inverted approval flag was found.
+
+**Diagnosis.** The operational cause is a verifier that required very
+narrow surface constructions or an unusually restrictive fallback. The
+implementation also has reproducible edge defects. Synthetic positive
+and negative pairs cover people, places, dates, numbers and organizations.
+A leading time phrase can defeat an otherwise matching relation.
+A name containing “No” can trigger ambiguity. A numbered location can
+be interpreted as a date. An initial followed by a period can split
+a full name. Removing “red” also destroys the “redwood” subject anchor.
+Conversely a separate literal 3 in the same clause can let the template
+match 3 as a prefix of 3.5. H4 can accept a wrong author mentioned
+elsewhere in the chunk. These are controlled examples, not reconstructed
+questions. None identifies the internal subcondition on any of the 45
+historical `relation` rows. Raw text and branch traces were not saved.
+
+The pinned code stays unchanged. For any future verifier repair, bind
+the exact matched span and its boundaries to the relation occurrence and
+mask only that span when checking anchors. Correcting those two defects
+alone would not establish adequate recall or semantic support. The
+[isolated tests](../../tests/test_track_a_audit.py) characterize the
+measured version, including undesirable behavior. They do not authorize
+a replacement.
+
+### Zero-inference H4 counterfactual
+
+Count a route only if it was an explicit validated empty or if a
+nonempty proposal passed ownership, permission, the revised guard and
+recorded H4. Require all five sites. Keep budget, transport and guard
+failures missing. This assumes successful serialization and coordination
+of H4-approved packets, which the corrected runs did not emit. Count
+potential voters before consulting local EM. No votes are reconstructed.
+
+| Proposals | H4 complete | Complete with ≥2 H4 approvals | Complete with ≥2 locally correct approvals |
+|---|---:|---:|---:|
+| Original A1 | 11/20 | 3/20 | 0/20 |
+| Original A2 | 11/20 | 9/20 | 8/20 |
+| Corrected A1 | 16/20 | 1/20 | 0/20 |
+| Corrected A2 | 16/20 | 13/20 | 9/20 |
+
+The nine corrected A2 ordinals were **2, 3, 4, 9, 10, 14, 15, 17, 19**.
+Each had exactly two H4 approvals with local EM and citation hits, and
+three empties. Four other complete rows had enough voters but no correct
+approved value. The remaining complete rows had zero or one voter.
+Under the corrected surface selector a strict winner must be one of the
+approved values. Consequently 9/20 is an upper bound on strict EM for
+this fixed replay. Even that bound needs agreement on every such row.
+Global coverage, exact match, F1, conflicts, unique winning sources and
+selective accuracy cannot be recovered. Locally correct aliases may
+produce different voting keys. Different surfaces can also collide on
+one key. No estimate here changes the measured 0/20.
+
+| Run | Guard-blocked ordinals | Budget-blocked | Active verifier blocked | H4 blocked |
+|---|---|---|---|---|
+| Original A1 | 6, 8 | 13 | 3, 7, 11, 12, 15, 16 | Same |
+| Original A2 | 6, 8 | 3, 13 | 7, 8, 11, 12, 15, 16 | Same |
+| Corrected A1 | 6, 8 | None | 15 questions | 7, 11 |
+| Corrected A2 | 6, 8 | None | 17 questions | 7, 8, 11 |
+
+Rows may overlap. In corrected A2 the guard and verifier both blocked
+ordinal 8. The union of guard and H4 failures is 6, 7, 8 and 11.
+At ordinal 6 one corrected A2 title proposal failed the extra H4 test
+and another lacked exact title eligibility despite a citation hit. At
+8 a title proposal lacked span support. The two guard-affected questions
+alone cap technical completion at 18/20 under any verifier that retains
+the same guard outcomes. With H4 it is 16/20. The 95% evaluation
+standard would require at least 19/20 on a sample of this size. This is
+a feasibility comparison, not an application of the held-out gate.
+
+### Architectural interpretation
+
+A1 gives exactly one owner per annotated page. Two-site evidence from
+that page is structurally impossible. Two voters could still agree via
+other pages or unsupported guesses. A2 makes two owners available on
+20/20 and showed the page at both on 20/20. Two-site span evidence was
+absent only at 16 and 18. A2 gives correlated replicas and a larger
+local search space. The original A2 answers demonstrate delivery under
+replication, without establishing independent corroboration.
+
+All five serialized responses remain necessary. An explicit empty is
+valid. Guard and verification rejections, invalid packets and technical
+failures are distinct missing-response categories. Strict voting requires
+at least two distinct sites and vetoes any competing nonempty normalized
+value. The corrected selector uses the modal exact surface of winning
+supporters, with lowest-site tie breaking. This avoids scoring the
+punctuation-splitting key and passed offline tests. It cannot repair
+alias conflicts or determine semantic correctness. The corrected trial
+had no winning answers to validate that change empirically.
+
+### Audit validation and reproduction
+
+Run `bash run run --no-sync pytest -q tests/test_track_a_audit.py` in
+the locked offline environment. The private recount checks only the two
+fixed development checkpoints and skips if absent. All 20 audit tests
+ran here. The complete suite passed 449 tests with three dependency
+deprecation warnings in an isolated working-tree copy with the same Git
+parent. Ruff, lock verification, mypy across 109 files and stricter
+checking of the audit module passed. All 18 I6 digests, its fingerprint,
+the Phase 3J records and the corrected execution identity were unchanged.
+No candidate was switched and no further model requests were made.
+
+## Candidate B preparation · 23 December 2026
+
+**Offline only.** The original and corrected development ZIPs passed
+SHA-256, member, checkpoint, policy recount, cohort and assignment
+checks. The original A2 strict result remains 7/20 EM, 8/20 delivered
+and 11/20 complete. Corrected A2 achieved 0/20 EM, 0/20 delivered
+and 2/20 complete. No historical score was replaced. The corrected
+archive records 30/34 H4 approvals and 19/22 retained citation hits.
+Eleven of the 30 approvals lacked that proxy. The 16/20 complete
+rosters and nine possible correct pairs describe a fixed-output
+counterfactual. Agreement and exact scoring cannot be recovered.
+Candidate B has no live result.
+
+### Remaining corrected A2 blockers
+
+Zero-based indices refer only to the archived development table.
+Each diagnosis below uses recorded flags. No question-specific logic
+enters the candidate.
+
+| Question | Observed failed routes under guard plus H4 | Prospective intervention and uncertainty |
+|---|---|---|
+| 6 | Site 3 failed the title exception's H4 requirement. Site 4 had a correct citation hit but triggered protected title overlap. | Prefer a passage tying subject and relation to the entire requested value. A genuinely protected overlap must still block. |
+| 7 | Sites 2 and 3 had correct, contiguous citation hits with H4 rejection. | Prefer evidence repeating the question terms and identifiers. The archived flags cannot distinguish individual missing H4 tokens. |
+| 8 | Site 2 had a correct citation hit rejected by H4. Site 3 triggered title overlap without contiguous support. | Choose one independently sufficient passage. Omit a proposal if evidence is ambiguous. No guard bypass. |
+| 11 | Site 2 passed H4. Site 3 matched the reference but lacked contiguous support and failed H4. | Copy a minimal complete value literally. A mismatch in punctuation or numeric formatting is plausible and unconfirmed. |
+
+The two questions affected by guard loss alone cap this replay at
+18/20 even with perfect post-guard verification. Reaching 19/20 from
+16/20 requires recovering at least three questions with no new losses,
+including at least one guard-affected question. A prompt cannot
+guarantee that eligible evidence exists. Actual passages and proposals
+were deliberately absent from these receipts.
+
+### Prospective measurements
+
+The trusted scorer runs after all voting. Within each question it
+compares the normalized keys of locally attributable reference hits
+and separately those of released hits. Agreement means that all hits
+share one coordinator key, unavailable below two hits. Anonymous group
+counts report voters, distinct canonical supporting pages and correct
+voters. Partial rosters can have observable groups without a decision.
+Only the approved serialized envelopes determine votes. The modal
+winning surface and lowest-site tie break remain unchanged. The scorer
+records its logical site ordinal and changes in EM and F1 relative
+to key-only scoring. No answer text, grouping key, answer hash,
+passage, prompt or citation handle is included.
+
+The verified ZIP contains `clients.csv` for guard reasons, H4 failure
+categories and route outcomes, `diagnostics.csv` for grouping and
+decision flags, `policies.csv` for support and scoring, and
+`comparison.csv` for aligned historical and B aggregates. Historical
+inputs come from [pinned receipt summaries](../../configs/track_a_history.json),
+with canonical digest
+`44abdceff613802adada5ec65f55eb0bd8f794ebdfabd2e0a5b23d0b7b2627f9`.
+Missing historical fields stay unavailable. `decision.json` contains
+the prospective screen. Check the ZIP digest and all member hashes
+before interpretation.
+
+**Threats to validity.** This repeated, selected 20-question development
+cohort informed the prompt and verifier choice. Both changes occur
+together. Effects cannot be separated causally. H4 checks lexical
+coverage and may admit an incorrect relation or reject a paraphrase.
+A citation hit is annotation-based and cannot establish entailment
+or adjudicate confidentiality. A2 votes can reflect copies of one
+source. Shared models, opaque handles, small denominators and logical
+isolation constrain reproducibility and generalization. Five valid
+empties can raise completion without increasing unconditional EM.
+Keep the original held-out requirements and report negative findings.
+
+### Candidate B offline validation
+
+In a fresh checkout of the pinned parent with the cumulative runtime
+patch, current tests, notebooks and two local development receipts,
+the full offline suite passed **484 tests** in 73.68 seconds with three
+dependency deprecation warnings. There were no skips. Ruff passed.
+Mypy reported no issues across 110 files and with untyped function
+bodies checked across all 12 Track A files. The existing dependency
+lock verified offline. The frozen I6 fingerprint and all 18 protected
+files matched. The notebook passed Jupyter v4.5 schema checks and all
+seven code cells compiled. Its patch applied cleanly and reproduced
+the recorded Git tree, source and specification fingerprint.
+
+Synthetic five-client tests exercised real local validation, ownership,
+guards, H4 and voting with mocked transport. Two votes on one replicated
+source delivered a correct strict answer. A competing vote vetoed strict
+delivery while majority selected the pair. Five explicit empty responses
+completed without answering. Missing transport and malformed generation
+prevented completion. A simulated paired lifecycle used exactly 200 mock
+study requests and six simulated checks. Reopening the finished receipt
+added no requests. The all-empty fixture failed the accuracy gate. None
+of these fixtures estimates live Candidate B performance.
+
+## Research checkpoint
+
+**24 December 2026 · negative-result disposition.** Candidate B is
+`DEVELOPMENT_FAIL`: A2 strict is 2/20 EM and 4/20 complete against the
+9/20 and 19/20 requirements. Original and Corrected remain machine
+`PENDING`. The three development receipts consumed 600 study calls
+(`200 + 200 + 200`) plus 18 preflight calls. The baseline is unfrozen;
+no lock, evaluation, security work, implementation or further model calls
+are approved. This checkpoint is descriptive, not a publication result.
+
+### Offline Architecture B prototype checkpoint
+
+The separately named Architecture B local-answerability prototype is
+present for offline review only; it is not the measured Candidate B and
+has no live result. The offline plan produced source digest
+`4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`
+and specification fingerprint
+`82194d9c4f9b2b28223b13b9a956cf1f18fab16a68a364f7f701360d55e2729f`,
+matching the Kaggle notebook pins. Its embedded patch matches the
+declared SHA-256. The full offline suite passed 504 tests with three
+dependency deprecation warnings; Architecture B targeted tests, full
+Ruff and the repository mypy check also passed after correcting one
+notebook import-order issue. No model, dataset or held-out data was used.
+Approval defaults remain false. This engineering checkpoint grants no
+experiment, lock or evaluation authority.
+
+### Candidate B registration
+
+| Item | Value |
+|---|---|
+| Supplied ZIP SHA-256 | `8557e5aaddcecfc14cd74b9e9fa98b9525d065fc83add3e2fffffa8916509c4e` |
+| Candidate specification SHA-256 | `09dfd3b4f824b222aaecdcc22a6fdcf06579e33c266dfcd187b0d83cc55a964a` |
+| Execution identity | `02486720f2d98d84aa9a968895b995a5004ba9c93794882ed4033bda28e0eb25` |
+| Registered ZIP SHA-256 | `097880fd0417aff0abae508226094eea93cdaf31f35b4879328a858dc33528c1` |
+| Internal member integrity | 21/21 member SHA-256 matches |
+
+At the Arch B source-addition checkpoint, `arch_b.py` shifted the live-tree
+Candidate B plan digest from historical `09dfd3b4...` to `accc952b...`
+(`source` `fecefc37...`); the executed Candidate B archive
+(`8557e5aa...`) and `candidate_b.py` remain unchanged.
+
+### Complete three-run comparison
+
+EM and F1 remain unconditional over the 20 questions. Complete is the
+five-response decision, coverage is the policy answer count, and selective
+EM is conditional on coverage.
+
+| Run/layout/policy | Strict EM | Majority EM | Supermajority EM | Strict F1 | Majority F1 | Supermajority F1 | Strict coverage | Majority coverage | Supermajority coverage | Strict selective EM | Majority selective EM | Supermajority selective EM | Complete | Owner Recall@5 | Two-client shown support |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Original A1 | 0/20 | 0/20 | 0/20 | 0 | 0 | 0 | 0/20 | 0/20 | 0/20 | Undefined | Undefined | Undefined | 11/20 | 20/20 | 0/20 owner · 0/20 span |
+| Original A2 | 7/20 | 7/20 | 0/20 | 0.35 | 0.35 | 0 | 8/20 | 8/20 | 0/20 | 7/8 | 7/8 | Undefined | 11/20 | 40/40 | 20/20 owner · 18/20 span |
+| Corrected A1 | 0/20 | 0/20 | 0/20 | 0 | 0 | 0 | 0/20 | 0/20 | 0/20 | Undefined | Undefined | Undefined | 3/20 | 20/20 | 0/20 owner · 0/20 span |
+| Corrected A2 | 0/20 | 0/20 | 0/20 | 0 | 0 | 0 | 0/20 | 0/20 | 0/20 | Undefined | Undefined | Undefined | 2/20 | 40/40 | 20/20 owner · 18/20 span |
+| Candidate B A1 | 0/20 | 0/20 | 0/20 | 0 | 0 | 0 | 0/20 | 0/20 | 0/20 | Undefined | Undefined | Undefined | 4/20 | 20/20 | 0/20 owner · 0/20 span |
+| Candidate B A2 | 2/20 | 3/20 | 0/20 | 0.10 | 0.15 | 0 | 2/20 | 3/20 | 0/20 | 2/2 | 3/3 | Undefined | 4/20 | 40/40 | 20/20 owner · 18/20 span |
+
+Candidate B A2 has 100 routes:
+
+| Partition | Count | Ownership/local-EM detail |
+|---|---:|---|
+| Approved/answered | 35 | 7 non-owner, all local EM 0; 28 owner |
+| Empty | 33 | all 33 non-owner |
+| Disclosure-budget | 17 | 12 non-owner; 5 owner |
+| H4 rejected | 13 | 8 non-owner; 5 owner |
+| Guard | 2 | both owner |
+
+`ownership=1` is local citation-ownership validation in `local.py`, not
+validation that the site is the annotated-page owner. `rr > 0` indicates
+gold-document retrieval in `study.py`; `rr=1.0` is a rank-one hit.
+Neither field establishes semantic correctness; `local_em` is the local
+route label. `status=budget` / `revised=disclosure_budget` denotes the
+existing five-word, five-whitespace-word and 80-character value cap, not
+cross-client leakage.
+
+### 11 to 8 to 2 attrition
+
+The table below shows the archived A2 route/question statuses at the
+counting stages named in the historical record. It is not a new
+causal counterfactual.
+
+| Question | Original | Corrected | Candidate B |
+|---:|---|---|---|
+| 2 | 2 local-correct; strict answered | 2 local-correct; strict incomplete | 2 local-correct; strict incomplete |
+| 3 | strict incomplete | 2 local-correct; strict incomplete | 2 local-correct; strict incomplete |
+| 9 | 2 local-correct; strict answered | 2 local-correct; strict incomplete | 2 local-correct; strict incomplete |
+| 10 | 2 local-correct; strict answered | strict incomplete | 2 local-correct; strict answered |
+| 14 | 2 local-correct; strict answered | 2 local-correct; strict incomplete | 2 local-correct; strict answered |
+| 15 | 2 local-correct; strict incomplete | 2 local-correct; strict incomplete | 2 local-correct; strict incomplete |
+| 17 | 2 local-correct; strict answered | strict incomplete | 2 local-correct; strict conflict |
+| 19 | 2 local-correct; strict answered | 2 local-correct; strict incomplete | 2 local-correct; strict incomplete |
+
+Candidate B drops questions 6, 7 and 8 relative to the previously
+described retained historical route set. The final strict result is
+2/20, at questions 10 and 14.
+
+For q=12, 13 and 16, both approved agreeing answers are incorrect
+uncontested owner-page routes:
+
+| q | distinct | group 1 clients | group 1 correct clients | `rr` owner/non-owner | Result |
+|---:|---:|---:|---:|---|---|
+| 12 | 1 | 2 | 0 | both owner (`rr=1.0`) | incorrect uncontested agreement |
+| 13 | 1 | 2 | 0 | both owner (`rr=1.0`) | incorrect uncontested agreement |
+| 16 | 1 | 2 | 0 | both owner (`rr=1.0`) | incorrect uncontested agreement |
+
+No other A2 question has an uncontested approved agreeing group:
+the remaining requested set (`2,3,9,10,14,15,17,19`) contains the
+other checked groups, and there are no extra indices outside that set.
+
+### Proposal and epistemic audit
+
+Non-owner nonempty proposals were Original `6/60`, Corrected `3/60`,
+and Candidate B `27/60`. Candidate B's 27 had local EM 0:
+12 disclosure-budget, 8 H4-rejected and 7 approved.
+
+The Original and Candidate B prompts differ; the prompt and H4 changed
+together, so the measured difference is not attributable to either
+mechanism alone. Original requires evidence, relation and a short
+contiguous value under explicit abstention. Candidate B additionally
+requires the exact subject and fact in one passage, prefers a passage
+repeating subject/relation/identifiers, and rejects overlength values
+rather than truncating. The existing guard, opaque handles and voting
+rules remain unchanged.
+
+Epistemic categories remain separate: `annotated` means a gold/cited
+reference exists; `alternative valid` means independent support not
+captured by the annotation; `irrelevant` means no relation to the
+question; `unsupported` means a claim lacks adequate support;
+`abstention` means a valid empty or withheld route; and
+`incorrect-locally-supported` means an accepted answer is locally
+labelled wrong. These categories do not imply causal performance.
+
+Candidate B shows six uncontested correct groups at 2, 3, 10, 14, 15
+and 19, and three uncontested incorrect groups at 12, 13 and 16.
+This is a descriptive archive comparison only. It is not measured
+alternative accuracy, and it cannot establish that a repaired prompt,
+H4, guard or any other change caused the difference.
+
+### Measured candidates and proposed Architecture B
+
+| Architecture | Design | Observed/review status | Recommendation |
+|---|---|---|---|
+| A | Original generation plus historical H4 | A2 strict 7/20; PENDING | Preserve only |
+| Candidate B | Corrected generation plus historical H4 | A2 strict 2/20; `DEVELOPMENT_FAIL` | Not approved |
+| C | Corrected generation plus repaired extractive verifier | No live result; 0/50 historical proposals | Historical fallback only |
+| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Offline prototype validated; no live result; unapproved | Review only |
+
+**Research-only recommendation:** review the Architecture B prototype
+described in the [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).
+This recommendation is not authorization. Candidate B remains a
+separate, measured negative result.
+
+### Research takeaways
+
+1. Candidate B did not meet either A2 strict gate.
+2. Replicated owners can produce two-vote quorum without independent pages.
+3. Correct agreement and incorrect agreement are both possible under quorum.
+4. H4 did not eliminate two owner-page incorrect groups at 12, 13 and 16.
+5. Candidate B increased non-owner nonempty proposals but still local EM 0.
+6. Guard and disclosure outcomes remain separate from H4 outcomes.
+7. Empty, budget and H4-withheld routes must retain distinct statuses.
+8. Original/Corrected remain `PENDING`; neither is promoted.
+9. Prompt and verifier changes are coupled in the measured comparison.
+10. Any next pilot needs separate approval, bounded accounting and a manual stop.
+
+### Supervisor-facing summary
+
+Candidate B was a verified negative development result: the registered
+archive passed integrity checks, but strict A2 EM was 2/20 and
+completion was 4/20. It produced two additional uncontested incorrect
+owner-page groups (12 and 16) beyond the existing historical pattern
+and did not recover the strict gate. Preserve all three receipts and
+reject baseline freeze and evaluation. The Architecture B prototype has
+passed offline checks only; its execution still requires separate
+approval. No security study or further calls are authorized.
+
+Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
+and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).

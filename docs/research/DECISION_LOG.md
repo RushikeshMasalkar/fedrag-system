@@ -1,5 +1,9 @@
 # Research decisions
 
+## Track A · 23 December 2026
+
+Pause multi-hop work after the [reported Clean Final shortfall](TRACK_A_RESULTS.md). Test the [registered bounded single-hop protocol](TRACK_A_PREREGISTRATION.md) with disjoint pages as a reference and two copies as the primary configuration. Keep H4 and strict quorum, report support by source, count missing responses against unconditional delivery and require a manual candidate lock. [Freeze pending](TRACK_A_FREEZE.md).
+
 | Stage and motivation | Hypothesis and comparison | Observation and interpretation | Alternatives, limits and decision |
 |---|---|---|---|
 | [Integration](../VALIDATION_STATUS.md) stalled before generation | Separate CPU retrieval from sequential GPU inference and check five routes on T4 | Two Windows trials stopped before generation. Kaggle completed one five-client question. | Host resources differ. Keep staged execution and avoid throughput claims. |
@@ -73,3 +77,31 @@ comparison attributes and compatible units. Conservative lexical validation
 may exclude paraphrases. Invalid claims fail the envelope. Empty outputs
 remain valid abstentions. Keep the stricter same-packet replay separate
 from strict voting on complete answers.
+
+### Phase 3O · Matched local verification
+
+Retain the literal replay and compare evidence wording with one local
+batched judgment on shared proposals. Preserve all other checks. The
+[3N findings](PHASE3N_RESULTS.md) motivate this development test only.
+No retraining, freeze or performance claim.
+
+### Phase 3P · Bind known subjects at the site
+
+The [3O receipt](PHASE3O_RESULTS.md) cannot localize the 34 subject
+failures or compare verifiers. Remove regenerated fixed subjects and
+kind fields from the new proposal contract. Restrict row choices to
+budgeted evidence. Keep dynamic joins explicit and retain evidence
+wording, exact guards and full-roster composition. Separate empty
+sources and inherited failures. Require a mocked split-site proof
+through the real coordinator before a private pilot. Review nonempty
+approvals, actual verifier dispatch and scorable pairs before accuracy.
+
+### Lock one integrated clean evaluation
+
+The first real two-site comparison and missing bridge A approvals
+motivate a single local fact choice. Eliminate regenerated facts and
+optional second-slot failure. Retain both guard and full roster. Require
+semantic review for every selected O1 claim. Freeze the optional split
+before seeing development outcomes. Only preauthorization, verified
+disjointness and the [readiness gate](CLEAN_FINAL.md) permit confirmation.
+No follow-on experiment, tuning, publication or baseline freeze.

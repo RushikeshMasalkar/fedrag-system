@@ -1,5 +1,7 @@
 # Research index and evidence map
 
+**Current study** · [Track A protocol](TRACK_A_PREREGISTRATION.md) · [Historical evidence and pending measurements](TRACK_A_RESULTS.md) · [Reproduction and freeze](TRACK_A_FREEZE.md). The Clean Final negative result is investigator-reported pending the original receipt.
+
 Start with [progress](RESEARCH_PROGRESS.md), [chronology](RESEARCH_LOG.md),
 [decisions](DECISION_LOG.md) and the [experiment registry](EXPERIMENT_REGISTRY.md).
 
@@ -55,3 +57,19 @@ Live end-to-end pilot outcomes remain pending.
 [Phase 3M results](PHASE3M_RESULTS.md) · [F33–F35](FINDINGS.md)
 
 [Phase 3N prospective comparison](PHASE3N_PROTOCOL.md) · [Kaggle runbook](PHASE3N_KAGGLE.md) · [Metrics and bounds](METRIC_DEFINITIONS.md#phase-3n--complementary-facts)
+
+### Phase 3O · 22 December 2026
+
+Verified and registered [four separate 3N receipts](PHASE3N_RESULTS.md).
+[Matched verification protocol](PHASE3O_PROTOCOL.md) and
+[private runbook](PHASE3O_KAGGLE.md). [Partial 3O receipt](PHASE3O_RESULTS.md).
+
+### Phase 3P · Evidence-constrained row selection
+
+[Protocol and private runbook](PHASE3P_PROTOCOL.md). [Verified partial result](PHASE3P_RESULTS.md). One correct comparison, nine incomplete.
+
+### Clean final workflow
+
+[Supervisor summary, protocol, execution and offline import](CLEAN_FINAL.md).
+One notebook, development first and conditional disjoint confirmation.
+Live results pending. No reliability claim.

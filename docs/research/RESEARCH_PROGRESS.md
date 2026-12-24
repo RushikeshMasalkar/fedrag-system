@@ -82,3 +82,19 @@ original title blocks. The public comparison remains descriptive.
 and a separate two-link protocol. N1 requires distinct sites, allows one
 client per link, and replays two per link without extra calls. The 116-call
 ceiling includes checks. Live performance and feasibility are pending.
+
+### Phase 3O · 22 December 2026
+
+Verified and registered [four separate 3N receipts](PHASE3N_RESULTS.md).
+[Matched verification protocol](PHASE3O_PROTOCOL.md) and
+[private runbook](PHASE3O_KAGGLE.md). [Partial 3O receipt](PHASE3O_RESULTS.md).
+
+### Phase 3P · Evidence-constrained row selection
+
+[Protocol and private runbook](PHASE3P_PROTOCOL.md). [Verified partial result](PHASE3P_RESULTS.md). One correct comparison, nine incomplete.
+
+### Clean final workflow
+
+[Supervisor summary, protocol, execution and offline import](CLEAN_FINAL.md).
+One notebook, development first and conditional disjoint confirmation.
+Live results pending. No reliability claim.

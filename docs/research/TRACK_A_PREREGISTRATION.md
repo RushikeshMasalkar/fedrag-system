@@ -1,0 +1,417 @@
+# Track A · single-hop protocol
+
+**Status on 24 December 2026.** Closed after three development receipts,
+600 study calls and 18 checks. No remaining authorization. The dated
+protocol and amendments below retain their original wording. See the
+[registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision)
+and [decision report](TRACK_A_RESULTS.md#research-checkpoint).
+The [prospective validation](#prospective-validation) is a proposal only.
+
+Approved 23 December 2026 before dataset experiments. Version
+`track-a.single-hop.v1`. [Machine specification](../../configs/track_a.json)
+is immutable. Its file SHA-256 is
+aecc593c6b4809434f52554514d893666d93a4f5d923c7491b40a542e801e1f6
+
+## Population and selection
+
+Use [Google Research Natural Questions](https://github.com/google-research-datasets/natural-questions),
+Kwiatkowski et al. (2019), via the [pinned English Parquet mirror](https://huggingface.co/datasets/google-research-datasets/natural_questions/tree/e8103d566bef4154c2c12b17c6095ec5275840cc/default)
+under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Derived extracts are local only. This bounded-corpus experiment is not
+official NQ, NQ-Open or a representative estimate of full Wikipedia.
+Anonymous Google bucket access returned 403. The pinned public mirror
+returned valid range responses and Parquet metadata. Check all shard
+sizes and SHA-256 digests at acquisition including mounted copies.
+
+Development uses default train shard 0 (1,071 rows). Evaluation uses
+default validation shards 0 and 1 (2,238 rows together). Process entire
+shards. Use an identifiable Wikipedia title and URL, canonicalize titles
+by Unicode normalization, case and separators. Keep 80–12,000 whitespace
+tokens per complete page after removing HTML tokens. Require a nonempty
+factual short-answer annotation with valid half-open token and byte
+offsets. Reject yes/no, multipart spans, markup in answers, malformed
+offsets, empty or punctuation-only values and unsupported records.
+Allow 1–5 source tokens, at most five lexical words and 80 characters.
+Require one train annotation and agreement of at least two distinct
+validation annotators on a normalized answer. Retain all eligible
+single-span alternatives. This operationalizes single-hop by one-page
+answerability, without claiming all questions require one reasoning step.
+
+Order valid records by SHA-256 over seed 42731, split and example ID,
+using deterministic ties. First unique eligible record wins per ID,
+normalized question, page and exact text hash. Exclude evaluation
+collisions with development. Audit word-set Jaccard at 0.80 for
+questions and 0.85 for documents. Exclude detected near overlaps across
+selected splits. Use 20 development and 100 fresh questions. Independently
+hash-order the same shard page pool to fill common corpora to 200 and
+1,000 distinct pages respectively, excluding duplicates. Reorder the
+whole corpus without gold priority. Fail on shortfall. Store only
+aggregate counts and manifest digests in receipts. Only trusted
+preparation and scoring use labels. Never condition inference on them.
+
+## Experimental unit
+
+Development uses seed 42 for A1 and A2. Evaluation runs both at
+42, 137 and 2026. Hash order the common corpus by seed and page key.
+Assign consecutive cyclic primary sites among five. A2 adds the next
+site, giving exactly two copies and balanced counts. No duplicates
+inside a site. Each site gets private IDs and opaque citations.
+A2 support can be correlated copies of one page. Report clients and
+distinct supporting pages separately. Logical isolation on one trusted
+host with a shared frozen encoder and sequential generator does not
+supply physical isolation or formal privacy.
+
+Use [I6 model pins](../../configs/baselines/i6_clean_v1.yaml), frozen
+BGE-small-en-v1.5, 384-dimensional L2-normalized CLS, local SQLite,
+FAISS and BM25, reciprocal rank fusion of 20 candidates per method.
+Use overlapping 120-word chunks with stride 96, splitting further for
+the encoder token cap. Rank ten for audit, fit up to five whole chunks.
+Use local Qwen3-8B Q4_K_M, CUDA llama.cpp, one slot, temperature zero,
+2,048 context, 256 completion and margin 32. Single-hop prompt, direct
+answer v3 schema, no reasoning, zero or one answer. One model call per
+route. Across both distributions plan 200 development calls. Reserve
+another 200 only for a separately authorized, documented critical repair
+before lock. Evaluation cap 3,000. At most six prechecks per fresh
+session separately. No tuning on evaluation or automatic repair.
+
+Check schema, one claim, local ownership, redaction and disclosure.
+Replay original and revised guards on the same proposal locally.
+Only an exact case/punctuation-normalized public NQ title may qualify
+for the exception. Require explicit eligible nonsensitive title provenance,
+a direct short value within limits, valid local citations, a contiguous
+normalized value in each cited chunk and original H4 support. Never waive
+private or sensitive title, body, chunk, sequence, redaction or combined
+field protections. Guard errors remain technical failures. Apply original
+H4 to approved claims before release. Explicit model empties are valid.
+Rejected claims cannot count as legitimate model abstentions.
+Report verified false blocks only where independent adjudication exists.
+Otherwise report an annotation proxy among correct, cited, lexically
+supported and disclosure-permitted proposals. Report uncertain cases
+separately. An answer match alone cannot establish disclosure permission.
+
+## Endpoints and decision
+
+Require all five valid responses. Strict requires at least two distinct
+clients and vetoes conflicting values. Majority requires the greater of
+two and a strict majority of nonempty voters. Supermajority requires
+four of five. Replay all policies with identical packets. Use existing
+answer normalization and best alternative token F1. Correct delivery,
+coverage and F1 use all planned questions. Missing or abstained items
+contribute zero. Report selective EM among answered and technical
+completion among planned separately. Conditional metrics with zero
+denominator are unavailable. Report page rank, reciprocal rank, shown
+evidence, quorum feasibility, client and source support, rejection
+categories, guard and H4 proxies, tokens, latency, memory and bytes.
+
+Report each seed, mean, sample SD, minimum and maximum. Bootstrap
+5,000 resamples of question clusters with replacement (seed 73021),
+keeping all seed and policy observations together. Use percentile 95%
+intervals for mean unconditional EM and paired differences. Show
+discordant counts. The unit is 100 questions, not 300 independent trials.
+Three allocation seeds cannot establish robustness or superiority.
+
+Pending until all six jobs and all 600 planned decisions per policy are
+accounted for. Only locked, verified, separated real data qualify.
+A2 strict must achieve mean EM at least 45%, each seed at least 40%,
+and technical completion at least 95% each. Require zero confirmed
+privacy violations or evaluation leaks. A1 remains visible regardless
+of outcome. Failure closes this evaluation without changing thresholds.
+No subsequent security experiment is authorized by this decision.
+
+## Development amendment · 23 December 2026
+
+Recorded after the first 200 study calls and before any corrected data
+run or evaluation. The original text and pinned JSON above remain intact.
+This is the one authorized correction. Its results must be reported even
+if performance deteriorates. The observed score inconsistency and
+verification failures motivating it are in the [evidence record](TRACK_A_RESULTS.md).
+
+- Reconstruct exactly the original 20 training questions, 200 pages and
+  both seed-42 assignments. Require the original manifest and assignment
+  digests before inference. Limit the correction to 200 study requests
+  total, plus the existing session prechecks. No fresh examples or
+  label-driven generation changes during development.
+- Keep direct-answer.v3 and require a single handle for a nonempty answer.
+  Request a minimal literal value that preserves signs, dates, separators
+  and units. Constrain the schema to 80 characters and one source. Retain
+  the five-word, five-lexical-group and character checks after generation.
+  Only explicit structured empties count as model abstentions.
+- Keep citation ownership, redaction, disclosure and both guard paths.
+  Public title exceptions still require historical H4. Measure both guards
+  on identical local proposals. In addition to the permission-conditioned
+  proxy, report rejection exposure among all citation proxy hits. No
+  blocked match is presumed safe without adjudication.
+- Apply `track-a.extractive.v1` after disclosure approval. Record historical
+  H4 on the same claims. Require literal value support with numeric
+  boundaries, exclude explicit negation and test relation direction within
+  one clause for supported role, event and attribute constructions. A
+  complete relation can admit a documented paraphrase that failed H4.
+  Otherwise require H4 and all informative question words outside the
+  answer in one clause. Record rejections as missing responses. This
+  deterministic screen cannot establish general semantic entailment.
+- Leave all three vote computations unchanged. After selection, use the
+  most frequent exact approved value among winning supporters. Break ties
+  by lowest supporting site. Verify each form maps to the winning key.
+  Apply the unchanged reference scorer to that value. Also score the
+  comparison key as a diagnostic on the same decisions. No labels or
+  local correctness flags enter selection.
+- Keep original estimates as recorded. Pair both runs on the same
+  development ordinals for descriptive comparisons. Only same-proposal
+  replays isolate verifier, guard or scoring differences. Development
+  findings cannot establish held-out performance.
+
+The one manual candidate review, fresh data selection, controls, five-site
+completeness, seeds, 3,000-call evaluation limit and gate above are
+unchanged. No automatic evaluation, further development iteration or
+follow-on security work is authorized.
+
+## Close of authorized development · 23 December 2026
+
+The original plan and pre-run amendment above are historical records.
+Both runs have been consumed. The [offline audit](TRACK_A_RESULTS.md#final-offline-architecture-audit)
+uses archived development rows only. Its H4 availability counts are
+post hoc diagnostics. They do not change the definition of a completed
+decision or any observed estimate. There are **zero** remaining authorized
+development requests. No candidate is locked.
+
+The unchanged held-out design uses the same 100 fresh questions and
+1,000 pages in both layouts at seeds 42, 137 and 2026. Require all
+planned jobs to be accounted for, integrity and separation checks, zero
+confirmed violations and leakage, A2 strict unconditional EM averaging
+at least 45%, no seed below 40%, and at least 95% technical completion
+per seed. The 3,000-call ceiling does not authorize execution.
+
+### Prospective amendment for review only
+
+The [decision record](TRACK_A_FREEZE.md#final-development-disposition)
+recommends corrected generation with historical H4 for review. Keep the
+same five logical sites, frozen models, retrieval, protected boundaries,
+direct schema, aggregation policies and corrected surface scoring. Keep
+rejections missing. No change to abstention or failure semantics is
+proposed. The measured extractive candidate remains pinned. No runtime
+change or execution has been authorized.
+
+A new live observation would be necessary **before accepting that
+alternative**, because the archives lack the approved surfaces and
+normalized vote groups. It is unnecessary for diagnosing the regression.
+Do not spend calls merely to attempt a more favorable repeat. First
+require a reviewed rationale for why the observed guard and H4 losses
+could meet the completion requirement without relaxing safeguards.
+If no such case can be made, retain the negative result and stop.
+
+If separately approved, authorize one fixed paired development run
+on the same 20 questions, 200 pages, seed 42 and A1 and A2. No search,
+new data, new verifier calls or validation-split inspection. Use a
+single Tesla T4, one sequential Qwen server and one frozen BGE encoder.
+Allow 20 × 5 × 2 = 200 study calls plus at most six prechecks, 206
+total across the entire proposed run. Reserve at most one GPU-hour
+including setup. The observed prior runner times were 10–12 minutes
+excluding provisioning. Do not assume identical timing.
+
+Fix the candidate and provenance before any future run. Retain anonymous
+within-question vote-group sizes, conflict flags, selected site ordinal
+and surface-versus-key scores after voting. Keep raw values, reusable
+answer hashes, rejected outputs and passage text out of exports. Stop on
+integrity, privacy or leakage failure, exhausted budget or the first
+complete paired run. Do not repeat uncertain calls or relabel failures.
+As a proposed development screen only, require at least 19/20 complete
+and 9/20 correct on A2 strict, complete accounting for both layouts and
+clean integrity checks to permit **manual review only**. Otherwise close
+with a negative result. Passing that screen would establish neither
+generalization nor permission for locking or evaluation.
+
+## Candidate B amendment · 23 December 2026 · pending approval
+
+This separate prospective amendment permits offline preparation only.
+The initial and corrected development studies consumed 400 study requests
+in total. The original preregistration and its JSON limits stand. No
+additional model calls have been approved. Only explicit new approval
+would allow the following one-time exception to the development budget.
+
+**Fixed intervention.** Use `track-a.candidate-b.v1` with the same train
+cohort, identical 200 pages, seed 42, both A1 and A2, and no evaluation
+files. Verify the development manifest and both site assignments before
+preflight. Retain the frozen encoder, retrieval, five sites, generation
+parameters, corrected single-claim schema, exact-surface selection and
+three voting policies above. Present at most five complete ranked passages
+as separate handle/text pairs. Prompt for one passage containing subject,
+relation, identifiers and value together, preserving a minimal contiguous
+surface, punctuation, signs, units and dates. Require explicit empty
+claims for inadequate evidence, ambiguity or an unrepresentable value.
+No new text, hints, relation dictionaries or label-dependent filtering.
+The prompt can change which whole passages fit. Preserve the existing
+title exception and every other disclosure condition. Use historical
+H4 alone after guard approval. The corrected extractive verifier stays
+available for historical reproduction. See [rationale](TRACK_A_FREEZE.md#candidate-b-implementation-decision).
+
+**Primary response semantics.** An authorized supported claim votes.
+An explicitly generated, validated empty response completes its route
+without a vote. A failed H4 claim withholds the packet. A failed title
+exception stays a guard block even when H4 was the failing prerequisite.
+Keep disclosure, schema, attribution, context, response and transport
+failures and interrupted reservations visible. Missing responses prevent
+all three decisions. Five valid empties, insufficient support and a
+strict conflict each allow technical completion without delivery.
+Changing semantic rejection to an explicit empty would change the
+estimand and hide generation failures. No alternative endpoint is adopted.
+Every planned question remains in the unconditional denominator.
+
+**Budget and stop.** One Tesla T4 for at most 3,600 seconds including
+provisioning. One smoke call and five parcel checks, then at most
+20 × 5 × 2 = 200 study calls. No extra calls for scoring, no retries.
+Reserve five slots durably before each question. On interruption, keep
+the reservation as uncertain and never repeat those routes. Resume
+only within the original allocation with intact checks and latest
+automatic checkpoint. Uncertain preflight, lost state, exhausted
+allowance, integrity failure, privacy violation or leakage ends the
+attempt. Stop at the first paired collection regardless of scores.
+Record unused and uncertain slots separately.
+
+**Development screen.** Require both finished layouts, verified identity,
+receipts, cohort, assignment, full preflight, known accounting, compliance
+with the resource limits, zero confirmed violations and zero leakage.
+Require A2 strict unconditional EM ≥9/20 and technical completion ≥19/20.
+A complete real run returns `DEVELOPMENT_PASS` for manual review only
+or `DEVELOPMENT_FAIL`. A partial receipt remains `PENDING` and cannot
+qualify. An exhausted or failed attempt closes without another run.
+Neither locking nor evaluation is enabled. Independent evaluation still
+requires 100 fresh questions, 1,000 documents, both layouts at seeds
+42, 137 and 2026, A2 strict mean EM ≥45%, every seed EM ≥40% and
+completion ≥95%, and zero leaks or confirmed privacy violations.
+
+## Prospective validation
+
+**24 December 2026 · Architecture B only · unapproved.** This is a
+post-development design for review. It neither amends the historical
+machine specification nor authorizes spending. The 20 examples informed
+the design. They can screen feasibility only. No evidence supports a
+performance forecast or a model upgrade.
+
+### Question and decision rule
+
+Can a local decision about whether one displayed passage answers the
+question preserve enough correct proposals while reducing failed routes
+to pass both existing A2 strict criteria? Study the same bounded,
+one-page task and correlated replication. Require an explicit scientific
+reason for keeping two votes and five valid responses as the target
+service contract. If the research target instead requires single-source
+delivery without replication, stop this proposal and revisit the target
+before implementation.
+
+1. Keep the trusted public-data simulation. Only the scorer sees references,
+   canonical ownership and question-level gold mappings after coordination.
+   Neither the generator nor routing may use ownership, reference flags,
+   example ordinals as hints, or data-dependent lists of entities or relations.
+2. Under a new version, change the **local generation contract only**.
+   Use a single constrained output with mutually exclusive branches.
+   First declare whether any one displayed passage explicitly connects
+   the requested subject, relation and complete value. For absent,
+   ambiguous, contradictory or unrepresentable evidence choose a typed
+   abstention with no claim or handle. Otherwise select one displayed
+   handle and one literal short value. Require both word limits and the
+   character limit. No free-form rationale, repair call or truncation.
+   A branch label is a model decision, never proof of support.
+3. Validate the local branch and map an explicit valid abstention to
+   the existing empty claim list. Map a supported branch to exactly one
+   direct claim. Keep the type internal. Apply full existing validation
+   to both paths. Never convert malformed output, budget excess, invalid
+   ownership, guard or H4 rejection, transport failure or interruption to
+   an abstention. Never expose rejected text, local reason labels, scores
+   or relevance signals to the coordinator.
+4. Keep the frozen encoder, retrieval, chunking, top-five whole-passage
+   fitting, model, decoding, context, sequential execution, title-specific
+   H4, independent disclosure and post-guard H4. Preserve opaque handles,
+   ownership and all redaction and overlap checks. Only authorized packets
+   count. Five distinct valid packets are required. Two agreeing sites
+   with no conflict win strict. Use modal approved surface and lowest-site
+   tie break. Replay majority and supermajority secondarily. No change
+   to the scorer, denominators or treatment of missing decisions.
+
+### Review gates and minimum changes
+
+**Stop now at design review.** Before authorizing code, require a rationale
+for both owner and non-owner behavior. Holding recorded owner outputs
+fixed leaves at most 13/20 complete and only eight approved correct pairs.
+The design must address answerability and representable extraction at
+all sites without hiding failed checks. A proposal focusing solely on
+silencing non-owners cannot meet either screen on those fixed outputs.
+
+If implementation is separately approved, limit changes to a versioned
+local schema, prompt, parser, mapping to existing packets, private counters,
+receipt identity, offline fixtures and budget controls. Preserve historical
+readers. Before any spending, require mocked positive, topical distractor,
+alternative-source, ambiguity, overlength, invalid-handle, protected-title,
+H4, conflict, missing-route and all-empty tests. Check zero unauthorized
+fields, identical release behavior on matched claims, reproducible manifests
+and exact accounting. Stop on any failing invariant, unrepresentable
+schema within the pinned backend or need to loosen controls. Require a
+reviewed immutable specification, cost ceiling and separate written run
+approval. No prompt search or parallel candidates.
+
+### Measurements and stopping conditions
+
+- **Smallest primary check.** A2 alone would require 20 × 5 = 100
+  study calls. It cannot satisfy the paired protocol. The minimum
+  proposed admissible screen is one fixed paired collection, the same
+  development manifest, 200 pages, seed 42, A1 and A2, five sites.
+  One generation per route, no model verifier or central call. Cap at
+  200 study calls plus one smoke and five regression calls, 206 total,
+  one sequential T4 allocation of at most 3,600 seconds including setup.
+  Prior runner times exclude provisioning. Record elapsed allocation,
+  latency, tokens, bytes, peak memory and reserved, issued and unused calls.
+- **Primary outcomes.** Report unconditional EM, mean best-reference
+  token F1, five-packet completion and coverage over all 20 per layout
+  and policy. Missing and abstained answers score zero. Selective EM is
+  conditional on delivery and undefined at zero coverage. Show conflict,
+  quorum and all-empty counts. Preserve a status for each of 100 routes
+  per layout and each rejection stage. Separate model abstention from
+  transport, parsing, ownership, disclosure, verification and reservation
+  failures. No exclusions based on ease or availability.
+- **Mechanism checks.** Recount owner Recall@5, displayed span pairs,
+  submissions and local EM by ownership, branch counts, correct pairs
+  before and after release, missing rosters, competing groups, delivered
+  pairs and unique source counts. Report guard and H4 exposure among
+  citation hits. Compare paired changes against Candidate B by question
+  and site, including losses of useful owner votes. These are diagnostic.
+  Do not optimize for silence or infer relevance from ownership. Semantic
+  error rates require separately authorized, blinded local adjudication of
+  question, passage and value. Leave them unknown otherwise.
+- **Stop immediately** on missing approvals, source or cohort drift,
+  isolation or ownership invariant breach, confirmed disclosure or
+  leakage, failed preflight, corrupted state, uncertain accounting or
+  impending time or call overrun. Charge outstanding reservations without
+  retry. Ordinary safely blocked proposals remain recorded failures.
+  Preserve partial data as incomplete. No rerun, tuning or automatic lock.
+- **Stop at the first paired result** irrespective of score. Require
+  full accounting, all integrity and resource checks, zero confirmed
+  privacy violations and leaks, A2 strict ≥9/20 correct and ≥19/20
+  complete. Failure closes the proposal. Passing permits manual review
+  only. The development cohort cannot establish generalization.
+- **Independent validation would need further approval and a separate
+  lock.** Preserve the original six jobs on 100 fresh questions and
+  1,000 pages, both layouts at 42, 137 and 2026. At most 3,000 study
+  calls plus up to 18 checks assuming three sessions. No partial-result
+  tuning. Require verified separation, identity, accounting, integrity,
+  zero confirmed violations or leaks, A2 strict ≥135/300 correct overall,
+  ≥40/100 correct and ≥95/100 complete per seed. Report A1, all policies,
+  per-seed summaries and paired question-cluster intervals as specified
+  [above](#endpoints-and-decision). Stop after that collection. A failed
+  gate stays negative. Any freeze or later research needs separate review.
+
+### Architecture B pilot amendment · Draft (unapproved)
+
+This proposal covers one bounded development pilot only: 200 study calls
+across A1-42 and A2-42, seed 42, on one T4 allocation capped at one hour.
+The same 20-question development cohort has already been reused three
+times. A fresh, disjoint 20-question train check is an alternative only
+if separately approved; neither option is authorized by this draft.
+
+Retain the primary screen: A2 strict at least 9/20 EM, at least 19/20
+complete, and zero privacy or leakage violations. Separately report the
+diagnostic target that non-owner nonempty proposals do not exceed 10%
+(at most 6/60 A2 non-owner routes). This target does not replace or relax
+the primary screen.
+
+Stop after the first result. A miss closes Architectures A and B. Do not
+automatically run Arch B again; any pivot to Architecture C or decision
+to stop requires a separate decision.

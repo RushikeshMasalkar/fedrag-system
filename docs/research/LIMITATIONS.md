@@ -40,3 +40,17 @@ last downloaded progress bundle.
 execution and mock validation. No official Fullwiki, FeB4RAG or NQ result,
 live Flower transport, throughput gain or confidentiality guarantee
 follows. A success flag concerns technical completion only.
+
+## Clean local choice
+
+The capitalized-name pattern can miss common nouns, multilingual names
+and aliases or include adjacent capitals. First-occurrence spans,
+intervening wording, the 16-option cap and prompt fitting can omit
+evidence. One claim per site can miss a second useful link. A menu
+empty means no permitted local candidate, not absence of evidence in
+the corpus. Exact joins, title redaction and full-roster validation can
+block true answers. Same-model judgments can share extraction errors.
+The literal control cannot rule out negation and reversal. Annotation
+hits do not imply entailment. Logical silos share a trusted host and
+generator. Fresh contexts change the corpus and retrieval difficulty.
+The [gate](CLEAN_FINAL.md) cannot establish broad reliability.

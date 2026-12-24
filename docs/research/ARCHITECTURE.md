@@ -82,3 +82,29 @@ flowchart TD
 Raw evidence stays outside the reducer. The shared server sees one site's
 prompt per request. The trusted harness can access all stores, labels and
 weights. There is no physical client isolation or formal privacy guarantee.
+
+## Clean local choice
+
+[Study and execution](CLEAN_FINAL.md). A shared private span plan binds
+the left subject and the comparison peer. Each logical site enumerates
+up to 16 single-link proposals per ranked row, A first, using exact
+capitalized name spans or typed magnitudes and units. B of a bridge
+anchors a local intermediate independent of left. Require separate
+subject, object and lexical cue within 40 words. Prefer the literal
+relation as cue, otherwise use intervening wording. A cue identifies
+a location. Only the semantic judge evaluates support in context.
+
+Fit evidence plus menus together to the live template. The output schema
+offers only shown identifiers and zero. Without eligible options the site
+sends a guarded empty response. With options it can explicitly choose
+zero. At most one complete claim leaves each client. Invalid selections
+fail atomically. There is no second slot to discard or silently salvage.
+Recheck the serialized site, binding and local menu membership.
+
+O0 replays original strict literal approval. O1 asks the same local
+model about every selected claim, including literal ones, checking
+entity, relation, polarity, direction and units. Require yes. Neither
+row text, private menu nor judgment is sent to another client. The
+coordinator receives only guarded envelopes. Five responses, exact
+case-folded joins, consistent typed values and two distinct sites are
+mandatory. Replay two per link separately without any generation.

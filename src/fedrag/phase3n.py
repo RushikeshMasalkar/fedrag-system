@@ -262,6 +262,16 @@ def score(j, label, groups, results, p):
     routes = record["routes"]
     placement = routes[0]["placement"]
     routes.append(dict(planner_row, question=j, placement=placement))
+    append_scores(
+        record, j, label, groups, planner_row, local, decisions, "N1", placement
+    )
+    return record
+
+
+def append_scores(
+    record, j, label, groups, planner_row, local, decisions, arm, placement
+):
+    routes = record["routes"]
     refs = {}
     rows = []
     for i, o in enumerate(local):
@@ -284,7 +294,7 @@ def score(j, label, groups, results, p):
         item = dict(
             question=j,
             placement=placement,
-            arm="N1",
+            arm=arm,
             policy="compose" if minimum == 1 else "two_per_link",
             complete=decision is not None,
             operation=planner_row.get("operation", "invalid"),

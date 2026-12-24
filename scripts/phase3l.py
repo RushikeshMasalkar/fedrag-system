@@ -18,9 +18,18 @@ import check_fedrag_kaggle as pilot
 import phase3k
 from check_bge_small import prepare_files
 
+from fedrag import (
+    clean_final,
+    clean_report,
+    clean_study,
+    phase3m,
+    phase3n,
+    phase3o,
+    phase3p,
+    staged,
+)
 from fedrag import kaggle as kg
 from fedrag import phase3l_stage as stage
-from fedrag import phase3m, phase3n, staged
 from fedrag.hotpot_pilot import fingerprint
 from fedrag.local import CHAIN, Service
 from fedrag.phase3l import question
@@ -113,7 +122,8 @@ def open_sites(stack, root, p, handoff):
 
 def execute_questions(state, groups, held, api, persist, label=None):
     p = state["plan"]
-    composition = "N1" in p["arms"]
+    wording = "O1" in p["arms"]
+    composition = wording or "N1" in p["arms"]
     diagnostic = composition or "M0" in p["arms"]
     if diagnostic and (
         len(held) != 10
@@ -147,7 +157,15 @@ def execute_questions(state, groups, held, api, persist, label=None):
         persist()
         q = Query(id=f"q{j}", query=held[j].query)
         if diagnostic:
-            pipeline = phase3n if composition else phase3m
+            pipeline = (
+                phase3p
+                if p.get("protocol") == phase3p.PROTOCOL
+                else phase3o
+                if wording
+                else phase3n
+                if composition
+                else phase3m
+            )
             results = pipeline.decide(j, q, groups, services, p)
             record = pipeline.score(j, label(j), groups, results, p)
         else:
@@ -187,7 +205,13 @@ def execute_questions(state, groups, held, api, persist, label=None):
         expected = 2 * len(p["policies"]) + (
             len(p["link_quorums"]) if composition else 2 * int(p["public"])
         )
+    if wording:
+        expected = 4
     state["status"] = "complete" if complete == p["questions"] * expected else "partial"
+    if p.get("protocol") == phase3p.PROTOCOL and not any(
+        r.get("answered") for record in state["records"] for r in record["scores"]
+    ):
+        state["status"] = "partial"
     state["phase"] = "finished"
 
 
@@ -196,7 +220,8 @@ def run(root, out, p, revision, info):
     binary, backend = kg.backend(root, info, False)
     gguf, generator = model(root, False)
     hashes = prepare_files(False)
-    composition = "N1" in p["arms"]
+    wording = "O1" in p["arms"]
+    composition = wording or "N1" in p["arms"]
     diagnostic = composition or "M0" in p["arms"]
     if diagnostic:
         backend = dict(
@@ -208,10 +233,21 @@ def run(root, out, p, revision, info):
             seal=fingerprint(backend),
         )
     signature = fingerprint([p, revision, handoff, backend, generator, hashes])
+    final = p.get("protocol") == clean_final.PROTOCOL
     progress = root / "progress.json"
     dest = out / (
-        phase3n.OUTPUT if composition else phase3m.OUTPUT if diagnostic else OUTPUT
+        phase3p.OUTPUT
+        if p.get("protocol") == phase3p.PROTOCOL
+        else phase3o.OUTPUT
+        if wording
+        else phase3n.OUTPUT
+        if composition
+        else phase3m.OUTPUT
+        if diagnostic
+        else OUTPUT
     )
+    if final:
+        dest = out / clean_final.OUTPUT
     if progress.exists():
         state = restore(progress, signature)
     else:
@@ -251,12 +287,12 @@ def run(root, out, p, revision, info):
             attempts=[],
         )
     if state["phase"] == "finished":
-        export(dest, state)
+        (clean_report.export if final else export)(dest, state)
         return
 
     def persist():
         save(progress, state)
-        export(dest, state)
+        (clean_report.export if final else export)(dest, state)
 
     attempt: dict = {}
     state["attempts"].append(attempt)
@@ -288,7 +324,12 @@ def run(root, out, p, revision, info):
                     )
                 checks(base, root, state, persist)
                 with base.services[0].connect() as api:
-                    execute_questions(state, groups, held, api, persist, label)
+                    if final:
+                        clean_study.execute(
+                            state, root, groups, held, label, api, persist
+                        )
+                    else:
+                        execute_questions(state, groups, held, api, persist, label)
     except (Exception, KeyboardInterrupt) as exc:
         attempt["error"] = type(exc).__name__
         state["status"] = "partial"
@@ -303,7 +344,13 @@ def main(diagnostic=False):
     parser.add_argument(
         "action", choices=["plan", "fetch", "backend", "data", "stage", "run", "verify"]
     )
-    composition = diagnostic == "3n"
+    final = diagnostic == "final"
+    if final:
+        parser.add_argument("--confirm", action="store_true")
+    wording = final or diagnostic in ("3o", "3p")
+    composition = wording or diagnostic == "3n"
+    if wording:
+        parser.add_argument("--enable-o1", action="store_true")
     if diagnostic and not composition:
         parser.add_argument("--m0-only", action="store_true")
     elif not diagnostic:
@@ -320,8 +367,16 @@ def main(diagnostic=False):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--approve")
     args = parser.parse_args()
-    if composition:
-        p = phase3n.plan()
+    if final:
+        p = clean_final.plan(args.confirm)
+    elif composition:
+        p = (
+            phase3p.plan()
+            if diagnostic == "3p"
+            else phase3o.plan()
+            if wording
+            else phase3n.plan()
+        )
     elif diagnostic:
         p = phase3m.plan(not args.m0_only)
     else:
@@ -331,9 +386,19 @@ def main(diagnostic=False):
         return p
     if action == "verify":
         path = args.output / (
-            phase3n.OUTPUT if composition else phase3m.OUTPUT if diagnostic else OUTPUT
+            phase3p.OUTPUT
+            if p.get("protocol") == phase3p.PROTOCOL
+            else phase3o.OUTPUT
+            if wording
+            else phase3n.OUTPUT
+            if composition
+            else phase3m.OUTPUT
+            if diagnostic
+            else OUTPUT
         )
-        meta = verify(path)
+        if final:
+            path = args.output / clean_final.OUTPUT
+        meta = clean_report.verify(path) if final else verify(path)
         if meta["plan"] != p:
             raise ValueError("plan mismatch")
         return dict(
@@ -344,9 +409,23 @@ def main(diagnostic=False):
         )
     if args.approve != p["signature"]:
         raise kg.Blocked("Review and approve the exact plan before setup or execution.")
-    if subprocess.check_output(["git", "status", "--porcelain"]):
+    if wording and not args.enable_o1:
+        raise kg.Blocked("explicit approval required")
+    if wording and os.environ.get("FEDRAG_O_TREE"):
+        tree = subprocess.check_output(["git", "write-tree"], text=True).strip()
+        if (
+            tree != os.environ["FEDRAG_O_TREE"]
+            or subprocess.call(["git", "diff", "--quiet"])
+            or subprocess.check_output(
+                ["git", "ls-files", "--others", "--exclude-standard"]
+            )
+        ):
+            raise kg.Blocked("bundle mismatch")
+    elif subprocess.check_output(["git", "status", "--porcelain"]):
         raise kg.Blocked("Dirty checkout. Start a fresh pinned session.")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    if wording and os.environ.get("FEDRAG_O_TREE"):
+        revision += "+tree." + tree
     root = args.workspace / p["signature"]
     root.mkdir(parents=True, mode=0o700, exist_ok=True)
     if action == "fetch":
@@ -385,6 +464,8 @@ def main(diagnostic=False):
                     if diagnostic
                     else stage.stage(root, p, args.checkpoint)
                 )
+            if final:
+                handoff["split"] = clean_study.lock(p)
             handoff.update(signature=identity, resources=usage)
             save(path, handoff)
         result = {
@@ -394,6 +475,8 @@ def main(diagnostic=False):
             )
             for key, v in handoff["models"].items()
         }
+        if final:
+            result["confirmation"] = handoff["split"]
         if diagnostic and p["public"]:
             result["public"] = handoff.get("public_disabled", "verified")
         return result

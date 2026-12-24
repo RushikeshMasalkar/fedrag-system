@@ -196,3 +196,53 @@ bash run run --no-sync pytest -q
 bash run run --no-sync ruff check .
 bash run run --no-sync mypy src scripts tests
 ```
+
+### Phase 3O · 22 December 2026
+
+Verified and registered [four separate 3N receipts](PHASE3N_RESULTS.md).
+[Matched verification protocol](PHASE3O_PROTOCOL.md) and
+[private runbook](PHASE3O_KAGGLE.md). Live results pending.
+
+Offline lock check and Ruff passed. Full pytest passed 301 tests with
+three deprecation warnings. Default mypy passed 88 files, with untyped
+bodies outside its default checks. Verified all 18 I6 hashes, compiled
+the clean notebook and reproduced the plan from the local runtime
+bundle on a fresh parent checkout. Synthetic routes only.
+
+### Phase 3P · Offline handoff
+
+Registered the [3O partial receipt](PHASE3O_RESULTS.md) once. Reproduced
+the historical tree from the archived notebook and five synthetic
+subject failure cases. Added [row selection](PHASE3P_PROTOCOL.md)
+without changing aggregation, model pins or dependency lock.
+
+Locked offline validation used `bash run lock --check` and
+`bash run run --no-sync` with Ruff check, pytest and mypy src scripts
+tests. Full suite 331 passed, three dependency warnings. Ruff passed.
+Default mypy passed 92 files, excluding untyped bodies by default.
+All 18 I6 hashes matched. Final notebook SHA-256
+`bebbf64dafc681e147a77dbd50b3806d2f33e8bcc43b1a9480c8f43f4762c51e`.
+Normalized new patch file permissions to 100644 for Linux. Rechecked
+the pinned tree, plan and 30 focused tests in a fresh temporary copy,
+including mocked controls, receipt integrity and recovery. No hosted
+execution, model measurement or baseline freeze.
+
+### 23 December 2026 · Clean final workflow
+
+Verified [the previous receipt](PHASE3P_RESULTS.md) and its reported
+runtime tree. Locked [the integrated protocol](CLEAN_FINAL.md) before
+any new live inference. The two-client synthetic bridge, comparison,
+negative controls, offline fresh retrieval, score recount, recovery
+and mocked eight-cell notebook passed. The confirmation path test
+uses a synthetic passing gate. Real confirmation overlap and feasibility
+will be checked at setup if authorized.
+
+Fresh temporary checkout with embedded dependencies and private test
+fixtures, existing locked Python wrapper offline. Focused suite 19
+passed. Full suite 350 passed with three dependency deprecations.
+Lock and Ruff passed. Default mypy passed 98 source files with its
+usual untyped-body exclusions. All 18 I6 files and the freeze fingerprint
+matched. Notebook SHA-256
+3a938625c945a37298dad2bb922c3c1d60050aa4b50f5152104793ee370ab05c.
+Final live measurements pending. No model downloads, publication or
+baseline freeze.

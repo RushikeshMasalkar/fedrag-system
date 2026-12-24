@@ -1,3 +1,40 @@
+# Track A · Architecture B pre-experiment handoff
+
+**24 December 2026 · offline checkpoint only.** The Architecture B
+prototype is distinct from measured Candidate B. Its pinned source and
+specification match the notebook; 504 offline tests passed, and targeted
+tests, Ruff and mypy passed. Candidate B remains `DEVELOPMENT_FAIL`
+(A2 strict 2/20 correct, 4/20 complete); original and corrected
+receipts remain `PENDING`.
+
+**Pending approval:** no Arch B experiment, model calls, lock or evaluation
+are authorized. Approval defaults are false and the remaining Track A
+call authority is zero. Preserve the historical receipts and thresholds.
+Any further work requires a separate written decision; passing offline
+checks is not permission to run.
+
+## Separate Clean Final workflow
+
+The [Clean Final handoff](CLEAN_FINAL.md) is a separate study and is not
+Track A authorization. Follow its own approvals, receipt handling and
+stopping rules only if that workflow is independently selected.
+
+## Archived handoffs
+
+## Archived handoff
+
+# Phase 3P next session
+
+Follow the [private pilot instructions](PHASE3P_PROTOCOL.md). Return the verified ZIP and printed SHA-256. Compare shared failures with the [historical diagnosis](PHASE3O_RESULTS.md) descriptively. Do not pool the runs.
+
+## Archived handoff
+
+# Phase 3O next session
+
+Review [four separate receipts](PHASE3N_RESULTS.md). Follow the [private runbook](PHASE3O_KAGGLE.md). Check failure attribution, paired denominators and wrong accepted paths before drawing conclusions. No baseline freeze.
+
+## Archived handoff
+
 # Phase 3N next session
 
 [Phase 3M](PHASE3M_RESULTS.md) is registered. Keep the partial 3L and

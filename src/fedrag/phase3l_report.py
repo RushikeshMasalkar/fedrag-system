@@ -171,7 +171,15 @@ def restore(path, signature):
 
 
 def files(state):
-    if "N1" in state["plan"]["arms"]:
+    if state["plan"].get("protocol") == "row-selection.v1":
+        from . import phase3p_report
+
+        reporter = phase3p_report
+    elif "O1" in state["plan"]["arms"]:
+        from . import phase3o_report
+
+        reporter = phase3o_report
+    elif "N1" in state["plan"]["arms"]:
         from . import phase3n_report
 
         reporter = phase3n_report
