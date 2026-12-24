@@ -2,7 +2,7 @@
 
 **All three development runs verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
 
-**24 December 2026 · [research checkpoint](#research-checkpoint).** Candidate B is `DEVELOPMENT_FAIL`. The separate Architecture B prototype is offline-validated but unapproved; no experiment or further calls are approved.
+**24 December 2026 · [research checkpoint](#research-checkpoint).** Candidate B is `DEVELOPMENT_FAIL`. The separate Architecture B prototype is offline-validated; one bounded development pilot is authorized, with no follow-on approval.
 
 ## Why restrict the task to short factual answers?
 
@@ -582,15 +582,18 @@ of these fixtures estimates live Candidate B performance.
 `DEVELOPMENT_FAIL`: A2 strict is 2/20 EM and 4/20 complete against the
 9/20 and 19/20 requirements. Original and Corrected remain machine
 `PENDING`. The three development receipts consumed 600 study calls
-(`200 + 200 + 200`) plus 18 preflight calls. The baseline is unfrozen;
-no lock, evaluation, security work, implementation or further model calls
-are approved. This checkpoint is descriptive, not a publication result.
+(`200 + 200 + 200`) plus 18 preflight calls. That original authorization
+is exhausted. One separate Architecture B pilot is authorized under the
+[prospective amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
+The baseline remains unfrozen; no code changes, rerun, lock, evaluation,
+security study or calls outside that pilot are approved. This checkpoint
+is descriptive, not a publication result.
 
 ### Offline Architecture B prototype checkpoint
 
 The separately named Architecture B local-answerability prototype is
-present for offline review only; it is not the measured Candidate B and
-has no live result. The offline plan produced source digest
+authorized for one bounded development pilot only; it is not the measured
+Candidate B and has no live result. The offline plan produced source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`
 and specification fingerprint
 `82194d9c4f9b2b28223b13b9a956cf1f18fab16a68a364f7f701360d55e2729f`,
@@ -598,9 +601,10 @@ matching the Kaggle notebook pins. Its embedded patch matches the
 declared SHA-256. The full offline suite passed 504 tests with three
 dependency deprecation warnings; Architecture B targeted tests, full
 Ruff and the repository mypy check also passed after correcting one
-notebook import-order issue. No model, dataset or held-out data was used.
-Approval defaults remain false. This engineering checkpoint grants no
-experiment, lock or evaluation authority.
+notebook import-order issue. No model, dataset or held-out data was used
+for these checks. Approval defaults remain false. The one-time pilot
+approval is recorded in the preregistration; this checkpoint grants no
+further authority.
 
 ### Candidate B registration
 
@@ -720,11 +724,11 @@ H4, guard or any other change caused the difference.
 | A | Original generation plus historical H4 | A2 strict 7/20; PENDING | Preserve only |
 | Candidate B | Corrected generation plus historical H4 | A2 strict 2/20; `DEVELOPMENT_FAIL` | Not approved |
 | C | Corrected generation plus repaired extractive verifier | No live result; 0/50 historical proposals | Historical fallback only |
-| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Offline prototype validated; no live result; unapproved | Review only |
+| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Offline prototype validated; one pilot authorized, not run | One run only |
 
-**Research-only recommendation:** review the Architecture B prototype
-described in the [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).
-This recommendation is not authorization. Candidate B remains a
+The one-time pilot authorization is recorded in the
+[prospective amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
+It is not authorization for a follow-on run. Candidate B remains a
 separate, measured negative result.
 
 ### Research takeaways
@@ -738,7 +742,7 @@ separate, measured negative result.
 7. Empty, budget and H4-withheld routes must retain distinct statuses.
 8. Original/Corrected remain `PENDING`; neither is promoted.
 9. Prompt and verifier changes are coupled in the measured comparison.
-10. Any next pilot needs separate approval, bounded accounting and a manual stop.
+10. Any additional pilot needs separate approval, bounded accounting and a manual stop.
 
 ### Supervisor-facing summary
 
@@ -747,9 +751,10 @@ archive passed integrity checks, but strict A2 EM was 2/20 and
 completion was 4/20. It produced two additional uncontested incorrect
 owner-page groups (12 and 16) beyond the existing historical pattern
 and did not recover the strict gate. Preserve all three receipts and
-reject baseline freeze and evaluation. The Architecture B prototype has
-passed offline checks only; its execution still requires separate
-approval. No security study or further calls are authorized.
+reject baseline freeze and evaluation. One bounded Architecture B
+development pilot is separately authorized; its repeated use of the same
+20-question cohort limits interpretation to feasibility. No second run,
+security study or follow-on calls are authorized.
 
 Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
 and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).

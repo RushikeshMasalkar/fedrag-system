@@ -1,23 +1,55 @@
 # Track A · Architecture B pre-experiment handoff
 
-**24 December 2026 · offline checkpoint only.** The Architecture B
-prototype is distinct from measured Candidate B. Its pinned source and
+**24 December 2026 · one pilot explicitly authorized.** The Architecture
+B prototype is distinct from measured Candidate B. Its pinned source and
 specification match the notebook; 504 offline tests passed, and targeted
 tests, Ruff and mypy passed. Candidate B remains `DEVELOPMENT_FAIL`
 (A2 strict 2/20 correct, 4/20 complete); original and corrected
 receipts remain `PENDING`.
 
-**Pending approval:** no Arch B experiment, model calls, lock or evaluation
-are authorized. Approval defaults are false and the remaining Track A
-call authority is zero. Preserve the historical receipts and thresholds.
-Any further work requires a separate written decision; passing offline
-checks is not permission to run.
+The user authorized exactly one Architecture B development pilot: the
+existing 20-question cohort, A1/A2, seed 42, at most 200 study calls, six
+preflight checks and 3,600 seconds. This is the cohort's fourth exposure
+after three earlier receipts, so treat results as feasibility evidence
+only, not independent confirmation or generalization. No second run,
+retry in a new session, evaluation, lock or subsequent experiment is
+authorized. Preserve historical receipts and thresholds.
+
+## Authorized Kaggle run
+
+Use the private
+[Architecture B notebook](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
+in a private Kaggle Python session with one visible Tesla T4, GPU 0,
+persistence off, Internet for setup and pinned public assets, and no
+secrets. Start the 3,600-second timer when allocating the GPU; setup and
+all preflight work count against it. Keep repository defaults false;
+change these gates only in the private notebook session:
+
+1. Cell 2: set `APPROVE_ADDITIONAL_BUDGET = True`; keep
+   `MODE="development"`, `DISTRIBUTION="both"`, `SEEDS=[42]`,
+   `MAX_CALLS=200`, `PREFLIGHT_CAP=6`, `LIMIT=3600` and
+   `INPUT_CACHE=""`. Set `ALLOCATION_SECONDS_BEFORE_CELL_2` to the actual
+   elapsed allocation time.
+2. Run cell 3 diagnostics. In cell 4 set `ALLOW_SETUP = True`; verify the
+   pinned parent, embedded patch, source and fingerprint without edits.
+3. In cell 5 set `APPROVE_PUBLIC_DATA = True` and
+   `APPROVE_PINNED_MODELS = True`. Run cell 6 to verify the T4 backend.
+4. In cell 7 set `RUN_DEVELOPMENT = True` and execute once. Preserve
+   progress checkpoints. Cell 8 verifies
+   `FedRAG_Track_A_Arch_B_results.zip` and its SHA-256; retain both
+   privately and record a manual disposition.
+
+Stop on any integrity, privacy, accounting, preflight or time failure.
+After interruption, use cell 8 first and resume only in the same intact
+session within the original timer; do not restart in a new session. A
+passing result permits manual review only. Do not automatically register
+the receipt, lock, evaluate or run a follow-on experiment.
 
 ## Separate Clean Final workflow
 
-The [Clean Final handoff](CLEAN_FINAL.md) is a separate study and is not
-Track A authorization. Follow its own approvals, receipt handling and
-stopping rules only if that workflow is independently selected.
+The [Clean Final handoff](CLEAN_FINAL.md) is a separate study. Its
+approvals and stopping rules do not apply to or expand this Track A
+authorization.
 
 ## Archived handoffs
 

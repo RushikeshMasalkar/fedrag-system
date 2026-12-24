@@ -1,11 +1,12 @@
 # Track A · single-hop protocol
 
-**Status on 24 December 2026.** Closed after three development receipts,
-600 study calls and 18 checks. No remaining authorization. The dated
-protocol and amendments below retain their original wording. See the
-[registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision)
-and [decision report](TRACK_A_RESULTS.md#research-checkpoint).
-The [prospective validation](#prospective-validation) is a proposal only.
+**Status on 24 December 2026.** The original development authorization
+closed after three receipts, 600 study calls and 18 checks. A separate,
+one-time Architecture B pilot is now authorized under the prospective
+amendment below. This does not reopen Candidate B or authorize any
+subsequent experiment, evaluation or lock. See the [registration and
+budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
+report](TRACK_A_RESULTS.md#research-checkpoint).
 
 Approved 23 December 2026 before dataset experiments. Version
 `track-a.single-hop.v1`. [Machine specification](../../configs/track_a.json)
@@ -171,8 +172,10 @@ The original plan and pre-run amendment above are historical records.
 Both runs have been consumed. The [offline audit](TRACK_A_RESULTS.md#final-offline-architecture-audit)
 uses archived development rows only. Its H4 availability counts are
 post hoc diagnostics. They do not change the definition of a completed
-decision or any observed estimate. There are **zero** remaining authorized
-development requests. No candidate is locked.
+decision or any observed estimate. At that checkpoint there were **zero**
+remaining requests under the original development authorization. No
+candidate is locked. The later, separate Architecture B authorization is
+recorded below.
 
 The unchanged held-out design uses the same 100 fresh questions and
 1,000 pages in both layouts at seeds 42, 137 and 2026. Require all
@@ -281,11 +284,14 @@ completion ≥95%, and zero leaks or confirmed privacy violations.
 
 ## Prospective validation
 
-**24 December 2026 · Architecture B only · unapproved.** This is a
-post-development design for review. It neither amends the historical
-machine specification nor authorizes spending. The 20 examples informed
-the design. They can screen feasibility only. No evidence supports a
-performance forecast or a model upgrade.
+**24 December 2026 · Architecture B only · one pilot authorized.** This
+post-development protocol does not amend the historical machine
+specification or authorize work beyond the bounded pilot below. The
+20-question cohort has already been used in three development receipts;
+this pilot is a fourth exposure. It is a repeated-cohort engineering
+feasibility check, not independent confirmation or evidence of
+generalization. No evidence supports a performance forecast or a model
+upgrade.
 
 ### Question and decision rule
 
@@ -327,35 +333,35 @@ before implementation.
    tie break. Replay majority and supermajority secondarily. No change
    to the scorer, denominators or treatment of missing decisions.
 
-### Review gates and minimum changes
+### Review gates and prototype boundary
 
-**Stop now at design review.** Before authorizing code, require a rationale
-for both owner and non-owner behavior. Holding recorded owner outputs
-fixed leaves at most 13/20 complete and only eight approved correct pairs.
-The design must address answerability and representable extraction at
-all sites without hiding failed checks. A proposal focusing solely on
-silencing non-owners cannot meet either screen on those fixed outputs.
+The offline prototype is the implementation authorized for this pilot.
+Run that snapshot unchanged. Holding recorded owner outputs fixed leaves
+at most 13/20 complete and only eight approved correct pairs. The
+measurement must address answerability and representable extraction at
+all sites without hiding failed checks; silencing non-owners alone cannot
+meet either screen on those fixed outputs. This authorization does not
+permit new code, prompt search, parallel candidates, a verifier change or
+relaxing any guard.
 
-If implementation is separately approved, limit changes to a versioned
-local schema, prompt, parser, mapping to existing packets, private counters,
-receipt identity, offline fixtures and budget controls. Preserve historical
-readers. Before any spending, require mocked positive, topical distractor,
-alternative-source, ambiguity, overlength, invalid-handle, protected-title,
-H4, conflict, missing-route and all-empty tests. Check zero unauthorized
-fields, identical release behavior on matched claims, reproducible manifests
-and exact accounting. Stop on any failing invariant, unrepresentable
-schema within the pinned backend or need to loosen controls. Require a
-reviewed immutable specification, cost ceiling and separate written run
-approval. No prompt search or parallel candidates.
+The existing mocked positive, topical-distractor, alternative-source,
+ambiguity, overlength, invalid-handle, protected-title, H4, conflict,
+missing-route and all-empty cases, as well as the pinned specification,
+remain required. Preserve historical readers, zero unauthorized fields,
+identical release behavior on matched claims, reproducible manifests and
+exact accounting. Stop on any failing invariant, unrepresentable schema
+within the pinned backend or need to loosen controls. The written
+authorization below is limited to one run of this reviewed prototype.
 
 ### Measurements and stopping conditions
 
-- **Smallest primary check.** A2 alone would require 20 × 5 = 100
+- **Authorized primary check.** A2 alone would require 20 × 5 = 100
   study calls. It cannot satisfy the paired protocol. The minimum
   proposed admissible screen is one fixed paired collection, the same
   development manifest, 200 pages, seed 42, A1 and A2, five sites.
   One generation per route, no model verifier or central call. Cap at
-  200 study calls plus one smoke and five regression calls, 206 total,
+  200 study calls and six preflight checks (one smoke and five regressions),
+  206 total,
   one sequential T4 allocation of at most 3,600 seconds including setup.
   Prior runner times exclude provisioning. Record elapsed allocation,
   latency, tokens, bytes, peak memory and reserved, issued and unused calls.
@@ -398,13 +404,20 @@ approval. No prompt search or parallel candidates.
   [above](#endpoints-and-decision). Stop after that collection. A failed
   gate stays negative. Any freeze or later research needs separate review.
 
-### Architecture B pilot amendment · Draft (unapproved)
+### Architecture B pilot amendment · Approved once · 24 December 2026
 
-This proposal covers one bounded development pilot only: 200 study calls
-across A1-42 and A2-42, seed 42, on one T4 allocation capped at one hour.
-The same 20-question development cohort has already been reused three
-times. A fresh, disjoint 20-question train check is an alternative only
-if separately approved; neither option is authorized by this draft.
+**Approval recorded:** one prospective Architecture B development pilot
+is explicitly authorized on 24 December 2026. Scope is the existing
+20-question development cohort, A1 and A2, seed 42, at most 200 study
+calls, at most six preflight checks and one 3,600-second allocation.
+Use one Tesla T4, one sequential server, the pinned model and unchanged
+prototype. The repository notebook approval defaults remain false.
+
+This is the cohort's fourth exposure after three development receipts
+(600 prior study calls and 18 checks). Treat the result as repeated-cohort
+feasibility only; it cannot establish generalization or independent
+confirmation. A fresh/disjoint cohort, another run, a retry in a new
+session, evaluation, lock or other experiment is not authorized here.
 
 Retain the primary screen: A2 strict at least 9/20 EM, at least 19/20
 complete, and zero privacy or leakage violations. Separately report the
@@ -412,6 +425,7 @@ diagnostic target that non-owner nonempty proposals do not exceed 10%
 (at most 6/60 A2 non-owner routes). This target does not replace or relax
 the primary screen.
 
-Stop after the first result. A miss closes Architectures A and B. Do not
-automatically run Arch B again; any pivot to Architecture C or decision
-to stop requires a separate decision.
+Stop after this pilot's first result. A miss closes Architectures A and
+B under this amendment. Do not automatically rerun Arch B; any pivot to
+Architecture C, further model calls, evaluation, lock or other experiment
+requires a separate future authorization.

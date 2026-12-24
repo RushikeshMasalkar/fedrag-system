@@ -1,9 +1,12 @@
 # Track A · candidate and freeze record
 
-**BASELINE FREEZE BLOCKED · 24 December 2026.** Development closed after
-three runs. The [checkpoint decision](#checkpoint-decision) supersedes
-every earlier recommendation and execution instruction below. No lock,
-evaluation, execution commit, publication or security study.
+**BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
+closed after three runs. One separate Architecture B development pilot
+is authorized under the amendment in
+[TRACK_A_PREREGISTRATION.md](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
+The [checkpoint decision](#checkpoint-decision) supersedes earlier
+recommendations. No lock, evaluation, publication or security study is
+authorized.
 
 ## Checkpoint decision
 
@@ -13,14 +16,15 @@ and 4/20 complete against 9/20 and 19/20 required. The first two
 development receipts retain their original machine status of `PENDING`.
 Do not promote the highest scoring run or reopen any notebook.
 
-**Review only Architecture B**, the proposed local answerability decision
-with explicit abstention and unchanged release and voting rules. This
-design now has an offline prototype, which is distinct from the measured
+**One bounded Architecture B pilot is authorized.** It uses the local
+answerability prototype with explicit abstention and unchanged release
+and voting rules. It is distinct from the measured
 **Candidate B** (a different prompt with historical H4 within
 Architecture A). The earlier A/B/C labels below refer to verifier
 candidates. The prototype has no live result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
-and [conditional protocol](TRACK_A_PREREGISTRATION.md#prospective-validation).
-No Architecture B experiment, further calls, lock or evaluation is approved.
+and [approved protocol and one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
+Only the single pilot in that amendment is approved; no rerun, follow-on
+calls, lock or evaluation is authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`
@@ -30,7 +34,8 @@ match the notebook pins; its embedded patch digest matches. The offline
 suite passed 504 tests (three deprecation warnings), Architecture B
 targeted tests passed, and full Ruff and repository mypy checks passed.
 The notebook retains false approval/run defaults. This is engineering
-validation only, not experiment authorization.
+validation only; the separate one-time pilot authorization is recorded
+in the preregistration. It grants no subsequent experiment authority.
 
 ### Verified Candidate B registration
 
@@ -69,10 +74,10 @@ Use read-only receipt checks for future audits. No reimport is needed.
 The immutable JSON provided for 400 development calls. The third receipt
 documents an additional 200 under the separate Candidate B mechanism.
 The runner checks an approval flag. The ZIP cannot independently attest
-the external approval or GPU release time. Preserve the dated pending
-amendment below and reconcile the separate authorization record before
-claiming preregistered compliance. Total observed use is 600 study and
-18 preflight calls. Remaining authority is zero.
+external approval or GPU release time. Candidate B's prior authorization
+is exhausted: its total observed use is 600 study and 18 preflight calls.
+The separately authorized Architecture B pilot has its own one-run cap
+below; it does not restore Candidate B authority or permit a follow-on.
 
 ## Fixed identities
 
