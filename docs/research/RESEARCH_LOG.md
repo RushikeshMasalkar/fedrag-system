@@ -246,3 +246,24 @@ matched. Notebook SHA-256
 3a938625c945a37298dad2bb922c3c1d60050aa4b50f5152104793ee370ab05c.
 Final live measurements pending. No model downloads, publication or
 baseline freeze.
+
+### 2026-12-25 · Architecture B acquisition blocked
+
+The single previously authorized Arch B notebook attempt reached cell 5
+and failed during `acquire`; cell 4 setup and source identity checks had
+completed. At diagnostic time about 19.5 GiB remained free and 2,985
+seconds remained. The output directory was empty. The main experiment was
+not executed, so this is an infrastructure-blocked attempt, not a measured
+development failure; no development observations or receipt were produced.
+
+Offline inspection cannot identify the actual cause: the notebook discarded
+the child's sanitized `blocked` JSON diagnostic, no diagnostic category or
+receipt was preserved, and the observed disk/time values do not prove a disk or
+budget failure. Code paths include Hub access/revision/download, asset
+integrity, storage, parquet validation/dependencies and approval/config
+checks; none is confirmed. The wrapper now surfaces only allowlisted
+diagnostic categories; raw stderr, paths, credentials and evidence remain
+hidden.
+Source, protocol, asset revision, checksum and approval pins are unchanged.
+No held-out data was accessed. The one-time attempt is closed; no retry or
+new acquisition is authorized by this record.

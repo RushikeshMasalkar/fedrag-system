@@ -1,49 +1,25 @@
-# Track A · Architecture B pre-experiment handoff
+# Track A · Architecture B attempt disposition
 
-**24 December 2026 · one pilot explicitly authorized.** The Architecture
-B prototype is distinct from measured Candidate B. Its pinned source and
-specification match the notebook; 504 offline tests passed, and targeted
-tests, Ruff and mypy passed. Candidate B remains `DEVELOPMENT_FAIL`
-(A2 strict 2/20 correct, 4/20 complete); original and corrected
-receipts remain `PENDING`.
+**25 December 2026 · infrastructure-blocked.** The single previously
+authorized Arch B notebook attempt completed cell 4 and stopped in cell 5
+during asset acquisition. About 19.5 GiB disk space and 2,985 seconds
+remained at diagnostic time; the output directory was empty. The main
+experiment did not run, and no development measurements or receipt exist.
+This is not a measured development failure and must remain separate from
+Candidate B's `DEVELOPMENT_FAIL` (A2 strict 2/20 correct, 4/20 complete).
+Original and corrected receipts remain `PENDING`.
 
-The user authorized exactly one Architecture B development pilot: the
-existing 20-question cohort, A1/A2, seed 42, at most 200 study calls, six
-preflight checks and 3,600 seconds. This is the cohort's fourth exposure
-after three earlier receipts, so treat results as feasibility evidence
-only, not independent confirmation or generalization. No second run,
-retry in a new session, evaluation, lock or subsequent experiment is
-authorized. Preserve historical receipts and thresholds.
+The one-time authorization recorded on 24 December is closed. Do not retry,
+reacquire assets, restart in a new session, run the study, evaluate, lock or
+start a follow-on. Any future work requires separate authorization.
 
-## Authorized Kaggle run
-
-Use the private
-[Architecture B notebook](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
-in a private Kaggle Python session with one visible Tesla T4, GPU 0,
-persistence off, Internet for setup and pinned public assets, and no
-secrets. Start the 3,600-second timer when allocating the GPU; setup and
-all preflight work count against it. Keep repository defaults false;
-change these gates only in the private notebook session:
-
-1. Cell 2: set `APPROVE_ADDITIONAL_BUDGET = True`; keep
-   `MODE="development"`, `DISTRIBUTION="both"`, `SEEDS=[42]`,
-   `MAX_CALLS=200`, `PREFLIGHT_CAP=6`, `LIMIT=3600` and
-   `INPUT_CACHE=""`. Set `ALLOCATION_SECONDS_BEFORE_CELL_2` to the actual
-   elapsed allocation time.
-2. Run cell 3 diagnostics. In cell 4 set `ALLOW_SETUP = True`; verify the
-   pinned parent, embedded patch, source and fingerprint without edits.
-3. In cell 5 set `APPROVE_PUBLIC_DATA = True` and
-   `APPROVE_PINNED_MODELS = True`. Run cell 6 to verify the T4 backend.
-4. In cell 7 set `RUN_DEVELOPMENT = True` and execute once. Preserve
-   progress checkpoints. Cell 8 verifies
-   `FedRAG_Track_A_Arch_B_results.zip` and its SHA-256; retain both
-   privately and record a manual disposition.
-
-Stop on any integrity, privacy, accounting, preflight or time failure.
-After interruption, use cell 8 first and resume only in the same intact
-session within the original timer; do not restart in a new session. A
-passing result permits manual review only. Do not automatically register
-the receipt, lock, evaluate or run a follow-on experiment.
+Offline inspection could not determine the specific failure because the
+old notebook wrapper discarded the CLI's sanitized `blocked` category and
+no diagnostic category or receipt was preserved. The notebook now surfaces only
+allowlisted categories and still suppresses stderr and raw child output.
+The locked source/fingerprint and asset pins, false approval defaults,
+historical receipts, models, datasets, privacy gates and thresholds are
+unchanged. No held-out data was accessed.
 
 ## Separate Clean Final workflow
 

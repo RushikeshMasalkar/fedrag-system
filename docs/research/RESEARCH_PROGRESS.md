@@ -98,3 +98,10 @@ Verified and registered [four separate 3N receipts](PHASE3N_RESULTS.md).
 [Supervisor summary, protocol, execution and offline import](CLEAN_FINAL.md).
 One notebook, development first and conditional disjoint confirmation.
 Live results pending. No reliability claim.
+
+### 2026-12-25 · Architecture B acquisition attempt
+
+[The separately authorized attempt](NEXT_SESSION.md) stopped during asset
+acquisition after setup, before the main experiment. No measurements or
+receipt resulted. Record it as infrastructure-blocked, not as a measured
+development failure; no retry is authorized.

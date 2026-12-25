@@ -1,5 +1,12 @@
 # Track A · candidate and freeze record
 
+**Current status · 25 December 2026.** The single Architecture B attempt
+stopped during asset acquisition after setup. The main experiment did not
+run and produced no measurements or receipt. Record this as
+infrastructure-blocked, not as a measured development failure. The
+one-time attempt is closed; no retry, new acquisition or follow-on is
+authorized. The 24 December approval and pins below are historical.
+
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
 closed after three runs. One separate Architecture B development pilot
 is authorized under the amendment in

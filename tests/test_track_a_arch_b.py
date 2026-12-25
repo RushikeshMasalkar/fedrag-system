@@ -444,6 +444,7 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     assert f'FINGERPRINT = "{arch_b.seal(plan)}"' in cells[2]
     assert "APPROVE_ADDITIONAL_BUDGET = False" in cells[2]
     assert "ARCH_B, GPU_REQUIRED, MAX_CALLS, PREFLIGHT_CAP = True, True, 200, 6" in cells[2]
+    assert "ALLOW_SETUP = False" in cells[4]
     assert "RUN_DEVELOPMENT = False" in cells[7]
     assert "APPROVE_PUBLIC_DATA = False" in cells[5]
     assert "APPROVE_PINNED_MODELS = False" in cells[5]
@@ -468,6 +469,45 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     )
     patch_sha = re.search(r'PATCH_SHA = "([0-9a-f]{64})"', cells[2]).group(1)
     assert hashlib.sha256(patch).hexdigest() == patch_sha
+
+
+def test_arch_b_notebook_surfaces_only_sanitized_child_failures():
+    notebook = json.loads(
+        Path("notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb").read_text()
+    )
+    cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
+    tree = ast.parse(cells[4])
+    helper = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "acquisition_failure"
+    )
+    namespace = {}
+    exec(compile(ast.Module(body=[helper], type_ignores=[]), "acquisition_failure", "exec"), namespace)
+    message = namespace["acquisition_failure"]
+
+    assert "acquisition_failure(action, latest)" in cells[4]
+    assert "dataset checksum" in message("acquire", {"blocked": "dataset checksum"})
+    assert "pinned Hub files unavailable" in message(
+        "acquire",
+        {
+            "blocked": (
+                "pinned Hub files unavailable, verify Internet or supply the input cache"
+            )
+        },
+    )
+    assert "check connectivity" in message("acquire", {"blocked": "pinned file"})
+    assert "check free space" in message("acquire", {"blocked": "OSError"})
+    assert "data schema" in message("acquire", {"blocked": "ValueError"})
+    for private in (
+        {"blocked": "raw private evidence passage"},
+        {"blocked": "/tmp/private/token"},
+        {"blocked": {"unexpected": "value"}},
+    ):
+        result = message("acquire", private)
+        assert "raw private evidence passage" not in result
+        assert "/tmp/private/token" not in result
+        assert "preserve any verified checkpoint and stop" in result
 
 
 def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(monkeypatch):
