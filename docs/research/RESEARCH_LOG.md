@@ -267,3 +267,51 @@ hidden.
 Source, protocol, asset revision, checksum and approval pins are unchanged.
 No held-out data was accessed. The one-time attempt is closed; no retry or
 new acquisition is authorized by this record.
+
+### 2026-12-25 · Natural Questions diagnostic URL correction
+
+Metadata-only checks ([repository API](https://huggingface.co/api/datasets/google-research-datasets/natural_questions),
+[pinned tree API](https://huggingface.co/api/datasets/google-research-datasets/natural_questions/tree/e8103d566bef4154c2c12b17c6095ec5275840cc/default?recursive=true&expand=true))
+confirmed that `google-research-datasets/natural_questions` is public,
+ungated and enabled at revision
+`e8103d566bef4154c2c12b17c6095ec5275840cc`. Its tree contains
+`default/train-00000-of-00287.parquet` at that commit with size
+192,114,191 bytes and LFS SHA-256
+`54d085c361f96b3f0cf13f1192d99bb332942e747ccc629bf96240a10e4fee76`,
+matching the frozen configuration exactly.
+
+**URL correction:** the earlier anonymous HEAD omitted `/datasets/` from
+the Hugging Face dataset route and returned 401. The corrected pinned URL,
+`https://huggingface.co/datasets/google-research-datasets/natural_questions/resolve/e8103d566bef4154c2c12b17c6095ec5275840cc/default/train-00000-of-00287.parquet`,
+returned HTTP 200 after one redirect and `Content-Length: 192114191`;
+the request was HEAD-only and transferred no body. Source inspection
+confirms `track_a.py` calls `hf_hub_download(..., repo_type="dataset")`,
+which is the correct repository type. There is no acquisition URL
+construction bug and no evidence that a token is needed for the corrected
+route. The earlier cell-5 acquisition failure remains unexplained; its
+generic wrapper error did not establish that it was an NQ 401.
+
+The CLI explicitly uses `token=False`; notebook setup also removes Hub
+token variables. That is appropriate for the verified public route, and a
+Kaggle secret is not a fix indicated by this test. The existing
+`INPUT_CACHE` route remains a fallback for a separate future acquisition
+problem: it checks the root-level basename against the frozen size and SHA
+before use. The locked child runtime separately provisions Python 3.11 and
+the GPU, model and evaluation extras; Kaggle's default Python 3.13 and its
+missing packages are not used by the acquisition subprocess.
+
+No assets, credentials, held-out data or inference were used in this
+follow-up. It does not reopen the closed one-time attempt or authorize a
+retry.
+
+### 2026-12-25 · Prospective Architecture B retry proposal
+
+A proposal for exactly one new paired development attempt is recorded in
+[TRACK_A_PREREGISTRATION.md](TRACK_A_PREREGISTRATION.md) with conditional
+Kaggle instructions in [NEXT_SESSION.md](NEXT_SESSION.md). It retains the
+existing 20 questions, 200 pages, five clients, A1/A2, seed 42,
+200-study-call and six-preflight caps, 3,600-second limit, development
+screen and privacy gates. **Pending human approval; not authorized.** The
+earlier attempt remains closed. No source, notebook, asset or evaluation
+pins changed; notebook approval and run defaults remain false. No retry,
+acquisition or inference occurred.

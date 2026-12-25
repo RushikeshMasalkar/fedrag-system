@@ -429,3 +429,37 @@ Stop after this pilot's first result. A miss closes Architectures A and
 B under this amendment. Do not automatically rerun Arch B; any pivot to
 Architecture C, further model calls, evaluation, lock or other experiment
 requires a separate future authorization.
+
+### Prospective infrastructure retry amendment · Pending human approval · 25 December 2026
+
+**STATUS: PENDING HUMAN APPROVAL — NOT AUTHORIZED.** The single attempt
+under the 24 December amendment is closed after its asset-acquisition
+blocker. This proposal requests authority for exactly one additional
+paired Architecture B development attempt; it does not revive or extend
+the exhausted authorization. No acquisition or execution is permitted
+unless this new proposal is explicitly approved by a human.
+
+If approved, retain the existing 20-question development cohort,
+200-page corpus, five clients, A1 and A2 layouts, seed 42, pinned source,
+dataset and models, and unchanged architecture and privacy gates. Cap the
+entire attempt at 200 study calls, six preflight calls and 3,600 seconds
+from GPU allocation, including setup, acquisition, checks and study. Use
+one Tesla T4 and one sequential server. No fresh examples, held-out data,
+evaluation, tuning, lock or follow-on is included.
+
+Keep the approved Architecture B screen unchanged: fully account for both
+layouts, verify integrity, require A2 strict at least 9/20 EM and at least
+19/20 complete, and require zero confirmed privacy violations or leakage.
+Also report the existing diagnostic target that non-owner nonempty
+proposals do not exceed 10% (at most 6/60 A2 non-owner routes); it does
+not replace or relax the primary screen. A pass permits manual review
+only.
+
+Stop immediately on any acquisition, integrity, privacy or accounting
+failure, and at the first time or call cap. Preserve any verified partial
+checkpoint; do not repeat uncertain calls, retry acquisition or restart
+the attempt. Retain the existing ownership, redaction, disclosure, H4,
+evidence and output-sanitization controls without exception. See the
+conditional Kaggle steps in [NEXT_SESSION.md](NEXT_SESSION.md).
+This proposal does not change the frozen machine specification or
+authorize any work before explicit human approval.

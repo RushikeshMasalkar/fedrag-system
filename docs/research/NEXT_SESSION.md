@@ -21,6 +21,80 @@ The locked source/fingerprint and asset pins, false approval defaults,
 historical receipts, models, datasets, privacy gates and thresholds are
 unchanged. No held-out data was accessed.
 
+### Metadata-only NQ follow-up · 25 December 2026
+
+The Hugging Face API confirms repository
+`google-research-datasets/natural_questions`, revision
+`e8103d566bef4154c2c12b17c6095ec5275840cc`, is public, ungated and enabled.
+Its `default/train-00000-of-00287.parquet` entry has the size and LFS SHA-256
+from `configs/track_a.json`. The prior 401 came from a diagnostic URL
+missing the `/datasets/` path segment. The corrected pinned dataset URL
+returns HTTP 200 after one redirect and advertises the expected
+`Content-Length: 192114191` on HEAD. The HEAD transferred no body.
+`track_a.py` explicitly supplies `repo_type="dataset"` to
+`hf_hub_download`, so its URL construction is correct. This fixes the
+diagnostic conclusion, not the original cell-5 failure, whose cause remains
+unknown. BGE/Qwen endpoints passed Kaggle HEAD checks.
+
+No read token is indicated for the corrected public endpoint. If a future,
+separately authorized acquisition still needs a local fallback, place only
+the pinned shard directly at the root of a private Kaggle input dataset as
+`train-00000-of-00287.parquet`, verify its 192,114,191-byte size and SHA-256
+`54d085c361f96b3f0cf13f1192d99bb332942e747ccc629bf96240a10e4fee76`, then
+set cell 2's `INPUT_CACHE` to that mounted directory. The runner rechecks
+both before use; this preserves dataset identity.
+
+Keep approval and run defaults false. This correction authorizes no
+acquisition or retry.
+
+### Prospective Architecture B retry amendment · 25 December 2026
+
+**STATUS: PENDING HUMAN APPROVAL — NOT AUTHORIZED.** The prior
+infrastructure-blocked attempt remains closed. This proposal would permit
+exactly one new paired Architecture B development attempt, only after
+separate explicit human approval. It does not reopen the prior attempt or
+permit a second try if this proposal is later approved and fails.
+
+The proposed attempt is limited to the existing 20 development questions
+and 200-page corpus, five clients, A1 and A2, seed 42, at most 200 study
+calls and six preflight calls, and 3,600 seconds total from GPU allocation
+(including setup, acquisition, preflight and study; account for time spent
+before cell 2). The five clients, pinned dataset/model/source identities,
+architecture, evaluation thresholds and privacy gates remain unchanged.
+No held-out data, evaluation, locking, tuning or follow-on work is included.
+
+Retain the existing Architecture B development screen: complete accounting
+for both layouts, verified integrity, at least 19/20 complete and at least
+9/20 correct on A2 strict, with zero confirmed privacy violations or
+leakage. Also report the unchanged diagnostic target of at most 6/60
+non-owner nonempty proposals on A2; this does not relax or replace the
+primary screen. Passing permits manual review only. Preserve all existing
+ownership, redaction, disclosure, H4, output-sanitization and evidence
+controls. Stop immediately on acquisition, integrity, privacy or accounting
+failure; also stop at any call or time cap. Preserve any verified
+checkpoint; do not retry uncertain calls or restart the attempt.
+
+**Conditional Kaggle steps, only if this proposal is separately approved:**
+use the existing private Architecture B notebook with Internet and one
+Tesla T4, without changing its pinned source, protocol or fingerprint.
+Before starting, set `APPROVE_ADDITIONAL_BUDGET=True` in cell 2 and enter
+any elapsed allocation seconds. Run cells 2–4 in order, setting
+`ALLOW_SETUP=True` in cell 4 only after the budget approval. At cell 5,
+review the frozen assets, then set `APPROVE_PUBLIC_DATA=True` and
+`APPROVE_PINNED_MODELS=True` and execute acquisition once. Run cell 6
+once; only after successful backend checks set `RUN_DEVELOPMENT=True` in
+cell 7 and execute the paired run once. Run cell 8 to verify and preserve
+the result/checkpoint. Stop on any failure; do not rerun. Until explicit
+human approval is recorded, do not change these flags or execute the
+acquisition/run cells; their defaults remain false.
+
+Kaggle's default Python 3.13 is only the bootstrap interpreter. `uv sync
+--locked --python 3.11` provisions `runtime/venv` with the locked GPU,
+models and evaluation extras (including `datasets`/`pyarrow`), then runs
+`pip check`; the child CLI uses that isolated interpreter. No changes to
+source fingerprints, pins or dependency lock are indicated. The conditional
+steps above do not authorize an attempt.
+
 ## Separate Clean Final workflow
 
 The [Clean Final handoff](CLEAN_FINAL.md) is a separate study. Its

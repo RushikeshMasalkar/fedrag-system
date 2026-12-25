@@ -5,7 +5,15 @@ stopped during asset acquisition after setup. The main experiment did not
 run and produced no measurements or receipt. Record this as
 infrastructure-blocked, not as a measured development failure. The
 one-time attempt is closed; no retry, new acquisition or follow-on is
-authorized. The 24 December approval and pins below are historical.
+authorized. A metadata-only follow-up found the 401 was from a malformed
+diagnostic URL; the corrected dataset URL returns 200, and acquisition
+already specifies the dataset repo type. The original acquisition failure
+remains unresolved; see the [follow-up record](NEXT_SESSION.md). The
+24 December approval and pins below are historical. A proposal for exactly
+one new attempt is recorded in the
+[preregistration](TRACK_A_PREREGISTRATION.md) with conditional Kaggle
+instructions in [NEXT_SESSION.md](NEXT_SESSION.md). It is pending human
+approval only; it does not alter the closed status or authorize a retry.
 
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
 closed after three runs. One separate Architecture B development pilot

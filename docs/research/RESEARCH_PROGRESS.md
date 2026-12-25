@@ -105,3 +105,19 @@ Live results pending. No reliability claim.
 acquisition after setup, before the main experiment. No measurements or
 receipt resulted. Record it as infrastructure-blocked, not as a measured
 development failure; no retry is authorized.
+
+### 2026-12-25 · NQ diagnostic URL correction
+
+Metadata verifies the frozen repository, revision, training-shard path,
+size and LFS checksum; the repository is public and ungated. The initial
+401 was from a diagnostic URL missing `/datasets/`; the correct dataset
+route returns HTTP 200 and the pinned size on HEAD. The acquisition already
+sets `repo_type="dataset"`. The original cell-5 cause remains unknown; the
+one-time authorization remains closed.
+
+### 2026-12-25 · Prospective retry amendment
+
+A proposal for exactly one new, bounded Architecture B development attempt
+is pending human approval; it does not authorize acquisition or execution.
+It preserves the frozen data, architecture, model identities, thresholds,
+privacy gates and notebook approval defaults.
