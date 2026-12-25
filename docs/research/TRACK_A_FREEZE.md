@@ -4,24 +4,23 @@
 stopped during asset acquisition after setup. The main experiment did not
 run and produced no measurements or receipt. Record this as
 infrastructure-blocked, not as a measured development failure. The
-one-time attempt is closed; no retry, new acquisition or follow-on is
-authorized. A metadata-only follow-up found the 401 was from a malformed
-diagnostic URL; the corrected dataset URL returns 200, and acquisition
-already specifies the dataset repo type. The original acquisition failure
-remains unresolved; see the [follow-up record](NEXT_SESSION.md). The
-24 December approval and pins below are historical. A proposal for exactly
-one new attempt is recorded in the
-[preregistration](TRACK_A_PREREGISTRATION.md) with conditional Kaggle
-instructions in [NEXT_SESSION.md](NEXT_SESSION.md). It is pending human
-approval only; it does not alter the closed status or authorize a retry.
+original attempt and its 24 December authorization are closed. A separate
+one-time retry was explicitly authorized on 25 December under the
+[preregistration amendment](TRACK_A_PREREGISTRATION.md); it has not been
+executed. No further retry or follow-on is authorized. A metadata-only
+follow-up found the 401 was from a malformed diagnostic URL; the corrected
+dataset URL returns 200, and acquisition already specifies the dataset
+repo type. The original acquisition failure remains unresolved; see the
+[follow-up record](NEXT_SESSION.md). Pins and the historical 24 December
+record below remain unchanged.
 
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
-closed after three runs. One separate Architecture B development pilot
-is authorized under the amendment in
+closed after three runs. At that checkpoint, one separate Architecture B
+development pilot was authorized under the amendment in
 [TRACK_A_PREREGISTRATION.md](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
-The [checkpoint decision](#checkpoint-decision) supersedes earlier
-recommendations. No lock, evaluation, publication or security study is
-authorized.
+That authorization is consumed, as recorded below. The [checkpoint
+decision](#checkpoint-decision) supersedes earlier recommendations. No
+lock, evaluation, publication or security study is authorized.
 
 ## Checkpoint decision
 
@@ -31,15 +30,16 @@ and 4/20 complete against 9/20 and 19/20 required. The first two
 development receipts retain their original machine status of `PENDING`.
 Do not promote the highest scoring run or reopen any notebook.
 
-**One bounded Architecture B pilot is authorized.** It uses the local
-answerability prototype with explicit abstention and unchanged release
-and voting rules. It is distinct from the measured
+**The 24 December bounded Architecture B pilot authorization is consumed.**
+It used the local answerability prototype with explicit abstention and
+unchanged release and voting rules. It is distinct from the measured
 **Candidate B** (a different prompt with historical H4 within
 Architecture A). The earlier A/B/C labels below refer to verifier
 candidates. The prototype has no live result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
-and [approved protocol and one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
-Only the single pilot in that amendment is approved; no rerun, follow-on
-calls, lock or evaluation is authorized.
+and [historical one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
+One distinct retry is now authorized under the
+[25 December amendment](TRACK_A_PREREGISTRATION.md); no other rerun,
+follow-on calls, lock or evaluation is authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`
@@ -49,8 +49,9 @@ match the notebook pins; its embedded patch digest matches. The offline
 suite passed 504 tests (three deprecation warnings), Architecture B
 targeted tests passed, and full Ruff and repository mypy checks passed.
 The notebook retains false approval/run defaults. This is engineering
-validation only; the separate one-time pilot authorization is recorded
-in the preregistration. It grants no subsequent experiment authority.
+validation only; the 24 December pilot authorization is historical and
+consumed. The separate 25 December retry authorization is recorded in the
+preregistration and does not grant any further experiment authority.
 
 ### Verified Candidate B registration
 

@@ -113,11 +113,13 @@ size and LFS checksum; the repository is public and ungated. The initial
 401 was from a diagnostic URL missing `/datasets/`; the correct dataset
 route returns HTTP 200 and the pinned size on HEAD. The acquisition already
 sets `repo_type="dataset"`. The original cell-5 cause remains unknown; the
-one-time authorization remains closed.
+one-time authorization was closed at the time of this entry.
 
-### 2026-12-25 · Prospective retry amendment
+### 2026-12-25 · One-time retry authorized
 
-A proposal for exactly one new, bounded Architecture B development attempt
-is pending human approval; it does not authorize acquisition or execution.
-It preserves the frozen data, architecture, model identities, thresholds,
-privacy gates and notebook approval defaults.
+Explicit human approval now authorizes exactly one new, bounded
+Architecture B development attempt under the amendment in
+`TRACK_A_PREREGISTRATION.md`. The earlier acquisition-blocked attempt
+remains a separate closed record. The new attempt has not been executed;
+frozen data, architecture, model identities, thresholds, privacy gates
+and false notebook approval defaults are unchanged.

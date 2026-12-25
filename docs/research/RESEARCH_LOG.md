@@ -301,17 +301,19 @@ the GPU, model and evaluation extras; Kaggle's default Python 3.13 and its
 missing packages are not used by the acquisition subprocess.
 
 No assets, credentials, held-out data or inference were used in this
-follow-up. It does not reopen the closed one-time attempt or authorize a
-retry.
+follow-up. The URL correction itself did not reopen the closed one-time
+attempt or authorize a retry; the separate human authorization is recorded
+below.
 
-### 2026-12-25 · Prospective Architecture B retry proposal
+### 2026-12-25 · One-time Architecture B retry authorization
 
-A proposal for exactly one new paired development attempt is recorded in
-[TRACK_A_PREREGISTRATION.md](TRACK_A_PREREGISTRATION.md) with conditional
-Kaggle instructions in [NEXT_SESSION.md](NEXT_SESSION.md). It retains the
-existing 20 questions, 200 pages, five clients, A1/A2, seed 42,
-200-study-call and six-preflight caps, 3,600-second limit, development
-screen and privacy gates. **Pending human approval; not authorized.** The
-earlier attempt remains closed. No source, notebook, asset or evaluation
-pins changed; notebook approval and run defaults remain false. No retry,
-acquisition or inference occurred.
+The explicit human authorization for exactly one new paired development
+attempt is recorded in
+[TRACK_A_PREREGISTRATION.md](TRACK_A_PREREGISTRATION.md), with Kaggle
+instructions in [NEXT_SESSION.md](NEXT_SESSION.md). It retains the existing
+20 questions, 200 pages, five clients, A1/A2, seed 42, 200-study-call and
+six-preflight caps, 3,600-second limit, development screen and privacy
+gates. The original infrastructure-blocked attempt remains closed and
+separate. No source, notebook, asset or evaluation pins changed; notebook
+approval and run defaults remain false. The authorized retry has not been
+executed; no assets were downloaded or inference run.
