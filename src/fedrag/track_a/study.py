@@ -220,6 +220,8 @@ def measure(
                 stats["trace"] = dict(
                     result.trace,
                     retrieved=len(ranked),
+                    vote_group=0,
+                    vote_correct=0,
                     vote_support=0,
                     vote_pages=0,
                     reference_rank=next(
@@ -256,10 +258,17 @@ def measure(
                 groups.setdefault(normalized(vote.value), []).append(
                     (i, refs[i, vote.sources[0]])
                 )
-        for group in groups.values():
+        # Insertion order is first voting site in this question, never lexical order.
+        for ordinal, group in enumerate(groups.values(), 1):
+            correct = sum(routes[i]["local_em"] for i, _ in group)
             pages = len({page for _, page in group})
             for i, _ in group:
-                routes[i]["trace"].update(vote_support=len(group), vote_pages=pages)
+                routes[i]["trace"].update(
+                    vote_group=ordinal,
+                    vote_correct=correct,
+                    vote_support=len(group),
+                    vote_pages=pages,
+                )
     items = {}
     for rule in POLICIES:
         d = decisions.get(rule)

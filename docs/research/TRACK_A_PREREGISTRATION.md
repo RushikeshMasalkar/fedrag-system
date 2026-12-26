@@ -558,11 +558,27 @@ thresholds remain fixed. The [engineering record](RESEARCH_LOG.md#architecture-b
 identifies the build. Its diagnostic flag defaults false and enters the
 execution identity. Never relabel or merge v1 receipts into v2.
 
-### Future collection proposal · Unapproved
+### Full diagnostic pilot amendment · PENDING
 
-First review the sanitized trace schema offline. If the human investigator
-later approves live collection, integrate it into one fresh paired pilot
-without additional inference. Do not tune from partial results. Compare
+**26 December 2026 · Pending independent human approval.** No execution
+is authorized. This proposal covers one fresh development session on
+[`track-a.arch-b.v2.1`](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+with schema `track-a.arch-b.trace.v2` and specification
+`b4b8523dd5b2293530a2627cb1d5c6ba58906fd5642fda119f4ff7872121abdc`.
+Retain the pinned Qwen3-8B Q4_K_M, BGE-small, Natural Questions revision,
+checksums and cohort assignments. All four prior authorizations are
+consumed. Carry no state, calls or time forward.
+
+The purpose is operational diagnostic evidence collection on the same
+cohort. This design offers no promised gain or independent confirmation.
+Only after approval require explicit diagnostics ON from Cell 2 through
+verification. All seven repository switches remain false. Preserve the
+existing citation, H4, permission, redaction and disclosure requirements.
+Use one T4 session. Stop on failure or interruption with no retry or
+resume. Preserve verified receipts and keep them private.
+
+Collect the observations without additional inference. Do not tune from
+partial results. Compare
 rank, provided count, reported usage, termination, support flags, limit
 counters, title eligibility and H4 categories before proposing a behavioral
 change. Do not infer semantic error from a proxy. Any subsequent behavior
@@ -583,5 +599,5 @@ change or experiment needs separate review and prospective approval.
   1,000 pages, both layouts at seeds 42, 137 and 2026. Require mean A2
   strict EM ≥45%, ≥40% EM and ≥95% completion per seed, zero privacy
   violations or leaks, full integrity, separation, accounting, fixed
-  policies and the preregistered paired analysis. The v2 pilot runtime
+  policies and the preregistered paired analysis. The v2.1 pilot runtime
   disallows evaluation and lock.

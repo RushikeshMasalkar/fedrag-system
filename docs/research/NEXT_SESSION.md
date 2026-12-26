@@ -1,33 +1,37 @@
 # Track A · Architecture B attempt disposition
 
-**Offline checkpoint · 26 December 2026.** Review the [v2 diagnostics](RESEARCH_LOG.md#architecture-b-v2-offline-checkpoint)
-and [question audit](TRACK_A_RESULTS.md#offline-failure-analysis--26-december-2026).
-Only offline engineering was reopened. No live step is authorized.
+**Offline checkpoint · 26 December 2026.** The researcher can approve or
+decline the [pending diagnostic pilot](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending).
+No live step is authorized. The [v2.1 build and pins](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+passed 558 offline tests, including 74 Architecture B tests. The
+[question matrix](TRACK_A_RESULTS.md#diagnostic-evidence-matrix--26-december-2026)
+describes the remaining limits. All earlier authorizations are consumed.
 Use `bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b`
 to compare the prospective pins. Keep v1 receipts under their original
 identity. The historical notebook is available at `bd149bf`.
 
 ### Conditional instructions for a separately authorized diagnostic pilot
 
-Only after explicit approval of the [proposed scope](TRACK_A_PREREGISTRATION.md#future-collection-proposal--unapproved)
-and pinned v2 build, use a private copy of
+Only after explicit approval of this exact diagnostic build, use a private copy of
 [`FedRAG_Track_A_Arch_B_Kaggle.ipynb`](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb).
 Use one fresh T4 session, internet for setup, no prior checkpoint and no
 saved output. Start timing at GPU allocation. Keep repository defaults false.
 
 1. In Cell 2 enter elapsed allocation time in `ALLOCATION_SECONDS_BEFORE_CELL_2`.
-   Set `APPROVE_ADDITIONAL_BUDGET=True` and, only with diagnostics explicitly
-   approved, `APPROVE_DIAGNOSTICS=True`. Run Cell 2, then Cell 3 for hardware
+   Set `APPROVE_ADDITIONAL_BUDGET=True` and `APPROVE_DIAGNOSTICS=True`.
+   Keep diagnostics ON throughout. Run Cell 2, then Cell 3 for hardware
    and storage checks.
 2. In Cell 4 set `ALLOW_SETUP=True`, run it and compare the source,
-   specification, version and limits to the offline plan.
+   specification, version, diagnostic schema and limits to the offline plan.
 3. In Cell 5 set `APPROVE_DEVELOPMENT=True`, `APPROVE_PUBLIC_DATA=True`
    and `APPROVE_PINNED_MODELS=True` before acquisition. Run Cell 5, then
    Cell 6 for backend admission.
 4. Only after admission set `RUN_DEVELOPMENT=True` in Cell 7 and run once.
-   Use Cell 8 for verification and private export. Save the external
-   SHA-256 separately. Stop on failure or interruption, retaining only
-   verified checkpoints. Never retry uncertain calls or carry budget forward.
+   Use Cell 8 for verification and private export of
+   `FedRAG_Track_A_Arch_B_results.zip`. Save the external SHA-256 separately.
+   Stop on failure or interruption, preserving any verified receipt.
+   Never retry or resume. End the GPU session within 3,600 seconds including
+   setup. The caps are 200 study calls and six preflight calls.
 
 ### Historical closeout
 

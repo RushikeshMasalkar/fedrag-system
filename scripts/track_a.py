@@ -147,6 +147,7 @@ def lock(state, path, spec):
         b.VERSION,
         arch.VERSION,
         arch.LEGACY,
+        arch.PREVIOUS,
     ):
         raise ValueError("lock not approved")
     check_identity(state, spec)
@@ -168,7 +169,7 @@ def lock(state, path, spec):
 
 
 def approved_candidate(config, spec):
-    if spec.get("version") in (b.VERSION, arch.VERSION, arch.LEGACY):
+    if spec.get("version") in (b.VERSION, arch.VERSION, arch.LEGACY, arch.PREVIOUS):
         raise ValueError("lock not approved")
     path = Path(config["lock"])
     if not path.is_file() or checksum(path) != config["lock_sha"]:
@@ -196,7 +197,7 @@ def candidate(config, spec, split, backend, weights):
     )
     if config["mode"] == "development":
         if spec.get("version") == arch.VERSION:
-            base["diagnostics"] = config.get("approve_diagnostics", False)
+            base["diagnostics"] = config["approve_diagnostics"]
         return base
     entry = approved_candidate(config, spec)
     if not entry.get("development_receipt") or entry != dict(
@@ -595,6 +596,7 @@ def main():
         if args.arch_b:
             plan.update(
                 contract=arch.CONTRACT,
+                diagnostic_schema=arch.TRACE_SCHEMA,
                 approval_required=True,
                 max_preflight=arch.PREFLIGHT_CAP,
                 time_limit_s=arch.LIMIT,
@@ -605,9 +607,18 @@ def main():
         arch.approved(config, spec)
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
-    states = [receipt.read(Path(path), digest) for path, digest in args.archive]
-    for state in states:
+
+    def verified(path, digest):
+        state = receipt.read(path, digest)
         check_identity(state, spec)
+        if (
+            args.arch_b
+            and state["candidate"]["diagnostics"] is not config["approve_diagnostics"]
+        ):
+            raise ValueError("diagnostic mode mismatch")
+        return state
+
+    states = [verified(Path(path), digest) for path, digest in args.archive]
     if args.action == "import":
         path = receipt.register(out, states)
         return dict(registered=path.name, sha256=checksum(path))
@@ -623,8 +634,7 @@ def main():
     if args.action in ("verify", "aggregate"):
         path = out / filename
         digest = checksum(path)
-        state = receipt.read(path, digest)
-        check_identity(state, spec)
+        state = verified(path, digest)
         return dict(sha256=digest, status=analyze(state)["decision"]["status"])
     if not args.config or config["source"] != spec["source"] or not config["gpu"]:
         raise ValueError("source or GPU requirement")
@@ -681,6 +691,7 @@ def failure_stage(exc):
         (arch.__name__, "judge"): "local checks",
         (arch.__name__, "summarize_routes"): "route diagnostics",
         (arch.__name__, "validate_row"): "route validation",
+        (arch.__name__, "validate_diagnostics"): "route validation",
         (receipt.__name__, "export"): "checkpoint",
         (receipt.__name__, "validate"): "receipt validation",
         (receipt.__name__, "read"): "receipt verification",

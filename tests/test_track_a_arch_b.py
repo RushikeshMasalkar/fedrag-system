@@ -2,12 +2,16 @@ import ast
 import base64
 import csv
 import hashlib
+import itertools
 import json
 import re
 import sys
 import time
+import uuid
 import zlib
-from contextlib import nullcontext
+from collections import defaultdict
+from contextlib import ExitStack, nullcontext
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -17,7 +21,7 @@ from zipfile import ZipFile
 import httpx
 import pytest
 
-from fedrag.coordination import Envelope
+from fedrag.coordination import Envelope, normalized
 from fedrag.retrieval import Encoder, Store, checksum
 from fedrag.schema import Document, Query, Question, Settings
 from fedrag.track_a import (
@@ -291,7 +295,8 @@ def test_owner_and_failure_code_counters(site):
 def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     monkeypatch.setattr("sys.argv", ["track_a", "plan", "--arch-b"])
     plan = runner.main()
-    assert plan["version"] == "track-a.arch-b.v2"
+    assert plan["version"] == "track-a.arch-b.v2.1"
+    assert plan["diagnostic_schema"] == arch_b.TRACE_SCHEMA
     assert plan["contract"] == "direct-answer.v4"
     assert plan["approval_required"] is True
     assert plan["max_development"] == 200
@@ -306,6 +311,7 @@ def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     spec = runner.specification(arch_b=True)
     config = dict(
         additional_budget_approved=True,
+        approve_diagnostics=False,
         development_ok=True,
         fingerprint=arch_b.seal(spec),
         mode="development",
@@ -318,6 +324,7 @@ def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     invalid = [
         dict(config, approve_diagnostics="true"),
         dict(config, approve_diagnostics=1),
+        {k:v for k,v in config.items() if k != "approve_diagnostics"},
         dict(config, additional_budget_approved=False),
         dict(config, fingerprint="0" * 64),
         dict(config, mode="evaluation"),
@@ -466,6 +473,8 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     assert "approve_diagnostics=APPROVE_DIAGNOSTICS" in cells[2]
     assert all("attachments" not in cell for cell in notebook["cells"])
     assert "ARCH_B, GPU_REQUIRED, MAX_CALLS, PREFLIGHT_CAP = True, True, 200, 6" in cells[2]
+    assert f'plan["version"] != "{arch_b.VERSION}"' in cells[4]
+    assert f'plan["diagnostic_schema"] != "{arch_b.TRACE_SCHEMA}"' in cells[4]
     assert "ALLOW_SETUP = False" in cells[4]
     assert "RUN_DEVELOPMENT = False" in cells[7]
     assert "APPROVE_DEVELOPMENT = False" in cells[5]
@@ -667,6 +676,18 @@ def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(
     routes = [
         {
             "site": site,
+            "explicit_empty": 1,
+            "structured": 1,
+            "ownership": 1,
+            "raw_response": 1,
+            "provided": 1,
+            "rank": 0,
+            "shown": 0,
+            "shown_support": 0,
+            "original": "approved",
+            "revised": "approved",
+            "response_bytes": 128,
+            "estimated_tokens": 100,
             "status": "empty",
             "calls": 1,
             "failure_code": "empty_insufficient",
@@ -699,7 +720,9 @@ def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(
             for policy in POLICIES
         },
     }
-    candidate = {"spec": {"version": arch_b.VERSION}}
+    routes[0]["available"] = 1
+    row["arch_b"] = arch_b.summarize_routes(routes)
+    candidate = {"spec": {"version": arch_b.VERSION, "amendment": {"diagnostic_schema": arch_b.TRACE_SCHEMA}}, "diagnostics": False}
     state = {
         "kind": "kaggle",
         "mode": "development",
@@ -744,6 +767,10 @@ def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(
 
 @pytest.fixture
 def paired_pilot(tmp_path, runner, monkeypatch):
+    return _paired_pilot(tmp_path, runner, monkeypatch)
+
+
+def _paired_pilot(tmp_path, runner, monkeypatch):
     """Synthetic stores and HTTP responses, production study, saves and verification."""
     docs = {
         str(i): Document(
@@ -812,6 +839,7 @@ def paired_pilot(tmp_path, runner, monkeypatch):
         distribution="both",
         max_calls=200,
         additional_budget_approved=True,
+        approve_diagnostics=False,
         fingerprint=runner.seal(spec),
         started=time.monotonic(),
         source=spec["source"],
@@ -836,13 +864,14 @@ def paired_pilot(tmp_path, runner, monkeypatch):
     )
     calls = []
 
-    def execute(interrupt=False, audit=False):
+    def execute(interrupt=False, audit=False, *, diagnostics=None):
         if audit:
+            docs["22"] = docs["22"].model_copy(update={"title": "TitleSentinel"})
             docs["6"] = docs["6"].model_copy(
                 update={"title": "engine", "metadata": {"sensitive": True}}
             )
-            config["approve_diagnostics"] = True
-            request.write_text(json.dumps(config))
+        config["approve_diagnostics"] = audit if diagnostics is None else diagnostics
+        request.write_text(json.dumps(config))
 
         def respond(req):
             if req.url.path.endswith("/apply-template"):
@@ -973,10 +1002,11 @@ def test_arch_b_paired_receipt(paired_pilot, runner):
         assert all(b"Ada Lovelace" not in z.read(k) for k in z.namelist())
 
 
-def test_arch_b_interrupted_receipt(paired_pilot, runner):
+@pytest.mark.parametrize("enabled", [False, True])
+def test_arch_b_interrupted_receipt(paired_pilot, runner, enabled):
     execute, calls, archive = paired_pilot
     with pytest.raises(KeyboardInterrupt):
-        execute(interrupt=True)
+        execute(interrupt=True, diagnostics=enabled)
     assert len(calls) == 13
     assert runner.main() == dict(sha256=checksum(archive), status="PENDING")
     with ZipFile(archive) as z:
@@ -1000,6 +1030,7 @@ def test_arch_b_interrupted_receipt(paired_pilot, runner):
     assert len(state["sessions"]) == 1
     assert list(state["jobs"]) == ["A1-42"]
     assert state["jobs"]["A1-42"]["rows"][-1] == runner.reserve(2)
+    assert state["candidate"]["diagnostics"] is enabled
 
 
 def test_arch_b_missing_guard_result_preserves_previous_save(
@@ -1013,7 +1044,7 @@ def test_arch_b_missing_guard_result_preserves_previous_save(
         if result.stats["status"] == "answer":
             del result.stats["original"]
 
-    # Reproduce the historical adapter omission. Metrics must never invent a result.
+    # Catch the historical omission during validation, before metrics or disk write.
     with monkeypatch.context() as patch:
         patch.setattr(arch_b, "judge", omit_guard_result)
         patch.setattr(runner, "main", execute)
@@ -1022,8 +1053,8 @@ def test_arch_b_missing_guard_result_preserves_previous_save(
         assert stopped.value.code == 1
     assert len(calls) == 15
     assert json.loads(capsys.readouterr().out.splitlines()[-1]) == {
-        "blocked": "KeyError",
-        "stage": "metrics",
+        "blocked": "ValueError",
+        "stage": "route validation",
     }
     assert runner.main() == dict(sha256=checksum(archive), status="PENDING")
     with ZipFile(archive) as z:
@@ -1278,3 +1309,528 @@ def test_no_context_no_generation(site, monkeypatch):
     )
     request.assert_not_called()
     assert result.stats["status"] == "context" and result.wire is None
+
+
+def _rehashed(path, payload):
+    with ZipFile(path, "w") as z:
+        for name, content in payload.items():
+            z.writestr(name, content)
+        z.writestr("SHA256SUMS", receipt.sums(payload))
+    with ZipFile(path) as z:
+        assert z.testzip() is None
+        assert all(
+            hashlib.sha256(z.read(name)).hexdigest() == digest
+            for digest, name in (
+                line.split() for line in z.read("SHA256SUMS").decode().splitlines()
+            )
+        )
+    return checksum(path)
+
+
+def test_rehashed_contradictions(paired_pilot, runner, tmp_path):
+    execute, _, archive = paired_pilot
+    execute(audit=True)
+    with ZipFile(archive) as z:
+        payload = {name: z.read(name) for name in z.namelist() if name != "SHA256SUMS"}
+    state = receipt.read(archive, checksum(archive))
+    target = tmp_path / "bad.zip"
+
+    def reject(trial, match="diagnostic|trace|H4|Arch B"):
+        # Reconcile client CSV as well, so an ordinary table mismatch cannot mask a defect.
+        edited = dict(payload)
+        edited["checkpoint.json"] = runner.encode(trial)
+        edited["clients.csv"] = report.table(report.client_rows(trial))
+        digest = _rehashed(target, edited)
+        with pytest.raises(ValueError, match=match):
+            receipt.read(target, digest)
+
+    trace_cases = [
+        (4, "answer", dict(vote_support=5, vote_pages=5)),
+        (4, "answer", dict(vote_support=3)),
+        (4, "answer", dict(vote_group=0)),
+        (4, "answer", dict(vote_group=3)),
+        (4, "answer", dict(vote_correct=1)),
+        (4, "answer", dict(vote_pages=2)),
+        (4, "answer", dict(vote_support=True)),
+        (4, "answer", dict(citation="invalid", cited_rank=0)),
+        (4, "answer", dict(cited_rank=0)),
+        (4, "answer", dict(finish="length")),
+        (4, "answer", dict(finish="truncated")),
+        (4, "answer", dict(h4_reason="value_missing")),
+        (4, "answer", dict(characters=81)),
+        (4, "answer", dict(characters=1, whitespace=4)),
+        (4, "answer", dict(title_match=True)),
+        (4, "answer", dict(raw_private_value=True)),
+        (4, "answer", dict(title_public=True, title_match=False)),
+        (4, "answer", dict(reference_rank=0)),
+        (4, "answer", dict(retrieved=1)),
+        (0, "empty", dict(vote_group=1)),
+        (0, "empty", dict(vote_correct=1)),
+        (0, "empty", dict(finish="length")),
+        (0, "empty", dict(decoded_claim=True)),
+        (1, "h4_rejected", dict(h4_reason=None)),
+        (1, "h4_rejected", dict(h4_reason="question_overlap+identifier_missing")),
+        (1, "h4_rejected", dict(h4_reason="unknown")),
+        (1, "budget", dict(tokens=1, groups=1, whitespace=1, characters=1)),
+        (1, "budget", dict(citation="valid", cited_rank=1)),
+        (
+            6,
+            "guard_rejected",
+            dict(title_match=None, title_public=None, title_sensitive=None),
+        ),
+        (6, "guard_rejected", dict(title_public=True)),
+    ]
+    for q, status, changes in trace_cases:
+        trial = deepcopy(state)
+        r = next(
+            r
+            for r in trial["jobs"]["A2-42"]["rows"][q]["routes"]
+            if r["status"] == status
+        )
+        r["trace"].update(changes)
+        reject(trial)
+    for q, status, field, value in [
+        (4, "answer", "ownership", 0),
+        (4, "answer", "ownership", True),
+        (4, "answer", "outcome", "empty_insufficient"),
+        (4, "answer", "permission", 0),
+        (4, "answer", "evidence_status", "insufficient"),
+        (4, "answer", "rank", False),
+        (4, "answer", "support_check", dict.fromkeys(arch_b.SUPPORT_FLAGS, False)),
+        (4, "answer", "structured", False),
+        (4, "answer", "response_bytes", 0),
+        (0, "empty", "explicit_empty", 0),
+        (1, "h4_rejected", "h4", 1),
+        (6, "guard_rejected", "revised", "approved"),
+        (6, "guard_rejected", "permission", 1),
+        (6, "guard_rejected", "original_source", "other"),
+    ]:
+        trial = deepcopy(state)
+        r = next(
+            r
+            for r in trial["jobs"]["A2-42"]["rows"][q]["routes"]
+            if r["status"] == status
+        )
+        r[field] = value
+        reject(trial)
+    for q, key, value in [
+        (3, "conflict", 0),
+        (4, "unique_sources", 2),
+        (4, "support", 3),
+        (4, "em", 1),
+    ]:
+        trial = deepcopy(state)
+        trial["jobs"]["A2-42"]["rows"][q]["policies"]["strict"][key] = value
+        reject(trial)
+    for key in ("trace", "original_source"):
+        trial = deepcopy(state)
+        r = next(
+            r for r in trial["jobs"]["A2-42"]["rows"][6]["routes"] if r["available"]
+        )
+        del r[key]
+        reject(trial)
+    for value in [None, 1, "true"]:
+        trial = deepcopy(state)
+        if value is None:
+            del trial["candidate"]["diagnostics"]
+        else:
+            trial["candidate"]["diagnostics"] = value
+        trial["identity"] = runner.seal(trial["candidate"])
+        reject(trial)
+    for member in [
+        "manifest.json",
+        "configuration.json",
+        "results.md",
+        "diagnostics.csv",
+        "policies.csv",
+    ]:
+        edited = dict(payload)
+        if member.endswith(".json"):
+            edited[member] = runner.encode(
+                json.loads(payload[member]) | {"diagnostics": False}
+            )
+        elif member == "results.md":
+            edited[member] = payload[member].replace(b"mode ON", b"mode OFF")
+        else:
+            edited[member] = payload[member] + b"\n"
+        assert edited[member] != payload[member]
+        digest = _rehashed(target, edited)
+        with pytest.raises(ValueError):
+            receipt.read(target, digest)
+
+
+def _observed_pilot(root, runner, patch, enabled):
+    root.mkdir()
+    execute, calls, archive = _paired_pilot(root, runner, patch)
+    counter = itertools.count(1)
+    patch.setattr(uuid, "uuid4", lambda: uuid.UUID(int=next(counter)))
+    patch.setenv("HF_TOKEN", "CredentialSentinel")
+    seen = defaultdict(list)
+    http = httpx.MockTransport.handle_request
+
+    def capture(self, request):
+        body = json.loads(request.content)
+        path = request.url.path
+        seen[path].append(body)
+        if path.endswith("apply-template"):
+            return httpx.Response(200, json={"prompt": json.dumps(body["messages"])})
+        if path.endswith("chat/completions"):
+            assert json.loads(seen["/tokenize"][-1]["content"]) == body["messages"]
+        return http(self, request)
+
+    patch.setattr(httpx.MockTransport, "handle_request", capture)
+    infer, decide, verified = study.infer, study.decide_all, local.verified
+
+    def observe(*args, **kw):
+        seen["ranked"].append(deepcopy(args[4]))
+        result = infer(*args, **kw)
+        seen["packed"].append(deepcopy(result.shown))
+        seen["proposals"].append(deepcopy(result.proposal))
+        seen["packets"].append(result.wire)
+        seen["local"].append(
+            {k: v for k, v in result.stats.items() if k != "generation_s"}
+        )
+        return result
+
+    def voting(*args):
+        result = decide(*args)
+        seen["policies"].append(deepcopy(result))
+        return result
+
+    def h4(*args):
+        result = verified(*args)
+        seen["h4"].append(result)
+        return result
+
+    patch.setattr(study, "infer", observe)
+    patch.setattr(study, "decide_all", voting)
+    patch.setattr(local, "verified", h4)
+    execute(audit=True, diagnostics=enabled)
+    assert len(calls) == len(seen["/v1/chat/completions"]) == 200
+    assert len(seen["policies"]) == 40 and seen["h4"]
+    assert runner.main() == dict(sha256=checksum(archive), status="DEVELOPMENT_FAIL")
+    state = receipt.read(archive, checksum(archive))
+    assert state["candidate"]["diagnostics"] is enabled
+    info = metrics.analyze(state)
+    assert info["accounting"] == dict(
+        study=200,
+        planned=200,
+        unused=0,
+        unknown_max=0,
+        checks=6,
+        uncertain_checks_max=0,
+    )
+    for job, item in state["jobs"].items():
+        seen["scores"].append(info["stats"][job]["policies"])
+        for row in item["rows"]:
+            seen["outcomes"].append(
+                (job, row["question"], row["policies"], row["arch_b"])
+            )
+    with ZipFile(archive) as z:
+        assert z.testzip() is None
+        for digest, name in (
+            s.split() for s in z.read("SHA256SUMS").decode().splitlines()
+        ):
+            assert hashlib.sha256(z.read(name)).hexdigest() == digest
+        for name in ("configuration.json", "manifest.json"):
+            meta = json.loads(z.read(name))
+            assert (
+                meta["diagnostics"] is enabled
+                and meta["diagnostic_schema"] == arch_b.TRACE_SCHEMA
+            )
+        clients = list(csv.DictReader(z.read("clients.csv").decode().splitlines()))
+        assert (
+            len({(r["job"], r["question"], r["site"]) for r in clients})
+            == len(clients)
+            == 200
+        )
+        assert {k for k in clients[0] if k.startswith("trace_")} == (
+            {"trace_" + k for k in arch_b.RouteTrace.model_fields} if enabled else set()
+        )
+        for name in z.namelist():
+            raw = z.read(name)
+            for sentinel in (
+                b"TitleSentinel",
+                b"CredentialSentinel",
+                b"Ada Lovelace",
+                b"Bristol",
+                b"England",
+                b"Who wrote volume",
+                b"Other unrelated material",
+                b'"claims":',
+                b"one two three four five six",
+            ):
+                assert (
+                    sentinel not in raw
+                    and hashlib.sha256(sentinel).hexdigest().encode() not in raw
+                )
+    config = root / "request.json"
+    request = json.loads(config.read_bytes())
+    config.write_text(json.dumps(request | {"approve_diagnostics": not enabled}))
+    with pytest.raises(ValueError, match="diagnostic mode mismatch"):
+        runner.main()
+    del request["approve_diagnostics"]
+    config.write_text(json.dumps(request))
+    with pytest.raises(ValueError, match="execution not approved"):
+        runner.main()
+    return seen, state
+
+
+def test_identical_mixed_pilots(tmp_path, runner, monkeypatch):
+    with monkeypatch.context() as patch:
+        off, first = _observed_pilot(tmp_path / "off", runner, patch, False)
+    with monkeypatch.context() as patch:
+        on, second = _observed_pilot(tmp_path / "on", runner, patch, True)
+        assert first["identity"] != second["identity"]
+        with pytest.raises(ValueError, match="incompatible checkpoints"):
+            receipt.merge([first, second])
+    assert set(off) == set(on)
+    for stage in off:
+        assert off[stage] == on[stage], stage
+
+
+def test_equal_conflicts_keep_local_membership(tmp_path, monkeypatch):
+    monkeypatch.setattr(local, "fit", lambda api, prompt, q, rows, n: (rows, 80))
+    with ExitStack() as stack:
+        sites = []
+        for i in range(5):
+            store = Store(tmp_path / str(i), Settings(disclose=True))
+            stack.callback(store.db.close)
+            key = str(i % 4)
+            store.ingest(
+                [
+                    Document(
+                        id="local",
+                        title="Notes " + key,
+                        text="The writers of volume21 included Alpha-Beta and Delta-Zeta in edition "
+                        + key
+                        + ".",
+                    )
+                ]
+            )
+            rank = list(store.db.execute("SELECT * FROM chunks"))
+            sites.append(
+                study.Site(
+                    store, [rank, rank], [0, 0], local.context(store), {"local": key}
+                )
+            )
+        q = Query(id="q0", query="Who wrote volume21?")
+        truth = Question(
+            id="q0", query=q.query, gold=["0"], answers=["Alpha-Beta", "Delta-Zeta"]
+        )
+
+        def trial(index, values):
+            queue = iter(values + [None])
+
+            def respond(*args, **kw):
+                value = next(queue)
+                handle = json.loads(kw["json"]["messages"][1]["content"])["evidence"][
+                    0
+                ]["handle"]
+                raw = (
+                    proposal(claims=_claim(handle, value))
+                    if value
+                    else proposal(
+                        "insufficient", dict.fromkeys(arch_b.SUPPORT_FLAGS, False), []
+                    )
+                )
+                return dict(
+                    model="qwen3-8b",
+                    choices=[dict(finish_reason="stop", message=dict(content=raw))],
+                )
+
+            monkeypatch.setattr(local.endpoint, "request", respond)
+            row = study.question(
+                object(),
+                sites,
+                q,
+                index,
+                lambda _: truth,
+                arch_b=True,
+                diagnostics=True,
+            )
+            arch_b.validate_row(row)
+            arch_b.validate_diagnostics(row, True)
+            assert row["policies"]["strict"]["reason"] == "conflict"
+            ids = {}
+            for value, r in zip(values, row["routes"][:4], strict=True):
+                group = ids.setdefault(normalized(value), len(ids) + 1)
+                assert r["trace"]["vote_group"] == group
+            return [
+                (r["trace"]["vote_group"], r["trace"]["vote_correct"])
+                for r in row["routes"]
+            ]
+
+        assert trial(0, ["Alpha-Beta", "Alpha-Beta", "Delta Zeta", "Delta Zeta"]) == [
+            (1, 2),
+            (1, 2),
+            (2, 0),
+            (2, 0),
+            (0, 0),
+        ]
+        assert trial(1, ["Delta-Zeta", "Alpha-Beta", "Delta Zeta", "Alpha Beta"]) == [
+            (1, 1),
+            (2, 1),
+            (1, 1),
+            (2, 1),
+            (0, 0),
+        ]
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("x" * 81, "budget"),
+        ("x" * 161, "schema_invalid"),
+        ("é-é-é-é-é-é", "budget"),
+        ("a b c d e !", "budget"),
+        ("a_b_c_d_e_f", "budget"),
+        ("!!!", "budget"),
+        ("the", "h4_rejected"),
+        ("aDa-LoVeLaCe", "answer"),
+    ],
+)
+def test_positive_trace_boundaries(site, monkeypatch, value, expected):
+    store, rows, policy = site
+    monkeypatch.setattr(local, "fit", lambda *_: (rows, 80))
+    raw = proposal(claims=_claim(rows[0]["handle"], value))
+    monkeypatch.setattr(
+        local.endpoint,
+        "request",
+        lambda *a, **kw: dict(
+            model="qwen3-8b",
+            choices=[dict(finish_reason="stop", message=dict(content=raw))],
+        ),
+    )
+    r = local.infer(
+        object(), QUERY, store, 0, rows, policy, arch_b=True, diagnostics=True
+    )
+    assert r.stats["status"] == expected
+    truth = Question(id="q", query=QUERY.query, answers=["Ada Lovelace"], gold=["gold"])
+    silo = study.Site(store, [rows], [0], policy, {rows[0]["doc"]: "gold"})
+    row = study.measure(0, truth, [silo], [r], {}, 0, arch_b=True)
+    route = row["routes"][0]
+    arch_b.validate_trace(route)
+    if value == "!!!":
+        assert route["revised"] == "disclosure_budget"
+    if value == "the":
+        assert route["trace"]["h4_reason"] == "no_content"
+
+
+@pytest.mark.parametrize(
+    ("case", "category"),
+    [
+        ("missing", "missing"),
+        ("malformed", "malformed"),
+        ("truncated", None),
+        ("length", None),
+        ("both", None),
+        ("oversized", None),
+    ],
+)
+def test_schema_exit_diagnostics(site, monkeypatch, case, category):
+    store, rows, policy = site
+    monkeypatch.setattr(local, "fit", lambda *_: (rows, 80))
+    claims = _claim(rows[0]["handle"])
+    if case == "missing":
+        del claims[0]["sources"]
+    if case == "malformed":
+        claims[0]["sources"] = []
+    raw = proposal(claims=claims)
+    response = dict(
+        model="qwen3-8b",
+        truncated=case in ("truncated", "both"),
+        usage={"completion_tokens": 257 if case == "oversized" else 11},
+        choices=[
+            dict(
+                finish_reason="length" if case in ("length", "both") else "stop",
+                message=dict(content=raw),
+            )
+        ],
+    )
+    monkeypatch.setattr(local.endpoint, "request", lambda *a, **kw: response)
+    result = local.infer(
+        object(), QUERY, store, 0, rows, policy, arch_b=True, diagnostics=True
+    )
+    assert result.wire is None and result.stats["status"] == "schema_invalid"
+    truth = Question(id="q", query=QUERY.query, gold=["gold"], answers=["Ada Lovelace"])
+    silo = study.Site(store, [rows], [0], policy, {rows[0]["doc"]: "gold"})
+    route = study.measure(0, truth, [silo], [result], {}, 0, arch_b=True)["routes"][0]
+    arch_b.validate_trace(route)
+    assert route["trace"]["citation_error"] == category
+    assert route["trace"]["finish"] == (
+        "truncated"
+        if response["truncated"]
+        else response["choices"][0]["finish_reason"]
+    )
+
+
+@pytest.mark.parametrize("version", [arch_b.LEGACY, arch_b.PREVIOUS])
+def test_earlier_partial_format_read_only(tmp_path, runner, monkeypatch, version):
+    dataset = dict(questions=20, mode="development", separated=True)
+    monkeypatch.setattr(receipt, "MANIFEST", runner.seal(dataset))
+    candidate = dict(
+        spec=dict(version=version), development_manifest=runner.seal(dataset)
+    )
+    if version == arch_b.PREVIOUS:
+        candidate["diagnostics"] = False
+    job = dict(
+        rows=[runner.reserve(0)],
+        finished=False,
+        run="fixture",
+        audit={"assignment": receipt.ASSIGNMENTS["A1-42"]},
+    )
+    state = dict(
+        mode="development",
+        kind="kaggle",
+        candidate=candidate,
+        identity=runner.seal(candidate),
+        dataset=dataset,
+        integrity=True,
+        leaks=False,
+        violations=False,
+        sessions={"fixture": {"checks": 6, "layers": 37}},
+        jobs={"A1-42": job},
+    )
+    path = tmp_path / "partial.zip"
+    receipt.export(path, state, final=False)
+    old = receipt.read(path, checksum(path))
+    assert old == state
+    assert metrics.analyze(old, False)["accounting"]["unknown_max"] == 5
+    with pytest.raises(ValueError, match="execution identity"):
+        runner.check_identity(old, runner.specification(arch_b=True))
+
+
+@pytest.mark.parametrize(
+    ("kind", "public", "status"),
+    [
+        ("title", True, "answer"),
+        ("title", False, "guard_rejected"),
+        ("chunk", False, "guard_rejected"),
+        ("document", False, "guard_rejected"),
+    ],
+)
+def test_overlap_categories_preserve_release(site, monkeypatch, kind, public, status):
+    store, rows, _ = site
+    monkeypatch.setattr(local, "fit", lambda *_: (rows, 80))
+    raw = proposal(claims=_claim(rows[0]["handle"]))
+    monkeypatch.setattr(
+        local.endpoint,
+        "request",
+        lambda *a, **kw: dict(
+            model="qwen3-8b",
+            choices=[dict(finish_reason="stop", message=dict(content=raw))],
+        ),
+    )
+    titles = {"ada lovelace": [public]} if kind == "title" else {}
+    policy = ([(kind, "Ada Lovelace")], titles)
+    result = local.infer(
+        object(), QUERY, store, 0, rows, policy, arch_b=True, diagnostics=True
+    )
+    truth = Question(id="q", query=QUERY.query, answers=["Ada Lovelace"], gold=["gold"])
+    silo = study.Site(store, [rows], [0], policy, {rows[0]["doc"]: "gold"})
+    route = study.measure(0, truth, [silo], [result], {}, 0, arch_b=True)["routes"][0]
+    assert route["status"] == status and route["original_source"] == kind
+    assert route["trace"]["title_match"] is (kind == "title")
+    assert route["trace"]["title_public"] is public
+    arch_b.validate_trace(route)

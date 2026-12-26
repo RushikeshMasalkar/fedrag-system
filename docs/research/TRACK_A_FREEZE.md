@@ -5,9 +5,12 @@
 returned `DEVELOPMENT_FAIL`. The Track A baseline remains unfrozen.
 
 The [offline diagnostic amendment](TRACK_A_PREREGISTRATION.md#offline-diagnostic-amendment--26-december-2026)
-permits engineering work within the local-generation family. The v2
-checkpoint has only synthetic validation. It confers no development
-approval, promotion, lock or freeze.
+permits engineering work within the local-generation family. The
+[v2.1 integrity repair](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+has synthetic validation only. The [diagnostic pilot amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending)
+is pending human approval. All four previous execution authorizations
+are consumed. Preserve the closed decisions, unfrozen baseline and
+prohibitions on promotion, lock and held-out evaluation.
 
 The first two Architecture B attempts
 stopped in Cell 5. The first cause remains unknown. The one authorized

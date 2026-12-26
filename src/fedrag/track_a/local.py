@@ -247,6 +247,7 @@ def infer(
             whitespace=None,
             groups=None,
             citation="unchecked",
+            citation_error=None,
             cited_rank=0,
             title_match=None,
             title_public=None,

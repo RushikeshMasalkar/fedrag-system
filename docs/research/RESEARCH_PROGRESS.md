@@ -169,3 +169,14 @@ corrects reporting, adds optional bounded traces and preserves the v1
 decision. All 534 offline tests passed. The [failure analysis](TRACK_A_RESULTS.md#offline-failure-analysis--26-december-2026)
 separates displayed reference matches from proposal support. No new
 live measurement, execution approval or Track A freeze followed.
+
+### 2026-12-26 · Architecture B diagnostic integrity repair
+
+[Version 2.1](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+rejects inconsistent diagnostics and mismatched verification modes.
+Anonymous ordinals now distinguish equally sized vote groups within a
+question. Matched OFF and ON synthetic pilots produced identical decisions.
+All 558 offline tests passed, including 74 focused tests. The
+[proposed diagnostic pilot](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending)
+awaits human approval. All prior authorizations remain consumed, the
+measured failure stands and the Track A baseline remains unfrozen.

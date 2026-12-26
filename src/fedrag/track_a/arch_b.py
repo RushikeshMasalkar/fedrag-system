@@ -8,10 +8,13 @@ from typing import Literal
 from pydantic import Field, ValidationError, model_validator
 
 from ..schema import DirectAnswerClaim, Handle, Strict, words
-from . import local, seal
+from . import diagnostics as integrity
+from . import encode, local, seal
 
 LEGACY = "track-a.arch-b.v1"
-VERSION = "track-a.arch-b.v2"
+PREVIOUS = "track-a.arch-b.v2"
+VERSION = "track-a.arch-b.v2.1"
+TRACE_SCHEMA = "track-a.arch-b.trace.v2"
 CONTRACT = "direct-answer.v4"
 OUT = "FedRAG_Track_A_Arch_B_results.zip"
 LIMIT = 3600
@@ -77,6 +80,7 @@ def specification(base: dict) -> dict:
     amendment = dict(
         base["amendment"],
         contract=CONTRACT,
+        diagnostic_schema=TRACE_SCHEMA,
         additional_approval_required=True,
         study_cap=STUDY_CAP,
         preflight_cap=PREFLIGHT_CAP,
@@ -99,13 +103,14 @@ def version(state: dict) -> str | None:
 
 
 def active(state: dict) -> bool:
-    return version(state) in (LEGACY, VERSION)
+    return version(state) in (LEGACY, PREVIOUS, VERSION)
 
 
 def approved(config: dict, spec: dict) -> None:
     if (
         spec.get("version") != VERSION
-        or type(config.get("approve_diagnostics", False)) is not bool
+        or spec.get("amendment", {}).get("diagnostic_schema") != TRACE_SCHEMA
+        or type(config.get("approve_diagnostics")) is not bool
         or config.get("additional_budget_approved") is not True
         or config.get("fingerprint") != seal(spec)
         or config.get("mode") != "development"
@@ -193,7 +198,7 @@ def _limited(value: str) -> bool:
     return 0 < characters <= 80 and max(tokens, whitespace, groups) <= 5
 
 
-class RouteTrace(Strict):
+class PreviousTrace(Strict):
     """Bounded observations only. Six and 81 denote overflow."""
 
     retrieved: int = Field(ge=0, le=10)
@@ -214,6 +219,12 @@ class RouteTrace(Strict):
     h4_reason: str | None
 
 
+class RouteTrace(PreviousTrace):
+    vote_group: int = Field(ge=0, le=5)
+    vote_correct: int = Field(ge=0, le=5)
+    citation_error: Literal["missing", "malformed"] | None
+
+
 def trace_response(response) -> str:
     if not isinstance(response, dict):
         return "unknown"
@@ -226,10 +237,11 @@ def trace_response(response) -> str:
     return reason if reason in ("length", "stop") else "other"
 
 
-def validate_trace(route: dict) -> None:
+def validate_trace(route: dict, *, previous: bool = False) -> None:
     raw = route["trace"]
     try:
-        trace = RouteTrace.model_validate(raw, strict=True)
+        model = PreviousTrace if previous else RouteTrace
+        trace = model.model_validate(raw, strict=True)
     except ValidationError:
         raise ValueError("invalid route trace") from None
     if (
@@ -272,6 +284,8 @@ def validate_trace(route: dict) -> None:
         and trace.decoded_claim != bool(route["proposed"])
     ):
         raise ValueError("inconsistent proposal trace")
+    if not previous:
+        integrity.validate_route(route, raw)
 
 
 def _partial_metadata(raw: str | dict) -> tuple[str | None, dict[str, bool | None]]:
@@ -322,6 +336,20 @@ def judge(
         decoded = _decode(raw)
         if result.trace is not None and isinstance(decoded.get("claims"), list):
             result.trace["decoded_claim"] = bool(decoded["claims"])
+            claims = decoded["claims"]
+            if len(claims) == 1 and isinstance(claims[0], dict):
+                claim = claims[0]
+                if "sources" not in claim:
+                    result.trace["citation_error"] = "missing"
+                else:
+                    sources = claim["sources"]
+                    if not (
+                        isinstance(sources, list)
+                        and len(sources) == 1
+                        and isinstance(sources[0], str)
+                        and re.fullmatch(r"[a-f0-9]{32}", sources[0])
+                    ):
+                        result.trace["citation_error"] = "malformed"
         output = _validate(decoded)
     except (ValueError, TypeError, KeyError):
         return
@@ -517,7 +545,7 @@ def validate_row(row: dict) -> None:
     if row.get("reserved"):
         return
     routes = row["routes"]
-    if row.get("arch_b") != summarize_routes(routes):
+    if encode(row.get("arch_b")) != encode(summarize_routes(routes)):
         raise ValueError("Arch B diagnostics mismatch")
     for route in routes:
         status = route["status"]
@@ -571,7 +599,9 @@ ROUTE_FIELDS = frozenset(
 )
 
 
-def validate_diagnostics(row: dict, enabled: bool) -> None:
+def validate_diagnostics(
+    row: dict, enabled: bool, *, previous: bool = False, copies: int = 2
+) -> None:
     if set(row) - {"arch_b", "question", "routes", "policies", "seconds", "reserved"}:
         raise ValueError("unexpected diagnostic fields")
     for route in row["routes"]:
@@ -589,7 +619,11 @@ def validate_diagnostics(row: dict, enabled: bool) -> None:
         if route["span_shown"] != bool(route.get("span_support", 0)):
             raise ValueError("inconsistent span diagnostic")
         if enabled:
-            validate_trace(route)
+            validate_trace(route, previous=previous)
+        elif not previous:
+            integrity.validate_route(route, None)
+    if not previous:
+        integrity.validate_question(row, enabled, copies)
 
 
 def screen(state: dict, summary: dict, final: bool) -> None:

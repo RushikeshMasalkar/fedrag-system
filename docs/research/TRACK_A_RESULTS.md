@@ -966,3 +966,26 @@ had at least one false flag. The model's self-report cannot verify support.
 
 The [v2 diagnostics](ARCHITECTURE.md#track-a-architecture-b-v2) address
 measurement gaps only. No live improvement has been measured.
+
+### Diagnostic evidence matrix · 26 December 2026
+
+The question numbers below refer to the measured A2 v1 failures. The
+v2.1 reader can check the following observations **if collected prospectively**.
+No new observation has been assigned to a historical question. The measured
+`DEVELOPMENT_FAIL` remains 7/20 strict EM and 14/20 technical completion.
+
+In all rows, `checkpoint.json` stores client fields under each job and
+question in `routes`, with optional observations in `trace`. The final
+`clients.csv` flattens these as `trace_*`. The reader reconciles the
+question counts in `arch_b` and `diagnostics.csv` and policy decisions in
+`policies` and `policies.csv`. A reservation contains no trace.
+
+| A2 questions | Producer and fields | Checkable operational conclusion | Limits |
+|---|---|---|---|
+| 1, 3, 5 | `arch_b.judge` and `study.measure` supply `explicit_empty`, `evidence_status`, `support_check`, `reference_rank`, `shown_support` | A structured insufficient response can coincide with a normalized reference inside the displayed prefix. | Neither adequacy of evidence nor the reason for abstention follows from a string match. |
+| 16, 18 | `grounding.fit`, `local.infer` and `study.measure` supply `retrieved`, `rank`, `rr_owner`, `reference_rank`, `provided`, `shown_support` | Reference rank above five misses selection. A rank within five but beyond the provided prefix indicates packing loss on a completed call. Rank zero means no retained hit. | Page rank is distinct from reference visibility. Lower ranks, unretained evidence and alternative wording are unavailable. |
+| 4, 12 | `arch_b._lengths` and `judge` supply `characters`, `tokens`, `whitespace`, `groups`, `citation` | An early budget exit identifies every exceeded limit, including simultaneous overflow. The limits are 80 characters and five each for Unicode words, whitespace fields and ASCII groups. | 81 and 6 saturate. A 160-character schema ceiling applies before these counters. A later disclosure failure is distinct. |
+| 7, 8, 11 | `local.judge`, `grounding.verified` and `candidate_b.rejection` supply `h4`, `h4_reason`, `span_support` and `span_shown` | Check the recorded combination of no content, missing identifier, missing value and insufficient question overlap against the rejection stage. Both span fields concern the proposal in the citation. | A fallback `other_h4` remains nonspecific. Lexical predicates cannot adjudicate truth or entailment. |
+| 6 | `local.judge` and `arch_b.judge` supply original and revised guard codes and sources, `title_match`, `title_public`, `title_sensitive`, `permission`, `cited_rank` | Test source category, citation, permission and eligibility for the narrow public-title replay. A title overlap can be partial. | No private title, passage, owner identity or independent false-block determination. |
+| 0 | `study.measure` after `decide_all` supplies `vote_group`, `vote_support`, `vote_correct`, `vote_pages` and `local_em` | Recount each conflict group by site, even for a 2–2 tie, and compare with the policy veto. | No vote text, reusable answer key or independent reconstruction of the normalized strings. |
+| 13 | The same post-decision groups and policy `support`, `unique_sources` and `em` | Distinguish agreement with zero local hits from correct agreement. Check reported page counts against support and replication. | Page identity, independence of errors and the cause of agreement cannot be inferred. |

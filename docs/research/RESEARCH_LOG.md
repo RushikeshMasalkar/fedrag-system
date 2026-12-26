@@ -618,3 +618,100 @@ because they require Git metadata. The staged code and tests in a temporary
 local Git clone passed 533 tests. The sole skip was the private registered
 development recount, which passed separately in the original workspace.
 No private receipt entered the clone.
+
+### Architecture B diagnostic integrity contract · 26 December 2026
+
+The audit of `e68e1af` exposed inconsistent route data accepted after
+rehashing, a verifier that ignored requested diagnostic mode, and
+indistinguishable equal-sized vote groups. The following invariants define
+the prospective repair. All integers exclude booleans. Unobserved optional
+fields remain absent or null according to the producing stage.
+
+| Fields and production authority | Required and forbidden combinations | Independently checkable |
+|---|---|---|
+| Mode and schema · CLI request and sealed candidate | Explicit boolean, development only. Every completed route has a trace exactly when enabled. Reservations carry none. | Compare request, candidate, manifest, configuration and derived exports. |
+| Ranks · study.measure | Retain 0–10 chunks, display a prefix of at most five. Positive reference rank requires an owner-page rank no later. Visibility requires rank within prefix. Zero means unseen in retained set. | Rank arithmetic and visibility, excluding contents. |
+| Status and parsing · local.infer and arch_b.judge | Structured outputs require a stopped response. Only a validated insufficient response can be empty. Proposals require all three flags. Early failures may lack usage, parsed fields or citations. | Stage order, reported termination and field presence. |
+| Length · arch_b._lengths | Counts saturate at 81 and 6. An early budget failure needs overflow. Later disclosure budget is distinct. No counts for unparsed claims. | Thresholds and combinations, excluding original string. |
+| Release · local.judge | A valid citation has rank 1 through provided. Invalid or unchecked proposals cannot vote. Title predicates apply after the short check. Release requires permission, successful guard and H4. | Status, source category, replay eligibility and reason consistency. Private predicates cannot be rerun. |
+| H4 · grounding.verified and candidate_b.rejection | Only failed H4 or title verification has a rejection reason. Only answer and ordinary H4 rejection have the numeric H4 result. | Allowed categories and combinations, excluding entailment. |
+| Voting · study.measure after decide_all | Group zero for non-voters. Contiguous ordinals 1–5 in first-voter order. Count members and local hits per group. Bound pages by replication and support. | Recount membership, quorum, conflict, policy results and reported page-count consistency. No independent page identity or text verification. |
+
+### Architecture B v2.1 readiness checkpoint
+
+26 December 2026. The starting worktree was clean at
+`e68e1af11259309de8d35441eb2977accc521f57`. This preserves the engineering
+v2 checkpoint in history. The measured v1 notebook remains at `bd149bf`.
+The reader verified the original final v1 archive against its recorded
+external digest and preserved its decision. Historical formats retain
+their earlier recounts. Neither is eligible for v2.1 execution or resume.
+
+| Prospective identity | Value |
+|---|---|
+| Runtime | `track-a.arch-b.v2.1` |
+| Diagnostic schema | `track-a.arch-b.trace.v2` |
+| Base | `f01dfd4304804ea5d6ff848e7aff742c9ab144ab` |
+| Source SHA-256 | `61463aad2f5a27e2d0b5a4b9731740675e46f690353ab578cd3ce4793509eb6d` |
+| Specification SHA-256 | `b4b8523dd5b2293530a2627cb1d5c6ba58906fd5642fda119f4ff7872121abdc` |
+| Embedded patch SHA-256 | `5bd7032c731c9924f32b17927400702d7ec3b69eb29842bb297f28367f01d75d` |
+
+* `arch_b.validate_diagnostics` and `diagnostics.py` now check the stage,
+  route and question relationships above. A single decoded claim can
+  report a missing or malformed source field before schema acceptance.
+  A well-formed but unresolved handle fails later. A truncated response
+  takes precedence over finish reason. Absent usage remains unknown.
+  The reader rejected rehashed contradictions including inflated support,
+  in-limit early budget failure, invalid citation or completion exhaustion
+  on release and missing protected-title observations.
+* The CLI requires an explicit boolean request matching the sealed
+  candidate. The schema enters the specification. Configuration, manifest,
+  trace presence, client and policy tables and report are reconciled.
+  Both matched modes verified and both opposite requests failed. Missing,
+  mixed and malformed modes and cross-mode merges failed. Recount checks
+  internal consistency. It cannot authenticate the private source facts.
+* After coordination, `study.measure` groups released votes with the
+  coordinator's normalization. First voting site determines the ordinal,
+  which restarts for each question and layout. Zero means no released
+  vote. No answer, digest of an answer or source identifier is exported.
+  Two conflicting pairs with local hits split 2+0 and 1+1 were separable.
+  The [question matrix](TRACK_A_RESULTS.md#diagnostic-evidence-matrix--26-december-2026)
+  documents what remains unknown.
+
+Two deterministic production-path simulations used the same 20 synthetic
+questions, 200 synthetic pages, five sites, seed 42 and A1/A2. The tiny
+test encoder, mock template service, HTTP responses and preflight kept
+the checks offline. Each verified final ZIP accounted for 200 distinct
+study routes and six checks with zero uncertainty. OFF and ON matched
+on ranking, packing, rendered requests, proposals, guard and H4 results,
+packets, policies, scores, coverage and completion. An independent replay
+compared the group rows to released mock packets and checked all 19 trace
+columns when enabled, zero when disabled. CRCs, member digests and all
+serialized members including figures were checked for integrity or test
+sentinels as applicable. Both interrupted mocks preserved 10 recorded
+calls, at most five uncertain, 185 unused and six checks in a verified
+nonfinal receipt. These simulations establish no live performance.
+
+Regeneration reproduced the previous 28-path patch before adding
+`diagnostics.py`. The new patch applied to a clean base export. All
+fingerprint inputs matched byte-for-byte and the reconstructed plan
+matched the notebook. The JSON parsed, seven executable cells compiled,
+all seven defaults remained false and no outputs or attachments were saved.
+The model, encoder, dataset, protocol, v4 prompt, release and voting rules,
+technical completion definition, thresholds and budgets are unchanged.
+
+The project runner `bash run run --offline --frozen --no-sync` returned
+zero for each check below. The 24 additional cases cover interruption
+in the second mode, rehashed mutations, matched pilots, tied conflicts,
+eight answer boundaries, six schema exits, two historical formats and
+four overlap paths.
+
+| Command after runner | Result |
+|---|---|
+| `pytest -q` | 558 passed, three dependency deprecation warnings |
+| `pytest -q tests/test_track_a_arch_b.py` | 74 passed, two dependency warnings |
+| `ruff check .` | Passed |
+| `mypy src scripts tests` | 113 source files, no issues |
+| `python scripts/track_a.py plan --arch-b` | Pins above, development only |
+
+The [single prospective amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending)
+remains pending human approval. All previous executions remain closed.

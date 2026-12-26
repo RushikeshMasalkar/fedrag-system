@@ -33,6 +33,17 @@ def check_cohort(manifest, assignments):
         raise ValueError("development cohort mismatch")
 
 
+def diagnostic_metadata(state):
+    if arch.version(state) != arch.VERSION:
+        return {}
+    candidate = state["candidate"]
+    mode = candidate.get("diagnostics")
+    schema = candidate["spec"].get("amendment", {}).get("diagnostic_schema")
+    if type(mode) is not bool or schema != arch.TRACE_SCHEMA:
+        raise ValueError("invalid diagnostics mode or schema")
+    return dict(diagnostics=mode, diagnostic_schema=schema)
+
+
 def validate(state):
     mode = state["mode"]
     if (
@@ -57,9 +68,13 @@ def validate(state):
             )
             if not 0 <= session["checks"] <= 6 - pending:
                 raise ValueError("preflight accounting")
-    v2 = arch.version(state) == arch.VERSION
-    diagnostics = state["candidate"].get("diagnostics", False)
-    if type(diagnostics) is not bool or (diagnostics and not v2):
+    current = arch.version(state) == arch.VERSION
+    previous = arch.version(state) == arch.PREVIOUS
+    diagnostic_metadata(state)
+    diagnostics = state["candidate"].get("diagnostics")
+    if (current or previous) and type(diagnostics) is not bool:
+        raise ValueError("invalid diagnostics mode")
+    if not (current or previous) and "diagnostics" in state["candidate"]:
         raise ValueError("invalid diagnostics mode")
     calls = 0
     for key, job in state["jobs"].items():
@@ -94,8 +109,13 @@ def validate(state):
                 validate_groups(row, voters, valid)
             elif arch.active(state):
                 arch.validate_row(row)
-                if v2:
-                    arch.validate_diagnostics(row, diagnostics)
+                if current or previous:
+                    arch.validate_diagnostics(
+                        row,
+                        diagnostics,
+                        previous=previous,
+                        copies=CFG["distributions"][key.split("-")[0]],
+                    )
             for policy, m in row["policies"].items():
                 if (
                     not 0 <= m["em"] <= m["answered"] <= m["complete"] == int(valid)
@@ -124,7 +144,7 @@ def export(path, state, final=True):
     summary = analyze(state, final)
     payload = {
         "checkpoint.json": encode(state),
-        "configuration.json": encode(CFG),
+        "configuration.json": encode(CFG | diagnostic_metadata(state)),
         "summary.json": encode(summary),
         "manifest.json": encode(
             dict(
@@ -138,6 +158,7 @@ def export(path, state, final=True):
                     else CFG["version"]
                 ),
                 final=final,
+                **diagnostic_metadata(state),
             )
         ),
     }
@@ -196,13 +217,28 @@ def read(path, digest):
         ):
             raise ValueError("archive format")
         payload = {k: z.read(k) for k in names - {"SHA256SUMS"}}
-        if sums(payload) != z.read("SHA256SUMS") or payload[
-            "configuration.json"
-        ] != encode(CFG):
+        if sums(payload) != z.read("SHA256SUMS"):
             raise ValueError("member digest")
     state = json.loads(payload["checkpoint.json"])
     validate(state)
+    metadata = diagnostic_metadata(state)
+    if payload["configuration.json"] != encode(CFG | metadata):
+        raise ValueError("configuration mismatch")
     manifest = json.loads(payload["manifest.json"])
+    if metadata and (
+        type(manifest.get("final")) is not bool
+        or payload["manifest.json"]
+        != encode(
+            dict(
+                identity=state["identity"],
+                dataset=state["dataset"],
+                version=arch.VERSION,
+                final=manifest["final"],
+                **metadata,
+            )
+        )
+    ):
+        raise ValueError("diagnostic manifest mismatch")
     if (
         manifest["identity"] != state["identity"]
         or manifest["dataset"] != state["dataset"]
@@ -258,17 +294,23 @@ def read(path, digest):
     summary = analyze(state, manifest["final"])
     if manifest["final"]:
         recount(payload, summary)
-        if arch.version(state) == arch.VERSION and payload["clients.csv"] != table(
-            client_rows(state)
-        ):
+        if arch.version(state) in (arch.PREVIOUS, arch.VERSION) and payload[
+            "clients.csv"
+        ] != table(client_rows(state)):
             raise ValueError("client recount mismatch")
+        if metadata:
+            rebuilt = render(state, summary, include_figures=False)
+            if any(payload[k] != value for k, value in rebuilt.items()):
+                raise ValueError("diagnostic report mismatch")
         if b.active(state) and any(
             payload[k] != v for k, v in candidate_tables(state)[1].items()
         ):
             raise ValueError("recount mismatch")
-        if arch.active(state) and payload["diagnostics.csv"] != arch_b_tables(
-            state, summary
-        )[1]["diagnostics.csv"]:
+        if (
+            arch.active(state)
+            and payload["diagnostics.csv"]
+            != arch_b_tables(state, summary)[1]["diagnostics.csv"]
+        ):
             raise ValueError("recount mismatch")
     if encode(summary) != payload["summary.json"] or (
         manifest["final"] and encode(summary["decision"]) != payload["decision.json"]
