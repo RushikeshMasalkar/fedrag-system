@@ -10,7 +10,8 @@ from pydantic import Field, ValidationError, model_validator
 from ..schema import DirectAnswerClaim, Handle, Strict, words
 from . import local, seal
 
-VERSION = "track-a.arch-b.v1"
+LEGACY = "track-a.arch-b.v1"
+VERSION = "track-a.arch-b.v2"
 CONTRACT = "direct-answer.v4"
 OUT = "FedRAG_Track_A_Arch_B_results.zip"
 LIMIT = 3600
@@ -93,13 +94,19 @@ def specification(base: dict) -> dict:
     )
 
 
+def version(state: dict) -> str | None:
+    return state.get("candidate", {}).get("spec", {}).get("version")
+
+
 def active(state: dict) -> bool:
-    return state.get("candidate", {}).get("spec", {}).get("version") == VERSION
+    return version(state) in (LEGACY, VERSION)
 
 
 def approved(config: dict, spec: dict) -> None:
     if (
-        config.get("additional_budget_approved") is not True
+        spec.get("version") != VERSION
+        or type(config.get("approve_diagnostics", False)) is not bool
+        or config.get("additional_budget_approved") is not True
         or config.get("fingerprint") != seal(spec)
         or config.get("mode") != "development"
         or config.get("distribution") != "both"
@@ -172,13 +179,99 @@ def validate(raw: str | dict) -> DirectAnswerV4Output:
         raise ValueError("invalid direct-answer.v4 output") from None
 
 
-def _limited(value: str) -> bool:
+def _lengths(value: str) -> tuple[int, int, int, int]:
     return (
-        0 < len(value) <= 80
-        and len(words(value)) <= 5
-        and len(value.split()) <= 5
-        and len(re.findall(r"[A-Za-z0-9]+", value)) <= 5
+        len(value),
+        len(words(value)),
+        len(value.split()),
+        len(re.findall(r"[A-Za-z0-9]+", value)),
     )
+
+
+def _limited(value: str) -> bool:
+    characters, tokens, whitespace, groups = _lengths(value)
+    return 0 < characters <= 80 and max(tokens, whitespace, groups) <= 5
+
+
+class RouteTrace(Strict):
+    """Bounded observations only. Six and 81 denote overflow."""
+
+    retrieved: int = Field(ge=0, le=10)
+    reference_rank: int = Field(ge=0, le=10)
+    finish: Literal["unknown", "stop", "length", "other", "truncated"]
+    decoded_claim: bool | None
+    characters: int | None = Field(ge=1, le=81)
+    tokens: int | None = Field(ge=0, le=6)
+    whitespace: int | None = Field(ge=1, le=6)
+    groups: int | None = Field(ge=0, le=6)
+    citation: Literal["unchecked", "valid", "invalid"]
+    cited_rank: int = Field(ge=0, le=5)
+    vote_support: int = Field(ge=0, le=5)
+    vote_pages: int = Field(ge=0, le=5)
+    title_match: bool | None
+    title_public: bool | None
+    title_sensitive: bool | None
+    h4_reason: str | None
+
+
+def trace_response(response) -> str:
+    if not isinstance(response, dict):
+        return "unknown"
+    if response.get("truncated"):
+        return "truncated"
+    choices = response.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        return "unknown"
+    reason = choices[0].get("finish_reason")
+    return reason if reason in ("length", "stop") else "other"
+
+
+def validate_trace(route: dict) -> None:
+    raw = route["trace"]
+    try:
+        trace = RouteTrace.model_validate(raw, strict=True)
+    except ValidationError:
+        raise ValueError("invalid route trace") from None
+    if (
+        trace.model_dump() != raw
+        or trace.reference_rank > trace.retrieved
+        or not 0 <= route["provided"] <= min(5, trace.retrieved)
+        or bool(route["shown_support"])
+        != (0 < trace.reference_rank <= route["provided"])
+    ):
+        raise ValueError("inconsistent route trace")
+    if (
+        trace.cited_rank > route["provided"]
+        or (trace.citation == "valid") != (trace.cited_rank > 0)
+        or not 0 <= trace.vote_pages <= trace.vote_support
+        or bool(trace.vote_support) != bool(trace.vote_pages)
+        or bool(trace.vote_support) != (route["status"] == "answer")
+    ):
+        raise ValueError("inconsistent citation trace")
+    allowed = {
+        "no_content",
+        "identifier_missing",
+        "value_missing",
+        "question_overlap",
+        "other_h4",
+    }
+    reason = trace.h4_reason
+    rejected = (
+        route["status"] == "h4_rejected" or route.get("revised") == "title_unsupported"
+    )
+    if (
+        rejected != (reason is not None)
+        or reason is not None
+        and (len(reason) > 80 or not set(reason.split("+")) <= allowed)
+    ):
+        raise ValueError("invalid H4 diagnostic")
+    counts = (trace.characters, trace.tokens, trace.whitespace, trace.groups)
+    if (
+        any((n is not None) != bool(route["proposed"]) for n in counts)
+        or route.get("structured")
+        and trace.decoded_claim != bool(route["proposed"])
+    ):
+        raise ValueError("inconsistent proposal trace")
 
 
 def _partial_metadata(raw: str | dict) -> tuple[str | None, dict[str, bool | None]]:
@@ -227,6 +320,8 @@ def judge(
     )
     try:
         decoded = _decode(raw)
+        if result.trace is not None and isinstance(decoded.get("claims"), list):
+            result.trace["decoded_claim"] = bool(decoded["claims"])
         output = _validate(decoded)
     except (ValueError, TypeError, KeyError):
         return
@@ -247,6 +342,14 @@ def judge(
     result.proposal = {
         "claims": [claim.model_dump() for claim in output.claims]
     }
+    if result.trace is not None and output.claims:
+        chars, tokens, whitespace, groups = _lengths(output.claims[0].value)
+        result.trace.update(
+            characters=min(chars, 81),
+            tokens=min(tokens, 6),
+            whitespace=min(whitespace, 6),
+            groups=min(groups, 6),
+        )
     if output.claims and not _limited(output.claims[0].value):
         result.stats.update(
             status="budget",
@@ -266,6 +369,23 @@ def judge(
         candidate_b=True,
     )
     status = checked.stats["status"]
+    if result.trace is not None and output.claims:
+        result.trace["citation"] = (
+            "valid" if checked.stats.get("ownership") else "invalid"
+        )
+        if checked.stats.get("ownership"):
+            handle = output.claims[0].sources[0]
+            result.trace["cited_rank"] = next(
+                j for j, row in enumerate(result.shown, 1) if row["handle"] == handle
+            )
+        for key in ("title_match", "title_public", "title_sensitive"):
+            if key in checked.stats:
+                result.trace[key] = bool(checked.stats[key])
+        if (
+            status == "h4_rejected"
+            or checked.stats.get("revised") == "title_unsupported"
+        ):
+            result.trace["h4_reason"] = checked.stats["verification"]
     result.proposal = checked.proposal
     result.wire = checked.wire
     span_shown = bool(checked.stats.get("span_support", 0))
@@ -439,6 +559,39 @@ def validate_row(row: dict) -> None:
             raise ValueError("Arch B proposal count")
 
 
+ROUTE_FIELDS = frozenset(
+    """
+    available calls citation_proxy completion_tokens estimated_tokens evidence_status
+    explicit_empty failure_code generation_s h4 local_em original original_source
+    outcome ownership permission permitted_proxy prompt_tokens proposed provided
+    rank raw_response request_bytes response_bytes retrieval_s revised revised_source
+    rr rr_owner shown shown_support site span_shown span_support status structured
+    support_check trace
+""".split()
+)
+
+
+def validate_diagnostics(row: dict, enabled: bool) -> None:
+    if set(row) - {"arch_b", "question", "routes", "policies", "seconds", "reserved"}:
+        raise ValueError("unexpected diagnostic fields")
+    for route in row["routes"]:
+        if row.get("reserved"):
+            if set(route) != {"site", "status", "calls"}:
+                raise ValueError("invalid reservation")
+            continue
+        if set(route) - ROUTE_FIELDS or ("trace" in route) != enabled:
+            raise ValueError("unexpected diagnostic fields")
+        if route["status"] in ("answer", "h4_rejected"):
+            if type(route.get("h4")) is not int or route["h4"] != int(
+                route["status"] == "answer"
+            ):
+                raise ValueError("missing or inconsistent H4 result")
+        if route["span_shown"] != bool(route.get("span_support", 0)):
+            raise ValueError("inconsistent span diagnostic")
+        if enabled:
+            validate_trace(route)
+
+
 def screen(state: dict, summary: dict, final: bool) -> None:
     decision = summary["decision"]
     checks = decision["checks"]
@@ -482,7 +635,7 @@ def screen(state: dict, summary: dict, final: bool) -> None:
         status = "DEVELOPMENT_PASS" if all(checks.values()) else "DEVELOPMENT_FAIL"
     decision.update(
         status=status,
-        version=VERSION,
+        version=version(state),
         diagnostic_target=diagnostic,
         reason=", ".join(k for k, v in checks.items() if not v)
         or "primary development screen met",

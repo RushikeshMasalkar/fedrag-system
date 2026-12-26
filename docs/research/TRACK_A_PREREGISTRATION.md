@@ -535,3 +535,53 @@ returned `DEVELOPMENT_FAIL` at the first paired result. A2 strict EM was
 7/20 and technical completion was 14/20. The diagnostic target was met
 at 1/60 non-owner proposals. The [pilot amendment](#architecture-b-pilot-amendment--approved-once--24-december-2026)
 closes Architectures A and B. No further execution is authorized.
+
+### Offline diagnostic amendment · 26 December 2026
+
+After the [measured closeout](TRACK_A_RESULTS.md#final-architecture-b-closeout),
+the user authorized offline investigation and evidence-supported engineering
+only. Architecture A here denotes the five-client local-generation family.
+Architecture B is its local-answerability variant. Candidate B remains a
+separate historical prompt. Preserve all existing decisions and budgets.
+
+Scope includes read-only development receipt audits, privacy-preserving
+instrumentation, demonstrated correctness fixes, synthetic validation,
+reproducibility checks and a local checkpoint. No live calls, acquisition,
+Kaggle session, held-out access, evaluation, lock, freeze, security study,
+Architecture C or publication is approved. Earlier authorizations remain
+consumed. Keep labels outside prediction and withhold invalid packets.
+
+**Prospective candidate** `track-a.arch-b.v2` adds optional bounded
+diagnostics and corrects descriptive accounting. The local v4 generation
+contract, model and dataset pins, H4, guards, coordinator and acceptance
+thresholds remain fixed. The [engineering record](RESEARCH_LOG.md#architecture-b-v2-offline-checkpoint)
+identifies the build. Its diagnostic flag defaults false and enters the
+execution identity. Never relabel or merge v1 receipts into v2.
+
+### Future collection proposal · Unapproved
+
+First review the sanitized trace schema offline. If the human investigator
+later approves live collection, integrate it into one fresh paired pilot
+without additional inference. Do not tune from partial results. Compare
+rank, provided count, reported usage, termination, support flags, limit
+counters, title eligibility and H4 categories before proposing a behavioral
+change. Do not infer semantic error from a proxy. Any subsequent behavior
+change or experiment needs separate review and prospective approval.
+
+* Use the existing 20 development questions, 200 pages, five logical clients,
+  A1 and A2 at seed 42. The minimum full paired collection is 200 study
+  calls with six preflight checks. Cap at those totals and 3,600 seconds
+  including setup. Stop immediately at any cap, control failure or the
+  first paired result. Preserve incomplete reservations without retry.
+* Require a verified final receipt, correct cohort and assignments, complete
+  accounting, no uncertain calls or checks, all scientific, budget, privacy
+  and integrity checks, zero reported violations or leaks, strict A2 EM
+  at least 9/20 and technical completion at least 19/20. Report non-owner
+  proposals against 6/60 separately. A pass permits manual review only.
+* Only after a pass, a separate authorization and a reproducible candidate
+  lock could formal validation use 100 fresh untouched questions and
+  1,000 pages, both layouts at seeds 42, 137 and 2026. Require mean A2
+  strict EM ≥45%, ≥40% EM and ≥95% completion per seed, zero privacy
+  violations or leaks, full integrity, separation, accounting, fixed
+  policies and the preregistered paired analysis. The v2 pilot runtime
+  disallows evaluation and lock.

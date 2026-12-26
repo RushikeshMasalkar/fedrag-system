@@ -8,12 +8,13 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from ..aggregation import required_votes
 from ..phase3l_report import sums
+from ..pilot_report import table
 from ..retrieval import checksum
 from . import CFG, POLICIES, SEEDS, encode, seal
 from . import arch_b as arch
 from . import candidate_b as b
 from .metrics import analyze
-from .report import arch_b_tables, candidate_tables, comparison, render
+from .report import arch_b_tables, candidate_tables, client_rows, comparison, render
 
 OUT = "FedRAG_Track_A_Corrected_results.zip"
 ORIGINAL = "2cec29978e112f22ccb6e4faa550d5adc3e094763cf9d827905c1049135f8883"
@@ -56,6 +57,10 @@ def validate(state):
             )
             if not 0 <= session["checks"] <= 6 - pending:
                 raise ValueError("preflight accounting")
+    v2 = arch.version(state) == arch.VERSION
+    diagnostics = state["candidate"].get("diagnostics", False)
+    if type(diagnostics) is not bool or (diagnostics and not v2):
+        raise ValueError("invalid diagnostics mode")
     calls = 0
     for key, job in state["jobs"].items():
         if (
@@ -89,6 +94,8 @@ def validate(state):
                 validate_groups(row, voters, valid)
             elif arch.active(state):
                 arch.validate_row(row)
+                if v2:
+                    arch.validate_diagnostics(row, diagnostics)
             for policy, m in row["policies"].items():
                 if (
                     not 0 <= m["em"] <= m["answered"] <= m["complete"] == int(valid)
@@ -124,7 +131,7 @@ def export(path, state, final=True):
                 identity=state["identity"],
                 dataset=state["dataset"],
                 version=(
-                    arch.VERSION
+                    arch.version(state)
                     if arch.active(state)
                     else b.VERSION
                     if b.active(state)
@@ -237,7 +244,7 @@ def read(path, digest):
             required.add(f"figures/{k}.svg")
             optional.add(f"figures/{k}.png")
     version = (
-        arch.VERSION
+        arch.version(state)
         if arch.active(state)
         else b.VERSION
         if b.active(state)
@@ -251,6 +258,10 @@ def read(path, digest):
     summary = analyze(state, manifest["final"])
     if manifest["final"]:
         recount(payload, summary)
+        if arch.version(state) == arch.VERSION and payload["clients.csv"] != table(
+            client_rows(state)
+        ):
+            raise ValueError("client recount mismatch")
         if b.active(state) and any(
             payload[k] != v for k, v in candidate_tables(state)[1].items()
         ):

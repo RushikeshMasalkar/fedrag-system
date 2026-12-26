@@ -852,3 +852,117 @@ No security study or follow-on calls are authorized.
 
 Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
 and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).
+
+## Offline failure analysis · 26 December 2026
+
+This audit follows the [closed measured pilot](#final-architecture-b-closeout).
+No prediction was rerun. ZIP CRC and internal SHA-256 checks passed for
+each private development archive. Independent A2 CSV recounts follow.
+Only the last row used the Architecture B verifier at the measured pins.
+
+| Receipt | Strict EM | Complete | Coverage | Owner Recall@5 | Historical decision |
+|---|---:|---:|---:|---:|---|
+| Original | 7/20 | 11/20 | 8/20 | 40/40 | PENDING |
+| Corrected | 0/20 | 2/20 | 0/20 | 40/40 | PENDING |
+| Candidate B | 2/20 | 4/20 | 2/20 | 40/40 | DEVELOPMENT_FAIL |
+| Architecture B v1 | 7/20 | 14/20 | 8/20 | 40/40 | DEVELOPMENT_FAIL |
+
+**Corrected regression.** Of 100 A2 routes, 63 returned empty, three
+stopped at the guard and 34 reached the extractive check. It rejected
+31 for relation, two for ambiguity and one for nonliteral text. H4
+had accepted 30 of those 34. Only two questions had five valid packets.
+The accepted schema and resolved citation reached the intended cited
+chunk. No evidence establishes an input or handle mismatch. The stricter
+clause, literal and relation requirements explain the operational loss.
+The [previous audit](#how-all-50-proposals-were-lost) documents synthetic
+boundary errors and restrictive templates. Their incidence in live data
+cannot be reconstructed. Architecture B uses H4 without that extractive
+screen. No historical decision changes.
+
+### Architecture B v1 failure matrix
+
+A2 indices and sites start at zero. The [seven correct deliveries](#from-local-proposals-to-strict-a2-delivery)
+complete the 20-question roster. Each row below identifies an observed
+stage with high confidence. Semantic causes remain indeterminate.
+
+| Index | First confirmed limitation | Evidence and unresolved issue |
+|---:|---|---|
+| 0 | Conflict at strict voting | Owners 0 and 4 and non-owner 2 released wrong answers. Two groups split 2–1. Majority delivered the owners' wrong two-vote surface from one page. Supermajority abstained. |
+| 1 | Explicit insufficiency | Both owners saw a reference match. Both marked the single-passage check false. |
+| 3 | Explicit insufficiency | Both owners saw a match. Site 0 marked all checks false, site 1 marked single passage false. |
+| 4 | Local answer limit | Both owners returned structured proposals. Prompt/completion counts 1177/124 and 1177/123. Exact exceeded limit unknown. |
+| 5 | Explicit insufficiency | Both owners saw a match and marked single passage false. |
+| 6 | Title overlap | Sites 3 and 4 passed citation resolution, then both guard decisions recorded complete source overlap. Permission zero. Title eligibility unknown. |
+| 7 | H4 | Site 3 rejected, site 2 released. Both had positive contiguous-span and citation proxies. |
+| 8 | H4 | Sites 2 and 3 rejected despite both proxies. |
+| 11 | H4 | Sites 2 and 3 rejected with both proxies zero. Local EM still matched. |
+| 12 | Local answer limit | Both owners returned structured proposals. Counts 1299/124 and 1300/122. Exact exceeded limit unknown. |
+| 13 | Incorrect local agreement | Sites 2 and 3 approved one identical surface, one canonical page, both local EM zero, strict F1 2/3. Chunk equality and alternative validity unknown. |
+| 16 | No displayed reference match, explicit insufficiency | Both owners saw the annotated page. Site 0 marked all checks false, site 4 marked relation false. |
+| 18 | No displayed reference match, explicit insufficiency | Both owners marked single passage false. A match below rank five or across a boundary cannot be checked. |
+
+**Derived group membership at 0.** The majority winner had two votes,
+one surface and one canonical page. Of the three voters, only sites 0
+and 4 share any pages (40). Site 2 shares zero with either. Thus 0 and
+4 must form the majority, and 2 cited a second page. The specific pages
+and whether the winning citation was the annotated page remain unknown.
+
+The conflict veto and two-site threshold behaved as specified. The evidence
+cannot distinguish ambiguity, retrieval mismatch, hallucination, normalization
+effects or source disagreement at 0. At 13 the identical surface removes a
+grouping collision as the explanation. Repeated evidence and a shared model
+permit correlated mistakes. Agreement supplies no independent corroboration.
+
+### All-empty questions by site
+
+Each cell gives the three model flags in **subject, relation, single passage**
+order, followed by prompt/completion tokens. Bold marks annotated-page
+owners. Each owner first retrieved that page at fused rank 1, each other
+site lacked it. Every site sent five whole chunks. Token estimates equalled
+reported usage across A2. Divide prompt tokens by 2048 for utilization.
+These 25 responses were structured, explicit insufficiencies with no claim.
+No parser, H4 or coordinator veto caused an empty vote.
+
+| Index | Site 0 | Site 1 | Site 2 | Site 3 | Site 4 |
+|---:|---|---|---|---|---|
+| 1 | FFF 1277/50 | FFF 1187/50 | **TTF 1290/50** | **TTF 1294/50** | FFF 1375/50 |
+| 3 | **FFF 1346/50** | **TTF 1340/50** | FFF 1141/50 | FFF 1159/50 | FFF 1144/50 |
+| 5 | TTF 1208/50 | TTF 1185/50 | **TTF 1256/50** | **TTF 1261/50** | FFF 1155/51 |
+| 16 | **FFF 1191/50** | TTF 1224/50 | TTF 1216/50 | FFF 1182/50 | **TFT 1192/50** |
+| 18 | **TTF 1278/50** | **TTF 1269/50** | FFF 1249/50 | FFF 1327/50 | FFF 1327/50 |
+
+All 25 are **G, insufficient evidence for causal adjudication**. A matching
+string alone cannot separate mistaken abstention from legitimate abstention.
+For 16 and 18 the displayed gold chunks lacked a normalized reference.
+The receipt lacks separate dense and lexical ranks, contents of lower
+ranked chunks and independent assessments of subject and relation. It
+cannot distinguish absence, rank cutoff, boundary loss or alternative wording.
+
+### Evidence and release accounting
+
+The 40 owner routes comprised 19 answers, 10 explicit empties, four
+budget, two guard and five H4 failures. Non-owners supplied one answer
+and 59 empties. All 11 failed routes were owners. All 69 empty packets
+had at least one false flag. The model's self-report cannot verify support.
+
+* All 40 owners had an annotated-page chunk at rank one. The five-chunk
+  prefix fit on all 100 A2 routes. Maximum prompt use was 1724 tokens.
+  There is no observed prefix loss, prompt truncation or completion cutoff.
+* At least two sites had a normalized reference on the displayed annotated
+  page on 18/20 questions. At least two had their **own proposed value**
+  in cited text on 12/20. The six-question difference comprises 1, 3, 5
+  (empty), 4, 12 (early budget exit) and 11 (cited span absent).
+  The latter measure includes incorrect 0 and 13. It cannot measure recall.
+* All four budget routes failed the v4 pre-citation limit. No ownership or
+  original/revised guard value was recorded. Structured responses finished
+  normally. Neither a particular counter nor a privacy budget failure can
+  be inferred. No increase or silent shortening is warranted.
+* Both title decisions on 6 matched the guard's recorded rule. Overlap
+  with a title need not mean exact public-title eligibility or passage
+  copying. Both remain indeterminate for false blocking. Five of five H4
+  rejections are also indeterminate, with zero established true or false
+  positives. Missing claims, cited passages and predicate details prevent
+  semantic adjudication. A reference match cannot provide permission.
+
+The [v2 diagnostics](ARCHITECTURE.md#track-a-architecture-b-v2) address
+measurement gaps only. No live improvement has been measured.

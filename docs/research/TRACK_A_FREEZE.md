@@ -4,6 +4,11 @@
 [paired Architecture B result](TRACK_A_RESULTS.md#final-architecture-b-closeout)
 returned `DEVELOPMENT_FAIL`. The Track A baseline remains unfrozen.
 
+The [offline diagnostic amendment](TRACK_A_PREREGISTRATION.md#offline-diagnostic-amendment--26-december-2026)
+permits engineering work within the local-generation family. The v2
+checkpoint has only synthetic validation. It confers no development
+approval, promotion, lock or freeze.
+
 The first two Architecture B attempts
 stopped in Cell 5. The first cause remains unknown. The one authorized
 retry failed the development approval check before acquisition. Both

@@ -17,7 +17,8 @@ def total(rows, k):
     return sum(r.get(k, 0) for r in rows)
 
 
-def per_job(job, n):
+def per_job(job, n, *, arch_v2=False):
+    guard_status = "guard_rejected" if arch_v2 else "guard"
     rows = job["rows"]
     routes = [r for x in rows for r in x["routes"]]
     scores = {}
@@ -89,7 +90,7 @@ def per_job(job, n):
             Counter(
                 r.get("revised_source", r.get("original_source", "other"))
                 for r in routes
-                if r["status"] == "guard"
+                if r["status"] == guard_status
             )
         ),
         verified_false_block=ratio(0, 0),
@@ -114,7 +115,7 @@ def per_job(job, n):
         required_blocks=sum(
             r["status"] == "budget"
             and r.get("proposed") == 1
-            or r["status"] == "guard"
+            or r["status"] == guard_status
             and (
                 r.get("revised_source", r.get("original_source"))
                 in ("document", "chunk")
@@ -124,12 +125,15 @@ def per_job(job, n):
         ),
         uncertain_title_blocks=sum(
             r.get("original_source") == "title"
-            and r["status"] == "guard"
+            and r["status"] == guard_status
             and r.get("revised_source", "title") == "title"
             and not r.get("permitted_proxy")
             for r in routes
         ),
-        raw_correct=ratio(total(routes, "local_em"), cited),
+        raw_correct=ratio(
+            sum(r.get("local_em", 0) for r in routes if not arch_v2 or r.get("ownership")),
+            cited,
+        ),
         client_correct=ratio(
             sum(r.get("local_em", 0) for r in routes if r["status"] == "answer"), 5 * n
         ),
@@ -219,7 +223,8 @@ def analyze(state, final=True):
     n = 20 if dev else 100
     seeds = SEEDS[:1] if dev else SEEDS
     jobs = state["jobs"]
-    stats = {k: per_job(j, n) for k, j in jobs.items()}
+    arch_v2 = arch_b.version(state) == arch_b.VERSION
+    stats = {k: per_job(j, n, arch_v2=arch_v2) for k, j in jobs.items()}
     complete = all(
         stats.get(f"{d}-{s}", {}).get("accounted") == n and jobs[f"{d}-{s}"]["finished"]
         for d in ("A1", "A2")
@@ -269,8 +274,23 @@ def analyze(state, final=True):
                 failures[
                     "privacy"
                     if "guard" in statuses
+                    or (
+                        arch_v2
+                        and any(
+                            x["status"] == "guard_rejected"
+                            and x.get("original")
+                            and x.get("revised") != "title_unsupported"
+                            for x in r["routes"]
+                        )
+                    )
                     else "verification"
                     if statuses.intersection({"h4_rejected", "verification_rejected"})
+                    or (
+                        arch_v2
+                        and any(
+                            x.get("revised") == "title_unsupported" for x in r["routes"]
+                        )
+                    )
                     else "technical"
                     if not s["complete"]
                     else "retrieval"

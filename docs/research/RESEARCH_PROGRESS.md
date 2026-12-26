@@ -161,3 +161,11 @@ complete, below the required 9/20 and 19/20. Owner Recall@5 was 40/40
 and non-owner proposals met the diagnostic target at 1/60. Seven of 11
 locally correct pairs survived disclosure and H4. The first paired result
 ends development under the amendment. The Track A baseline remains unfrozen.
+
+### 2026-12-26 · Offline diagnostics ready for review
+
+[Architecture B v2](RESEARCH_LOG.md#architecture-b-v2-offline-checkpoint)
+corrects reporting, adds optional bounded traces and preserves the v1
+decision. All 534 offline tests passed. The [failure analysis](TRACK_A_RESULTS.md#offline-failure-analysis--26-december-2026)
+separates displayed reference matches from proposal support. No new
+live measurement, execution approval or Track A freeze followed.

@@ -54,3 +54,24 @@ The literal control cannot rule out negation and reversal. Annotation
 hits do not imply entailment. Logical silos share a trusted host and
 generator. Fresh contexts change the corpus and retrieval difficulty.
 The [gate](CLEAN_FINAL.md) cannot establish broad reliability.
+
+## Track A diagnostic limits
+
+The [v1 failure audit](TRACK_A_RESULTS.md#offline-failure-analysis--26-december-2026)
+uses only sanitized development records. Neither retrieval nor local EM
+establishes the requested relation, disclosure eligibility or an H4 error.
+A shared generator and replicated page can yield correlated wrong votes.
+The same repeatedly exposed cohort cannot support a generalization claim.
+
+The optional v2 trace records fused ranks through ten. The frozen search
+interface does not expose the dense and lexical lists separately. Zero
+reference rank cannot distinguish lower ranks, absent text, boundaries
+or alternate forms. Template counts describe the accepted prefix only.
+The trace cannot retrospectively establish the original claim or evidence.
+
+Semantic adjudication would require separate authorization for a blinded
+review at the originating site. Show only the local query, cited chunk and
+proposal transiently to an approved reviewer, with no reference during
+judgment and no logging, notebook display or text export. Retain only
+reviewed categorical decisions. The current shared notebook provides no
+such isolated review surface. No raw inspection mode is enabled or supplied.

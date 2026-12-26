@@ -1,5 +1,36 @@
 # Track A · Architecture B attempt disposition
 
+**Offline checkpoint · 26 December 2026.** Review the [v2 diagnostics](RESEARCH_LOG.md#architecture-b-v2-offline-checkpoint)
+and [question audit](TRACK_A_RESULTS.md#offline-failure-analysis--26-december-2026).
+Only offline engineering was reopened. No live step is authorized.
+Use `bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b`
+to compare the prospective pins. Keep v1 receipts under their original
+identity. The historical notebook is available at `bd149bf`.
+
+### Conditional instructions for a separately authorized diagnostic pilot
+
+Only after explicit approval of the [proposed scope](TRACK_A_PREREGISTRATION.md#future-collection-proposal--unapproved)
+and pinned v2 build, use a private copy of
+[`FedRAG_Track_A_Arch_B_Kaggle.ipynb`](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb).
+Use one fresh T4 session, internet for setup, no prior checkpoint and no
+saved output. Start timing at GPU allocation. Keep repository defaults false.
+
+1. In Cell 2 enter elapsed allocation time in `ALLOCATION_SECONDS_BEFORE_CELL_2`.
+   Set `APPROVE_ADDITIONAL_BUDGET=True` and, only with diagnostics explicitly
+   approved, `APPROVE_DIAGNOSTICS=True`. Run Cell 2, then Cell 3 for hardware
+   and storage checks.
+2. In Cell 4 set `ALLOW_SETUP=True`, run it and compare the source,
+   specification, version and limits to the offline plan.
+3. In Cell 5 set `APPROVE_DEVELOPMENT=True`, `APPROVE_PUBLIC_DATA=True`
+   and `APPROVE_PINNED_MODELS=True` before acquisition. Run Cell 5, then
+   Cell 6 for backend admission.
+4. Only after admission set `RUN_DEVELOPMENT=True` in Cell 7 and run once.
+   Use Cell 8 for verification and private export. Save the external
+   SHA-256 separately. Stop on failure or interruption, retaining only
+   verified checkpoints. Never retry uncertain calls or carry budget forward.
+
+### Historical closeout
+
 **26 December 2026 · Architectures A and B closed.** The verified
 [fourth attempt](TRACK_A_RESULTS.md#final-architecture-b-closeout) returned
 `DEVELOPMENT_FAIL`. A2 strict reached 7/20 EM and 14/20 technical completion
@@ -17,7 +48,7 @@ zero uncertain calls and no reported violations or leaks. Preserve the
 private final receipt separately from all prior attempts. Never resume a
 prior checkpoint or carry over unused calls.
 
-The [repaired notebook](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
+The repaired v1 notebook at `bd149bf`
 preserves guard diagnostics and validates stored support flags after JSON
 key sorting. The [runtime pins and reconstruction record](RESEARCH_LOG.md#architecture-b-cell-7-interruption)
 identify the repaired source, specification and embedded patch. All six

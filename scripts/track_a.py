@@ -146,6 +146,7 @@ def lock(state, path, spec):
     if b.active(state) or arch.active(state) or spec.get("version") in (
         b.VERSION,
         arch.VERSION,
+        arch.LEGACY,
     ):
         raise ValueError("lock not approved")
     check_identity(state, spec)
@@ -167,7 +168,7 @@ def lock(state, path, spec):
 
 
 def approved_candidate(config, spec):
-    if spec.get("version") in (b.VERSION, arch.VERSION):
+    if spec.get("version") in (b.VERSION, arch.VERSION, arch.LEGACY):
         raise ValueError("lock not approved")
     path = Path(config["lock"])
     if not path.is_file() or checksum(path) != config["lock_sha"]:
@@ -194,6 +195,8 @@ def candidate(config, spec, split, backend, weights):
         else split.manifest["prior"],
     )
     if config["mode"] == "development":
+        if spec.get("version") == arch.VERSION:
+            base["diagnostics"] = config.get("approve_diagnostics", False)
         return base
     entry = approved_candidate(config, spec)
     if not entry.get("development_receipt") or entry != dict(
@@ -358,7 +361,10 @@ def run_job(state, key, split, root, encoder, api, save, archive=None):
                 **(
                     {"candidate_b": True}
                     if b.active(state)
-                    else {"arch_b": True}
+                    else {
+                        "arch_b": True,
+                        "diagnostics": state["candidate"]["diagnostics"],
+                    }
                     if arch.active(state)
                     else {}
                 ),
@@ -397,6 +403,8 @@ def run(root, out, config, spec, states, info):
         raise ValueError("offline required")
     prospective_b = b.active({"candidate": {"spec": spec}})
     prospective_arch = arch.active({"candidate": {"spec": spec}})
+    if config.get("approve_diagnostics", False) is not False and not prospective_arch:
+        raise ValueError("Architecture B only")
     if prospective_b:
         b.remaining(config, spec)
     elif prospective_arch:

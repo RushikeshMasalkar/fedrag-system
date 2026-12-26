@@ -38,6 +38,7 @@ class Result:
     shown: list
     proposal: dict | None = None
     wire: bytes | None = None
+    trace: dict | None = None
 
 
 def context(store):
@@ -196,7 +197,18 @@ def judge(store, site, q, result, raw, policy, *, candidate_b=False):
     stats["response_bytes"] = len(result.wire)
 
 
-def infer(api, q, store, site, ranked, policy, *, candidate_b=False, arch_b=False):
+def infer(
+    api,
+    q,
+    store,
+    site,
+    ranked,
+    policy,
+    *,
+    candidate_b=False,
+    arch_b=False,
+    diagnostics=False,
+):
     if candidate_b and arch_b:
         raise ValueError("select one Track A candidate")
     stats = dict(
@@ -224,6 +236,23 @@ def infer(api, q, store, site, ranked, policy, *, candidate_b=False, arch_b=Fals
     else:
         prompt = PROMPT
     result = Result(stats, [])
+    if diagnostics is not False:
+        if not arch_b or diagnostics is not True:
+            raise ValueError("Architecture B only")
+        result.trace = dict(
+            finish="unknown",
+            decoded_claim=None,
+            characters=None,
+            tokens=None,
+            whitespace=None,
+            groups=None,
+            citation="unchecked",
+            cited_rank=0,
+            title_match=None,
+            title_public=None,
+            title_sensitive=None,
+            h4_reason=None,
+        )
     try:
         result.shown, stats["estimated_tokens"] = fit(
             api, prompt, q.query, ranked[:5], 256
@@ -265,6 +294,8 @@ def infer(api, q, store, site, ranked, policy, *, candidate_b=False, arch_b=Fals
         finally:
             stats["generation_s"] = time.perf_counter() - start
         stats["status"] = "response"
+        if result.trace is not None:
+            result.trace["finish"] = arch.trace_response(res)
         if arch_b and (
             not isinstance(res, dict)
             or "model" not in res

@@ -1,5 +1,6 @@
 import ast
 import base64
+import csv
 import hashlib
 import json
 import re
@@ -290,7 +291,7 @@ def test_owner_and_failure_code_counters(site):
 def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     monkeypatch.setattr("sys.argv", ["track_a", "plan", "--arch-b"])
     plan = runner.main()
-    assert plan["version"] == "track-a.arch-b.v1"
+    assert plan["version"] == "track-a.arch-b.v2"
     assert plan["contract"] == "direct-answer.v4"
     assert plan["approval_required"] is True
     assert plan["max_development"] == 200
@@ -315,6 +316,8 @@ def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     )
     assert 0 < arch_b.remaining(config, spec) <= arch_b.LIMIT
     invalid = [
+        dict(config, approve_diagnostics="true"),
+        dict(config, approve_diagnostics=1),
         dict(config, additional_budget_approved=False),
         dict(config, fingerprint="0" * 64),
         dict(config, mode="evaluation"),
@@ -459,6 +462,9 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     assert f'SOURCE = "{plan["source"]}"' in cells[2]
     assert f'FINGERPRINT = "{arch_b.seal(plan)}"' in cells[2]
     assert "APPROVE_ADDITIONAL_BUDGET = False" in cells[2]
+    assert "APPROVE_DIAGNOSTICS = False" in cells[2]
+    assert "approve_diagnostics=APPROVE_DIAGNOSTICS" in cells[2]
+    assert all("attachments" not in cell for cell in notebook["cells"])
     assert "ARCH_B, GPU_REQUIRED, MAX_CALLS, PREFLIGHT_CAP = True, True, 200, 6" in cells[2]
     assert "ALLOW_SETUP = False" in cells[4]
     assert "RUN_DEVELOPMENT = False" in cells[7]
@@ -830,7 +836,14 @@ def paired_pilot(tmp_path, runner, monkeypatch):
     )
     calls = []
 
-    def execute(interrupt=False):
+    def execute(interrupt=False, audit=False):
+        if audit:
+            docs["6"] = docs["6"].model_copy(
+                update={"title": "engine", "metadata": {"sensitive": True}}
+            )
+            config["approve_diagnostics"] = True
+            request.write_text(json.dumps(config))
+
         def respond(req):
             if req.url.path.endswith("/apply-template"):
                 return httpx.Response(200, json={"prompt": "synthetic"})
@@ -850,6 +863,13 @@ def paired_pilot(tmp_path, runner, monkeypatch):
             raw = proposal(
                 "insufficient", dict.fromkeys(arch_b.SUPPORT_FLAGS, False), []
             )
+            if audit and marker == "volume5" and site < 3:
+                invalid = [
+                    {},
+                    {"model": "qwen3-8b", "choices": [None]},
+                    {"model": "qwen3-8b", "choices": [{"finish_reason": "length"}]},
+                ]
+                return httpx.Response(200, json=invalid[site])
             if marker == "volume1":
                 handle = evidence[0]["handle"]
                 raw = [
@@ -862,7 +882,18 @@ def paired_pilot(tmp_path, runner, monkeypatch):
             elif marker != "volume0":
                 for passage in evidence:
                     if marker in passage["text"].split():
-                        raw = proposal(claims=_claim(passage["handle"]))
+                        value = "Ada Lovelace"
+                        if audit and (
+                            marker == "volume4"
+                            or (
+                                marker == "volume3"
+                                and site == data.allocate(docs, "A2", 42)["3"][0]
+                            )
+                        ):
+                            value = "England"
+                        if audit and marker == "volume6":
+                            value = "engine"
+                        raw = proposal(claims=_claim(passage["handle"], value))
                         break
             return httpx.Response(
                 200,
@@ -908,6 +939,9 @@ def test_arch_b_paired_receipt(paired_pilot, runner):
         unused=0,
     )
     assert summary["decision"]["diagnostic_target"]["routes"] == 60
+    assert state["candidate"]["diagnostics"] is False
+    assert all("trace" not in r for job in state["jobs"].values()
+               for row in job["rows"] for r in row["routes"])
     for key in ("A1-42", "A2-42"):
         rows = state["jobs"][key]["rows"]
         assert len(rows) == 20
@@ -1007,3 +1041,240 @@ def test_arch_b_invalid_response_envelope(site, monkeypatch, response):
     assert result.stats["status"] == result.stats["failure_code"] == "schema_invalid"
     assert result.stats["calls"] == 1
     assert result.wire is None
+
+
+def test_diagnostic_pilot(paired_pilot, runner):
+    execute, calls, archive = paired_pilot
+    execute(audit=True)
+    assert len(calls) == 200
+    assert runner.main() == dict(sha256=checksum(archive), status="DEVELOPMENT_FAIL")
+    state = receipt.read(archive, checksum(archive))
+    assert state["candidate"]["diagnostics"] is True
+    assert metrics.analyze(state)["accounting"] == dict(
+        planned=200,
+        study=200,
+        checks=6,
+        unknown_max=0,
+        uncertain_checks_max=0,
+        unused=0,
+    )
+    with ZipFile(archive) as z:
+        assert z.testzip() is None
+        hashes = {
+            k: h
+            for h, k in (
+                line.split() for line in z.read("SHA256SUMS").decode().splitlines()
+            )
+        }
+        assert hashes == {
+            k: hashlib.sha256(z.read(k)).hexdigest()
+            for k in z.namelist()
+            if k != "SHA256SUMS"
+        }
+        for name in z.namelist():
+            assert all(
+                secret not in z.read(name)
+                for secret in (b"Ada Lovelace", b"England", b"volume3", b"Bristol")
+            )
+        clients = list(csv.DictReader(z.read("clients.csv").decode().splitlines()))
+        assert (
+            len({(c["job"], c["question"], c["site"]) for c in clients})
+            == len(clients)
+            == 200
+        )
+        assert sum(int(c["calls"]) for c in clients) == 200
+        assert all("trace_reference_rank" in c for c in clients)
+        strict = [
+            p
+            for p in csv.DictReader(z.read("policies.csv").decode().splitlines())
+            if p["job"] == "A2-42" and p["policy"] == "strict"
+        ]
+        assert len(strict) == 20
+        assert sum(int(p["complete"]) for p in strict) == 17
+        assert sum(int(p["em"]) for p in strict) == 14
+        payload = {k: z.read(k) for k in hashes}
+    payload["clients.csv"] = payload["clients.csv"].replace(b"trace_finish", b"unexpected")
+    altered = archive.with_name("altered.zip")
+    with ZipFile(altered, "w") as z:
+        for name, content in payload.items():
+            z.writestr(name, content)
+        z.writestr("SHA256SUMS", receipt.sums(payload))
+    with pytest.raises(ValueError, match="client recount"):
+        receipt.read(altered, checksum(altered))
+    rows = state["jobs"]["A2-42"]["rows"]
+    assert rows[0]["policies"]["strict"]["reason"] == "empty"
+    invalid, guard, h4, budget, empty = [r["trace"] for r in rows[1]["routes"]]
+    assert invalid["decoded_claim"] is None and guard["citation"] == "invalid"
+    assert "value_missing" in h4["h4_reason"]
+    assert budget["whitespace"] == budget["tokens"] == budget["groups"] == 6
+    assert empty["decoded_claim"] is False
+    assert rows[2]["policies"]["strict"]["unique_sources"] == 1
+    assert all(r["trace"]["title_public"] for r in rows[2]["routes"] if r["available"])
+    assert rows[3]["policies"]["strict"]["reason"] == "conflict"
+    assert sum(r["trace"]["vote_support"] == 1 for r in rows[3]["routes"]) == 2
+    assert (
+        sum(
+            r["trace"]["vote_support"] == 2 and r["trace"]["vote_pages"] == 1
+            for r in rows[4]["routes"]
+        )
+        == 2
+    )
+    assert rows[4]["policies"]["strict"]["answered"] == 1
+    assert rows[4]["policies"]["strict"]["em"] == 0
+    assert [r["status"] for r in rows[5]["routes"][:3]] == ["schema_invalid"] * 3
+    assert rows[5]["routes"][2]["trace"]["finish"] == "length"
+    assert not rows[5]["policies"]["strict"]["complete"]
+    blocked = [r for r in rows[6]["routes"] if r["available"]]
+    assert len(blocked) == 2
+    for r in blocked:
+        assert r["status"] == "guard_rejected" and r["trace"]["citation"] == "valid"
+        assert r["original"] == r["revised"] == "complete_source_overlap"
+        assert r["trace"]["title_match"] and not r["trace"]["title_public"]
+    summary = metrics.analyze(state)
+    assert summary["stats"]["A2-42"]["uncertain_title_blocks"] == 2
+    assert summary["decision"]["primary_failures"]["privacy"] == 1
+    route = rows[1]["routes"][2]
+    for key, value in (
+        ("raw", "secret"),
+        ("finish", "secret"),
+        ("h4_reason", "secret"),
+        ("reference_rank", 11),
+        ("tokens", False),
+        ("h4_reason", None),
+    ):
+        with pytest.raises(ValueError) as err:
+            arch_b.validate_trace(dict(route, trace=route["trace"] | {key: value}))
+        assert "secret" not in str(err.value)
+    with pytest.raises(ValueError, match="unexpected diagnostic"):
+        arch_b.validate_diagnostics(rows[1], False)
+    del route["h4"]
+    with pytest.raises(ValueError, match="H4"):
+        receipt.validate(state)
+
+
+@pytest.mark.parametrize(
+    ("value", "allowed"),
+    [
+        ("a" * 80, True),
+        ("a" * 81, False),
+        ("one two three four five", True),
+        ("one two three four five six", False),
+        ("A-B-C-D-E", True),
+        ("A-B-C-D-E-F", False),
+        ("1,234.56 on Tuesday", True),
+        ("1,234.56 on Tuesday afternoon", False),
+        ("2025-01-02", True),
+        ("one  two\tthree four five", True),
+        ("a_b_c_d_e_f", False),
+        ("a b c d e !", False),
+    ],
+)
+def test_answer_boundaries(value, allowed):
+    assert arch_b._limited(value) is allowed
+
+
+def test_diagnostic_counts_are_versioned():
+    # The uncited budget hit used to enter a numerator restricted to cited claims.
+    job = {
+        "rows": [
+            dict(
+                routes=[
+                    dict(
+                        status="guard_rejected",
+                        original="complete_source_overlap",
+                        revised="complete_source_overlap",
+                        original_source="title",
+                        ownership=1,
+                        proposed=1,
+                        local_em=1,
+                    ),
+                    dict(status="budget", proposed=1, local_em=1),
+                ],
+                policies={p: dict(reason="incomplete") for p in POLICIES},
+            )
+        ]
+    }
+    legacy = metrics.per_job(job, 1)
+    current = metrics.per_job(job, 1, arch_v2=True)
+    assert legacy["uncertain_title_blocks"] == 0
+    assert current["uncertain_title_blocks"] == 1
+    assert legacy["raw_correct"]["value"] == 2
+    assert current["raw_correct"]["value"] == 1
+
+
+@pytest.mark.parametrize(
+    ("position", "capacity", "visible"),
+    [
+        (2, 5, 1),
+        (5, 5, 1),
+        (5, 4, 0),
+        (6, 5, 0),
+        (0, 5, 0),
+    ],
+)
+def test_post_decision_evidence_position(
+    site, monkeypatch, position, capacity, visible
+):
+    store, _, policy = site
+    ranked = [
+        dict(
+            doc="d",
+            handle=f"{k:032x}",
+            text="Ada Lovelace" if k == position else "other",
+        )
+        for k in range(1, 11)
+    ]
+
+    def request(api, method, path, *, json):
+        if path.endswith("apply-template"):
+            return {"prompt": json["messages"][1]["content"]}
+        if path.endswith("tokenize"):
+            size = len(json["content"].split('"handle"')) - 1
+            return {"tokens": [1] * (1760 if size <= capacity else 1761)}
+        assert path == "chat/completions"
+        assert json["messages"][1]["content"].count('"handle"') == capacity
+        raw = proposal("insufficient", dict.fromkeys(arch_b.SUPPORT_FLAGS, False), [])
+        return dict(
+            model="qwen3-8b",
+            choices=[dict(finish_reason="stop", message=dict(content=raw))],
+        )
+
+    monkeypatch.setattr(local.endpoint, "request", request)
+    api = SimpleNamespace(base_url=httpx.URL("http://localhost/"))
+    result = local.infer(
+        api, QUERY, store, 0, ranked, policy, arch_b=True, diagnostics=True
+    )
+    assert result.shown == ranked[:capacity]
+    assert result.stats["estimated_tokens"] == 1760
+    truth = Question(id="q", query=QUERY.query, gold=["gold"], answers=["Ada Lovelace"])
+    silo = study.Site(store, [ranked], [0], policy, {"d": "gold"})
+    row = study.measure(0, truth, [silo], [result], {}, 0, arch_b=True)
+    route = row["routes"][0]
+    assert route["rank"] == 1 and route["trace"]["reference_rank"] == position
+    assert route["shown_support"] == visible and not route["span_shown"]
+    arch_b.validate_trace(route)
+
+
+def test_chunk_boundaries_and_duplicates():
+    from fedrag.retrieval import chunks
+
+    doc = Document(id="d", title="Notes", text="one two Ada Lovelace five six")
+    assert list(chunks(doc, Settings(chunk=3, overlap=0))) == [
+        "one two Ada",
+        "Lovelace five six",
+    ]
+    assert "Ada Lovelace five" in list(chunks(doc, Settings(chunk=3, overlap=1)))
+    repeated = doc.model_copy(update={"text": "one two one two"})
+    assert list(chunks(repeated, Settings(chunk=2, overlap=0))) == ["one two"]
+
+
+def test_no_context_no_generation(site, monkeypatch):
+    store, _, policy = site
+    request = Mock()
+    monkeypatch.setattr(local.endpoint, "request", request)
+    api = SimpleNamespace(base_url=httpx.URL("http://localhost/"))
+    result = local.infer(
+        api, QUERY, store, 0, [], policy, arch_b=True, diagnostics=True
+    )
+    request.assert_not_called()
+    assert result.stats["status"] == "context" and result.wire is None

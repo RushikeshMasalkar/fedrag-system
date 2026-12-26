@@ -548,3 +548,73 @@ Only strict A2 EM (7/20) and completion (14/20) failed. The
 traces seven delivered pairs, one pair blocked by disclosure and three
 affected by H4. The first paired result closes Architectures A and B.
 The Track A baseline remains unfrozen.
+
+### Architecture B v2 offline checkpoint
+
+26 December 2026. Starting tree `9ee6d194826ceced051ae0af73e5521574ce5679`
+was clean. The historical v1 notebook and reader remain available at
+`bd149bf2b402b2a31bf6a35cf45929a78956302c`. Before edits the supported
+CLI verified the [private final receipt](TRACK_A_RESULTS.md#final-architecture-b-closeout)
+against its external digest and current v1 specification. The independent
+recount matched the 200 client, 120 policy and 40 diagnostic rows.
+The v2 receipt reader also verified that exact v1 ZIP with its original
+decision. CLI execution identity checks still require the matching build.
+
+| Confirmed problem | Reproduction and v2 correction | Regression and risk |
+|---|---|---|
+| Guard reporting | v1 counted `guard` while the wrapper emits `guard_rejected`. A2 reported zero uncertain title blocks and counted question 6 as technical. Using the recorded status yields two uncertain title blocks. `metrics.per_job`, `analyze` and `report.measurements` now distinguish actual guard decisions, missing citations and title H4 rejection in the failure analysis. | Versioned tests and historical read protect v1 recounts. The primary score is unaffected. |
+| Raw correctness | A locally correct early budget rejection could enter the numerator without citation validation. One cited hit plus one uncited budget hit produced 2/1 synthetically. Restricting the numerator to validated routes yields 1/1. All four measured A2 budget proposals had local EM zero. | `test_diagnostic_counts_are_versioned` checks both formulas. Keep the denominator of attributable proposals. |
+| Ambiguous span reporting and missing reasons | Explicit abstention sets span_shown false even with a displayed reference. The v1 wrapper discarded the H4 reason and per-limit counts. `report.arch_b_tables` clarifies the two proxies. Opt-in trace fields distinguish ranked, displayed and cited spans, limit overflow and verification decisions. | Boundary, packing and mixed-pilot tests check missing data, additional fields and raw text exclusions. No label is consulted before voting. |
+| Receipt validation | v1 could accept absent H4 results and did not reconcile clients.csv with the checkpoint. v2 validates route fields, mandatory H4 outcomes, trace schema and exact client table reconstruction. | The diagnostic pilot rejects a rehashed altered client table, missing H4 and invalid or sensitive trace fields. Future format changes require version review. |
+
+No reproduced live loss warrants altering prediction, passage selection,
+budget, disclosure or voting. The [question audit](TRACK_A_RESULTS.md#offline-failure-analysis--26-december-2026)
+and [trace definitions](ARCHITECTURE.md#track-a-architecture-b-v2) describe
+the remaining limits. The experiment remains closed.
+
+| Prospective offline identity | Value |
+|---|---|
+| Version | `track-a.arch-b.v2` |
+| Base | `f01dfd4304804ea5d6ff848e7aff742c9ab144ab` |
+| Source SHA-256 | `623afa04d07ee384280cc13dc6a6dc0285d4f73e091ec790531d105f4110c1be` |
+| Specification | `3116b7db2946a4fd67dcf7aa1bc6a7ba17e55b9fc22d48b38ea6ab8902d8595a` |
+| Embedded patch SHA-256 | `290ae7c57ae909d40ad470b5aec9e41bd116d830c32eb21c5051c59c14c54eb9` |
+
+The cumulative unified diff used the same 28 runtime paths and base as
+v1. Regeneration first reproduced the old patch bytes. Applied to a clean
+base export, the new patch reproduced all staged fingerprint inputs
+byte-for-byte and both planned digests. All seven switches default false.
+The notebook has no outputs or attachments. No Kaggle execution occurred.
+
+Each command below exited zero.
+
+```bash
+bash run run --offline --frozen --no-sync pytest -q
+bash run run --offline --frozen --no-sync ruff check .
+bash run run --offline --frozen --no-sync mypy src scripts tests
+bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b
+git diff --check
+git diff --cached --check
+```
+
+534 tests passed, including 21 added cases. Three dependency warnings
+concern Typer/Click streams and Starlette/AnyIO. Ruff passed and mypy
+reported no issues in 112 files. An isolated staged export passed all
+50 Architecture B tests. The diagnostic mock used production study,
+guards, H4, coordinator, checkpoints and receipt verification with
+synthetic stores, a tiny test encoder and mocked HTTP and preflight.
+Twenty synthetic questions and 200 synthetic pages across five clients,
+A1/A2 and seed 42 produced 200 distinct accounted routes, six simulated
+checks and no uncertainty. Deliberate invalid envelopes, guard, H4 and
+budget failures left 17/20 complete in A2. The verified negative fixture
+and separate positive fixture exercise both decisions. An interrupted
+fixture preserved 10 recorded, five uncertain and 185 unused with six
+checks and a nonfinal PENDING receipt. These are engineering tests only.
+
+The final mixed fixture also exercises a protected title after valid
+citation resolution and rejects a rehashed changed client CSV. An extra
+full-suite check in a plain source export failed six older reporting tests
+because they require Git metadata. The staged code and tests in a temporary
+local Git clone passed 533 tests. The sole skip was the private registered
+development recount, which passed separately in the original workspace.
+No private receipt entered the clone.

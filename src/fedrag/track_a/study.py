@@ -215,6 +215,17 @@ def measure(
         if arch_b:
             stats["rr_owner"] = int(stats["rr"] > 0)
             stats.pop("is_owner", None)
+            if result.trace is not None:
+                ranked = site.ranks[j]
+                stats["trace"] = dict(
+                    result.trace,
+                    retrieved=len(ranked),
+                    vote_support=0,
+                    vote_pages=0,
+                    reference_rank=next(
+                        (k for k, row in enumerate(ranked, 1) if evidence(row)), 0
+                    ),
+                )
         for r in result.shown:
             refs[i, r["handle"]] = site.lookup[r["doc"]]
         if result.proposal and result.proposal["claims"]:
@@ -234,6 +245,21 @@ def measure(
                 ),
             )
         routes.append(stats)
+    # Count only authorized votes after all policies have decided. Discard keys.
+    if arch_b and any(result.trace is not None for result in outputs):
+        groups: dict[str, list] = {}
+        for i, result in enumerate(outputs):
+            if result.wire is None:
+                continue
+            packet = Envelope.model_validate_json(result.wire, strict=True).packet
+            for vote in packet.claims:
+                groups.setdefault(normalized(vote.value), []).append(
+                    (i, refs[i, vote.sources[0]])
+                )
+        for group in groups.values():
+            pages = len({page for _, page in group})
+            for i, _ in group:
+                routes[i]["trace"].update(vote_support=len(group), vote_pages=pages)
     items = {}
     for rule in POLICIES:
         d = decisions.get(rule)
@@ -303,7 +329,7 @@ def measure(
 
 
 def question(
-    api, stores, query, j, label, *, candidate_b=False, arch_b=False
+    api, stores, query, j, label, *, candidate_b=False, arch_b=False, diagnostics=False
 ):
     if candidate_b and arch_b:
         raise ValueError("select one Track A candidate")
@@ -319,6 +345,7 @@ def question(
             s.policy,
             candidate_b=candidate_b,
             arch_b=arch_b,
+            diagnostics=diagnostics,
         )
         for i, s in enumerate(stores)
     ]

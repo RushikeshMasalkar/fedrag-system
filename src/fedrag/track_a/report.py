@@ -143,9 +143,11 @@ def client_rows(state):
                         {
                             name: value
                             for name, value in route.items()
-                            if name not in ("support_check", "is_owner")
+                            if name not in ("support_check", "is_owner", "trace")
                         }
                     )
+                    if "trace" in route:
+                        item.update({"trace_" + k: v for k, v in route["trace"].items()})
                     item.update(
                         {
                             "support_check_" + name: value
@@ -275,7 +277,8 @@ def arch_b_tables(state, summary):
     result = (
         "## Architecture B diagnostics\n\n"
         "The per-route `clients.csv` records the local release outcome, "
-        "`rr_owner` (`rr > 0`, a retrieval measure), displayed-span flag, evidence status, "
+        "`rr_owner` (`rr > 0`, a retrieval measure), `shown_support` (reference on displayed annotated page), "
+        "`span_shown` (proposal in cited text), evidence status, "
         "support-check booleans and exact failure code. `diagnostics.csv` "
         "aggregates those codes and nonempty proposals by question and "
         "annotated-page owner group; it does not infer ownership from `rr`. "
@@ -293,10 +296,12 @@ def measurements(state):
     from .metrics import per_job, ratio, total
 
     result: dict[str, dict] = {}
+    arch_v2 = arch.version(state) == arch.VERSION
+    guard_status = "guard_rejected" if arch_v2 else "guard"
     for key, job in sorted(state["jobs"].items()):
         rows = job["rows"]
         routes = [r for row in rows for r in row["routes"]]
-        stats = per_job(job, state["dataset"]["questions"])
+        stats = per_job(job, state["dataset"]["questions"], arch_v2=arch_v2)
         trial = result[key] = {}
         for policy, scores in stats["policies"].items():
             for field, m in scores.items():
@@ -330,11 +335,11 @@ def measurements(state):
                 )
             )
         blocked = sum(
-            r["status"] == "guard"
+            r["status"] == guard_status
             or (r["status"] == "budget" and r.get("proposed") == 1)
             for r in routes
         )
-        trial["guard rejections"] = stats["outcomes"].get("guard", 0)
+        trial["guard rejections"] = stats["outcomes"].get(guard_status, 0)
         trial["required blocks"] = stats["required_blocks"]
         trial["uncertain title blocks"] = stats["uncertain_title_blocks"]
         trial["unclassified blocks"] = (
