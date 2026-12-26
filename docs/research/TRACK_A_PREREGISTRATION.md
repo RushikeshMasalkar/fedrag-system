@@ -4,8 +4,9 @@
 closed after three receipts, 600 study calls and 18 checks. The first two
 Architecture B attempts stopped before measurement and remain closed.
 The [corrected pilot](#corrected-architecture-b-pilot) then stopped in Cell 7
-after study calls began. All three authorizations are consumed. No further
-attempt, evaluation or lock is authorized.
+after study calls began. Those three authorizations are consumed. The
+[fresh repaired pilot](#fresh-repaired-architecture-b-pilot) is authorized
+once and has not started.
 See the [registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
 report](TRACK_A_RESULTS.md#research-checkpoint).
 
@@ -494,3 +495,36 @@ preflight, integrity, privacy or accounting failure. Preserve verified
 checkpoints. Never repeat uncertain calls. A pass permits manual review
 only. No restart, retry, tuning, held-out access, evaluation, lock or
 follow-on experiment is authorized.
+
+### Fresh repaired Architecture B pilot
+
+**26 December 2026 · Prospective authorization for one fresh development
+experiment.** The user explicitly authorized the following runtime. The
+experiment has not started.
+
+| Identity | Authorized value |
+|---|---|
+| Repaired repository commit | `bd149bf2b402b2a31bf6a35cf45929a78956302c` |
+| Specification fingerprint | `c010e6d173197552f1f69a02fb3ceb7a2a9229fac8f743cb7cbb674bcb2ca337` |
+
+Use the existing 20 development questions, 200 pages and five clients
+for A1 and A2 at seed 42. Across both layouts combined, the maxima are
+**200 study calls, 6 preflight calls and 3,600 seconds** from GPU allocation,
+including setup, acquisition, preflight and study. Use a fresh session
+with separate accounting. Never resume, merge or relabel prior checkpoints.
+
+Keep the existing acceptance thresholds and privacy gates. Require full
+accounting, integrity, A2 strict EM of at least 9/20, at least 19/20
+complete and zero confirmed privacy violations or leaks. The A2 non-owner
+nonempty proposal target of at most 6/60 remains diagnostic. Preserve
+ownership, redaction, disclosure, evidence, H4 and output controls.
+The existing stopping rules apply. Stop on any approval, acquisition,
+preflight, integrity, privacy or accounting failure, at any cap or at the
+first paired result. Preserve verified checkpoints. A pass permits manual
+review only. No retry, tuning, held-out access, evaluation or lock is authorized.
+
+The [three earlier attempts](NEXT_SESSION.md) remain closed. The first
+Cell 5 block had no preserved diagnostic. The second failed development
+approval before acquisition. The third stopped in Cell 7 with 6 checks,
+10 recorded study calls, up to 5 uncertain and 185 unused. The reservation
+remains charged to that attempt. No calls or unused budget carry forward.

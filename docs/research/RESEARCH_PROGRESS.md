@@ -145,4 +145,10 @@ The [third attempt](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
 passed Cells 2–6 and stopped in Cell 7. The nonfinal receipt records 6
 checks, 10 study calls and at most 5 uncertain, with 185 unused. The
 paired screen remains incomplete. The [offline repair](RESEARCH_LOG.md#architecture-b-cell-7-interruption)
-covers checkpoint metrics and verification. All authorizations are consumed.
+covers checkpoint metrics and verification. All three prior authorizations are consumed.
+
+### 2026-12-26 · Fresh repaired Architecture B pilot authorized
+
+The [prospective amendment](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+authorizes one fresh development experiment on `bd149bf`. Execution is
+pending. The three earlier records and their call accounting remain separate.

@@ -510,3 +510,18 @@ tests with three dependency deprecation warnings. Ruff passed and default
 mypy reported no issues in 112 files. The 200-call synthetic run verified
 both layouts, the partial snapshots and the final ZIP through the CLI.
 These results describe engineering checks only.
+
+### 2026-12-26 · Fresh repaired Architecture B pilot authorized
+
+The user [authorized one fresh development experiment](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+on `bd149bf2b402b2a31bf6a35cf45929a78956302c` with specification
+`c010e6d173197552f1f69a02fb3ceb7a2a9229fac8f743cb7cbb674bcb2ca337`.
+The existing 20 questions, 200 pages, five clients, A1/A2 and seed 42
+remain fixed. Maximum totals are 200 study calls, 6 preflight calls and
+3,600 seconds including setup. Acceptance thresholds and privacy gates
+remain unchanged.
+
+Static inspection confirmed the repaired notebook pins and all six false
+approval defaults. The experiment has not started. Both Cell 5 blocks
+and the [Cell 7 interruption](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
+remain closed. No old checkpoint or unused budget carries forward.

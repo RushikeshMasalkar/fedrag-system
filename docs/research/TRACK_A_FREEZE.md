@@ -8,7 +8,8 @@ authorizations are consumed. The [corrected pilot](TRACK_A_PREREGISTRATION.md#co
 then reached Cell 7 and stopped with a nonfinal checkpoint after 6 checks,
 10 recorded study calls and up to 5 uncertain. That authorization is also
 consumed. The [interrupted pilot](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
-has no paired decision. The baseline freeze remains blocked. See the
+has no paired decision. One [fresh repaired pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+is authorized and pending. The baseline freeze remains blocked. See the
 [offline repair and new runtime pins](RESEARCH_LOG.md#architecture-b-cell-7-interruption).
 
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
@@ -35,8 +36,8 @@ Architecture A). The earlier A/B/C labels below refer to verifier
 candidates. The prototype has no completed paired result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
 and [historical one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
 The [25 December retry amendment](TRACK_A_PREREGISTRATION.md) is also closed.
-The corrected pilot authorization is closed. No rerun,
-follow-on calls, lock or evaluation is authorized.
+The corrected pilot authorization is closed. Only the fresh experiment
+on `bd149bf` is authorized. No follow-on calls, lock or evaluation are authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`

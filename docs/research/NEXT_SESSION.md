@@ -1,11 +1,18 @@
 # Track A · Architecture B attempt disposition
 
-**26 December 2026 · Corrected pilot interrupted in Cell 7.** All three
-Architecture B authorizations are consumed. The two Cell 5 infrastructure
-blocks remain separate from this live interruption. No restart, retry,
-evaluation or lock is authorized. Keep all repository approvals false.
+**26 December 2026 · One fresh repaired pilot authorized, pending execution.**
+The [prospective authorization](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+covers only commit `bd149bf2b402b2a31bf6a35cf45929a78956302c`
+and specification `c010e6d173197552f1f69a02fb3ceb7a2a9229fac8f743cb7cbb674bcb2ca337`.
+All three previous attempts remain closed. Use a fresh session and separate
+accounting. Never resume a prior checkpoint or carry over unused calls.
 
-### Repaired runtime · Awaiting fresh authorization
+### Repaired runtime
+
+The existing 20 questions, 200 pages and five clients cover A1 and A2
+at seed 42. Combined caps are 200 study calls, 6 preflight calls and
+3,600 seconds including setup. All thresholds, privacy gates and stopping
+rules remain unchanged. No subsequent retry, evaluation or lock is authorized.
 
 The [repaired notebook](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
 preserves guard diagnostics and validates stored support flags after JSON
@@ -15,8 +22,7 @@ approval flags default to `False`.
 
 The full offline suite passed 513 tests with three dependency warnings.
 The mocked 200-call paired pilot verified both layouts and the final ZIP.
-These checks provide no live performance result. Any fresh execution
-requires separate explicit authorization.
+These checks provide no live performance result.
 
 ### Third attempt · Live interruption
 

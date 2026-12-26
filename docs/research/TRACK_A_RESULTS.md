@@ -4,7 +4,8 @@
 
 **26 December 2026 · [Interrupted Architecture B pilot](#interrupted-architecture-b-pilot).**
 No paired decision is available. Candidate B retains its separate measured
-`DEVELOPMENT_FAIL`. No further run is authorized.
+`DEVELOPMENT_FAIL`. One [fresh repaired pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+is authorized and has not started.
 
 ## Why restrict the task to short factual answers?
 
@@ -726,7 +727,7 @@ H4, guard or any other change caused the difference.
 | A | Original generation plus historical H4 | A2 strict 7/20; PENDING | Preserve only |
 | Candidate B | Corrected generation plus historical H4 | A2 strict 2/20; `DEVELOPMENT_FAIL` | Not approved |
 | C | Corrected generation plus repaired extractive verifier | No live result; 0/50 historical proposals | Historical fallback only |
-| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Two infrastructure blocks and one interrupted live pilot | Closed, incomplete |
+| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Two infrastructure blocks and one interrupted live pilot | Fresh repaired pilot pending |
 
 ### Interrupted Architecture B pilot
 
@@ -756,7 +757,7 @@ The budget check requires zero uncertainty. Its failure does not establish
 a cap overrun. The diagnostic has no A2 denominator and supports no claim
 about abstention. No leaks or violations were reported. The checkpoint
 does not establish a paired score or a measured `DEVELOPMENT_FAIL`.
-All three authorizations are consumed. Preserve the original receipt.
+All three prior authorizations are consumed. Preserve the original receipt.
 See the [offline diagnosis](RESEARCH_LOG.md#architecture-b-cell-7-interruption).
 
 ### Research takeaways
@@ -781,8 +782,8 @@ owner-page groups (12 and 16) beyond the existing historical pattern
 and did not recover the strict gate. Preserve all three receipts and
 reject baseline freeze and evaluation. The two Architecture B
 infrastructure blocks and the interrupted corrected pilot provide no
-completed paired comparison. No rerun, security study or follow-on calls
-are authorized.
+completed paired comparison. The fresh development authorization covers
+one experiment only. No security study or follow-on calls are authorized.
 
 Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
 and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).
