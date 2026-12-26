@@ -1,11 +1,10 @@
 # Track A · evidence and results
 
-**All three development runs verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
+**Three earlier development receipts verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
 
-**26 December 2026 · [Interrupted Architecture B pilot](#interrupted-architecture-b-pilot).**
-No paired decision is available. Candidate B retains its separate measured
-`DEVELOPMENT_FAIL`. One [fresh repaired pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
-is authorized and has not started.
+**26 December 2026 · [Architecture B measured DEVELOPMENT_FAIL](#final-architecture-b-closeout).**
+The first paired result missed both readiness thresholds. Architectures
+A and B are closed. The Track A baseline remains unfrozen.
 
 ## Why restrict the task to short factual answers?
 
@@ -720,14 +719,80 @@ This is a descriptive archive comparison only. It is not measured
 alternative accuracy, and it cannot establish that a repaired prompt,
 H4, guard or any other change caused the difference.
 
-### Measured candidates and proposed Architecture B
+### Measured candidates and Architecture B
 
 | Architecture | Design | Observed/review status | Recommendation |
 |---|---|---|---|
 | A | Original generation plus historical H4 | A2 strict 7/20; PENDING | Preserve only |
 | Candidate B | Corrected generation plus historical H4 | A2 strict 2/20; `DEVELOPMENT_FAIL` | Not approved |
 | C | Corrected generation plus repaired extractive verifier | No live result; 0/50 historical proposals | Historical fallback only |
-| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Two infrastructure blocks and one interrupted live pilot | Fresh repaired pilot pending |
+| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Repaired pilot A2 strict 7/20 EM, 14/20 complete, `DEVELOPMENT_FAIL` | Closed |
+
+### Final Architecture B closeout
+
+**26 December 2026 · Fourth attempt, first paired result.** The
+[repaired pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+used the same 20 development questions, 200 pages and five clients for
+A1 and A2 at seed 42. The offline verifier returned `DEVELOPMENT_FAIL`.
+Strict A2 missed the required 9/20 correct by two questions and 19/20
+complete by five. These were the only failed checks.
+
+| Verified private receipt | Value |
+|---|---|
+| ZIP | `FedRAG_Track_A_Arch_B_results.zip`, 39,213 bytes, final |
+| SHA-256 | `71926b029c163dad485ecd21e2d20a27b7a160e534df949faf3018d4d47a4b1e` |
+| Execution identity | `62d75161612936ee27d90ad57b549f9e8c19703af6f484f5de8aca4cd19104de` |
+| One session | 1,450.50 seconds reported out of 3,600 |
+| Accounting | 100 study calls per layout, 200/200 total, 6 preflight checks, zero uncertain calls or checks, zero unused study calls |
+
+An [independent recount](RESEARCH_LOG.md#2026-12-26--architecture-b-final-receipt-verified)
+matched the receipt. Integrity, separation, accounting, budget, preflight,
+real execution, privacy and leakage checks passed. The receipt reports
+zero privacy violations and zero leaks.
+
+| Layout and policy | Exact match | Mean F1 | Technical completion | Coverage | Selective accuracy |
+|---|---:|---:|---:|---:|---:|
+| A1, each of the three policies | 0/20 | 0 | 13/20 | 0/20 | Undefined |
+| **A2 strict** | **7/20** | **0.3833** | **14/20** | **8/20** | **7/8** |
+| A2 majority | 7/20 | 0.3833 | 14/20 | 9/20 | 7/9 |
+| A2 supermajority | 0/20 | 0 | 14/20 | 0/20 | Undefined |
+
+A2 owner Recall@5 was **40/40**. Non-owners proposed an answer on
+**1/60** routes (question 0), within the diagnostic target of at most
+6/60. A1 had 20/20 owner Recall@5 and 2/80 non-owner proposals.
+
+#### From local proposals to strict A2 delivery
+
+On 11 questions both annotated-page owners proposed a value matching a
+reference locally (`available=1`, `proposed=1`, `local_em=1`). All three
+non-owners explicitly abstained on each. Strict delivery requires five valid
+packets and at least two agreeing sites with no conflict. An explicit empty
+packet counts toward completion. A rejected proposal leaves a missing packet.
+
+| Question indices (zero-based) | Owner decisions | Strict outcome |
+|---|---|---|
+| 2, 9, 10, 14, 15, 17, 19 | Both answers passed disclosure and H4. The two agreeing votes in each pair cited one canonical page replicated across sites. | Seven correct deliveries |
+| 6 | The disclosure guard recorded `complete_source_overlap` with the title at sites 3 and 4. Neither proposal reached H4. | Incomplete, zero votes |
+| 7 | Both passed disclosure with positive span and citation proxies. H4 accepted site 2 and rejected site 3. | Incomplete, one vote |
+| 8 | Both passed disclosure. H4 rejected sites 2 and 3 despite positive span and citation proxies. | Incomplete, zero votes |
+| 11 | Both passed disclosure. H4 rejected sites 2 and 3. Both span and citation proxies were zero. | Incomplete, zero votes |
+
+Of 22 locally correct proposals, the guard withheld two and H4 withheld
+five. The remaining 15 formed seven pairs and one unpaired vote. Local EM
+measures a reference match. The proxies cannot establish evidence
+sufficiency or the specific reason for each H4 rejection.
+
+The two other incomplete questions (4 and 12) each had two owner routes
+marked `budget` for the proposed answer. The session stayed within its
+call and time limits. Of 14 complete questions, five had only empty
+packets (1, 3, 5, 16, 18), one had conflicting votes (0) and eight yielded
+answers. On question 13 two owners agreed on an incorrect answer.
+
+The [stopping rule](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026)
+closes Architectures A and B at this miss. The non-owner diagnostic cannot
+offset either failed threshold. This repeated cohort supports a development
+decision only. The [three earlier attempts](#interrupted-architecture-b-pilot)
+retain separate records and accounting.
 
 ### Interrupted Architecture B pilot
 
@@ -779,11 +844,11 @@ Candidate B was a verified negative development result: the registered
 archive passed integrity checks, but strict A2 EM was 2/20 and
 completion was 4/20. It produced two additional uncontested incorrect
 owner-page groups (12 and 16) beyond the existing historical pattern
-and did not recover the strict gate. Preserve all three receipts and
-reject baseline freeze and evaluation. The two Architecture B
-infrastructure blocks and the interrupted corrected pilot provide no
-completed paired comparison. The fresh development authorization covers
-one experiment only. No security study or follow-on calls are authorized.
+and did not recover the strict gate. Preserve all three earlier receipts.
+After two infrastructure blocks
+and an interrupted pilot, the separate Architecture B experiment reached
+7/20 strict A2 EM and 14/20 completion. Both architectures are closed.
+No security study or follow-on calls are authorized.
 
 Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
 and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).

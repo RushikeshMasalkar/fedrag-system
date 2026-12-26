@@ -1,6 +1,10 @@
 # Track A · candidate and freeze record
 
-**Current status · 26 December 2026.** The first two Architecture B attempts
+**26 December 2026 · Architectures A and B closed.** The first
+[paired Architecture B result](TRACK_A_RESULTS.md#final-architecture-b-closeout)
+returned `DEVELOPMENT_FAIL`. The Track A baseline remains unfrozen.
+
+The first two Architecture B attempts
 stopped in Cell 5. The first cause remains unknown. The one authorized
 retry failed the development approval check before acquisition. Both
 are infrastructure blocks with no Architecture B measurements. Both
@@ -8,8 +12,9 @@ authorizations are consumed. The [corrected pilot](TRACK_A_PREREGISTRATION.md#co
 then reached Cell 7 and stopped with a nonfinal checkpoint after 6 checks,
 10 recorded study calls and up to 5 uncertain. That authorization is also
 consumed. The [interrupted pilot](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
-has no paired decision. One [fresh repaired pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
-is authorized and pending. The baseline freeze remains blocked. See the
+has no paired decision. The fourth attempt used the separate
+[fresh repaired pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+authorization. See the
 [offline repair and new runtime pins](RESEARCH_LOG.md#architecture-b-cell-7-interruption).
 
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
@@ -22,7 +27,7 @@ lock, evaluation, publication or security study is authorized.
 
 ## Checkpoint decision
 
-Keep all three negative findings. Candidate B returned
+Preserve the three earlier development receipts. Candidate B returned
 `DEVELOPMENT_FAIL` on both A2 strict criteria, with 2/20 correct
 and 4/20 complete against 9/20 and 19/20 required. The first two
 development receipts retain their original machine status of `PENDING`.
@@ -33,11 +38,18 @@ It used the local answerability prototype with explicit abstention and
 unchanged release and voting rules. It is distinct from the measured
 **Candidate B** (a different prompt with historical H4 within
 Architecture A). The earlier A/B/C labels below refer to verifier
-candidates. The prototype has no completed paired result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
+candidates. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
 and [historical one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
 The [25 December retry amendment](TRACK_A_PREREGISTRATION.md) is also closed.
-The corrected pilot authorization is closed. Only the fresh experiment
-on `bd149bf` is authorized. No follow-on calls, lock or evaluation are authorized.
+The corrected pilot authorization is closed.
+
+**Final decision · 26 December 2026.** The fresh experiment on `bd149bf`
+consumed the last authorization. A2 strict EM was 7/20 against 9/20
+required and technical completion was 14/20 against 19/20 required.
+Non-owner proposals met the separate diagnostic target at 1/60.
+The first paired result missed both primary thresholds, so the amendment
+closes Architectures A and B. No candidate advances. No retry, Architecture C,
+follow-on calls, lock, evaluation or freeze is authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`

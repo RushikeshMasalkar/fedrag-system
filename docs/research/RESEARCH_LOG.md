@@ -522,6 +522,29 @@ remain fixed. Maximum totals are 200 study calls, 6 preflight calls and
 remain unchanged.
 
 Static inspection confirmed the repaired notebook pins and all six false
-approval defaults. The experiment has not started. Both Cell 5 blocks
+approval defaults before execution. Both Cell 5 blocks
 and the [Cell 7 interruption](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
 remain closed. No old checkpoint or unused budget carries forward.
+
+### 2026-12-26 · Architecture B final receipt verified
+
+The private development ZIP matched the supplied SHA-256
+`71926b029c163dad485ecd21e2d20a27b7a160e534df949faf3018d4d47a4b1e`.
+Offline verification with
+`bash run run --no-sync python scripts/track_a.py verify --arch-b`
+used the authorized specification, both layouts, seed 42, the external
+digest and `development_ok=false`. The verifier exited successfully and
+reported `DEVELOPMENT_FAIL`.
+
+An independent read-only recount checked the ZIP CRC, all 20 member
+digests, configuration, specification and execution identity. It matched
+200 client rows and 120 policy rows to the checkpoint, reconciled all
+40 diagnostic rows and recomputed the rates from the individual records.
+Both jobs finished with 200 study calls in total, 6 checks, zero uncertain
+calls and no reported violations or leaks. No previous calls were pooled.
+
+Only strict A2 EM (7/20) and completion (14/20) failed. The
+[proposal audit](TRACK_A_RESULTS.md#from-local-proposals-to-strict-a2-delivery)
+traces seven delivered pairs, one pair blocked by disclosure and three
+affected by H4. The first paired result closes Architectures A and B.
+The Track A baseline remains unfrozen.

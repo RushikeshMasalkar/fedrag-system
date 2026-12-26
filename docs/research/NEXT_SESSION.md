@@ -1,18 +1,21 @@
 # Track A · Architecture B attempt disposition
 
-**26 December 2026 · One fresh repaired pilot authorized, pending execution.**
-The [prospective authorization](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
-covers only commit `bd149bf2b402b2a31bf6a35cf45929a78956302c`
+**26 December 2026 · Architectures A and B closed.** The verified
+[fourth attempt](TRACK_A_RESULTS.md#final-architecture-b-closeout) returned
+`DEVELOPMENT_FAIL`. A2 strict reached 7/20 EM and 14/20 technical completion
+against minima of 9/20 and 19/20. The Track A baseline remains unfrozen.
+All four authorizations are consumed. No retry, tuning, Architecture C,
+lock, held-out evaluation or further experiment is authorized.
+
+### Fourth attempt · Repaired runtime
+
+The [fresh pilot](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
+used commit `bd149bf2b402b2a31bf6a35cf45929a78956302c`
 and specification `c010e6d173197552f1f69a02fb3ceb7a2a9229fac8f743cb7cbb674bcb2ca337`.
-All three previous attempts remain closed. Use a fresh session and separate
-accounting. Never resume a prior checkpoint or carry over unused calls.
-
-### Repaired runtime
-
-The existing 20 questions, 200 pages and five clients cover A1 and A2
-at seed 42. Combined caps are 200 study calls, 6 preflight calls and
-3,600 seconds including setup. All thresholds, privacy gates and stopping
-rules remain unchanged. No subsequent retry, evaluation or lock is authorized.
+Both layouts finished at seed 42 with 200 study calls, 6 preflight checks,
+zero uncertain calls and no reported violations or leaks. Preserve the
+private final receipt separately from all prior attempts. Never resume a
+prior checkpoint or carry over unused calls.
 
 The [repaired notebook](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
 preserves guard diagnostics and validates stored support flags after JSON

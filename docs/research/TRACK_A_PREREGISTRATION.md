@@ -5,8 +5,9 @@ closed after three receipts, 600 study calls and 18 checks. The first two
 Architecture B attempts stopped before measurement and remain closed.
 The [corrected pilot](#corrected-architecture-b-pilot) then stopped in Cell 7
 after study calls began. Those three authorizations are consumed. The
-[fresh repaired pilot](#fresh-repaired-architecture-b-pilot) is authorized
-once and has not started.
+[fresh repaired pilot](#fresh-repaired-architecture-b-pilot) consumed the
+fourth authorization. Its [measured failure](TRACK_A_RESULTS.md#final-architecture-b-closeout)
+closes Architectures A and B under the existing stopping rule.
 See the [registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
 report](TRACK_A_RESULTS.md#research-checkpoint).
 
@@ -498,9 +499,9 @@ follow-on experiment is authorized.
 
 ### Fresh repaired Architecture B pilot
 
-**26 December 2026 · Prospective authorization for one fresh development
-experiment.** The user explicitly authorized the following runtime. The
-experiment has not started.
+**26 December 2026 · Prospective authorization consumed.** The user
+explicitly authorized one fresh development experiment under the following
+terms.
 
 | Identity | Authorized value |
 |---|---|
@@ -528,3 +529,9 @@ Cell 5 block had no preserved diagnostic. The second failed development
 approval before acquisition. The third stopped in Cell 7 with 6 checks,
 10 recorded study calls, up to 5 uncertain and 185 unused. The reservation
 remains charged to that attempt. No calls or unused budget carry forward.
+
+**Closed 26 December 2026.** The [verified final receipt](TRACK_A_RESULTS.md#final-architecture-b-closeout)
+returned `DEVELOPMENT_FAIL` at the first paired result. A2 strict EM was
+7/20 and technical completion was 14/20. The diagnostic target was met
+at 1/60 non-owner proposals. The [pilot amendment](#architecture-b-pilot-amendment--approved-once--24-december-2026)
+closes Architectures A and B. No further execution is authorized.

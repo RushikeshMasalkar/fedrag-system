@@ -150,5 +150,14 @@ covers checkpoint metrics and verification. All three prior authorizations are c
 ### 2026-12-26 · Fresh repaired Architecture B pilot authorized
 
 The [prospective amendment](TRACK_A_PREREGISTRATION.md#fresh-repaired-architecture-b-pilot)
-authorizes one fresh development experiment on `bd149bf`. Execution is
-pending. The three earlier records and their call accounting remain separate.
+authorized one fresh development experiment on `bd149bf`. The three
+earlier records and their call accounting remain separate.
+
+### 2026-12-26 · Architectures A and B closed
+
+The [verified Architecture B pilot](TRACK_A_RESULTS.md#final-architecture-b-closeout)
+returned `DEVELOPMENT_FAIL`. A2 strict delivered 7/20 correct with 14/20
+complete, below the required 9/20 and 19/20. Owner Recall@5 was 40/40
+and non-owner proposals met the diagnostic target at 1/60. Seven of 11
+locally correct pairs survived disclosure and H4. The first paired result
+ends development under the amendment. The Track A baseline remains unfrozen.
