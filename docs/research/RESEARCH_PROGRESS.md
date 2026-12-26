@@ -117,9 +117,17 @@ one-time authorization was closed at the time of this entry.
 
 ### 2026-12-25 · One-time retry authorized
 
-Explicit human approval now authorizes exactly one new, bounded
+Explicit human approval on 25 December authorized exactly one new, bounded
 Architecture B development attempt under the amendment in
 `TRACK_A_PREREGISTRATION.md`. The earlier acquisition-blocked attempt
-remains a separate closed record. The new attempt has not been executed;
-frozen data, architecture, model identities, thresholds, privacy gates
-and false notebook approval defaults are unchanged.
+remains a separate closed record. The amendment preserved frozen data,
+architecture, model identities, thresholds, privacy gates and false
+notebook approval defaults.
+
+### 2026-12-26 · Second Architecture B infrastructure block
+
+The one authorized retry stopped before acquisition. Cell 5 passed both
+download checks but sent `development_ok=false`. The notebook fix passed
+[offline replay](RESEARCH_LOG.md#2026-12-26--architecture-b-retry-blocked-before-acquisition).
+Neither attempt produced measurements. Candidate B's measured
+`DEVELOPMENT_FAIL` stands separately. No retry is authorized.

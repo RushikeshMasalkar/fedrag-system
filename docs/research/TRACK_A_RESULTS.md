@@ -724,12 +724,14 @@ H4, guard or any other change caused the difference.
 | A | Original generation plus historical H4 | A2 strict 7/20; PENDING | Preserve only |
 | Candidate B | Corrected generation plus historical H4 | A2 strict 2/20; `DEVELOPMENT_FAIL` | Not approved |
 | C | Corrected generation plus repaired extractive verifier | No live result; 0/50 historical proposals | Historical fallback only |
-| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Offline prototype validated; one pilot authorized, not run | One run only |
+| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Two infrastructure blocks before measurement | Closed |
 
-The one-time pilot authorization is recorded in the
-[prospective amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
-It is not authorization for a follow-on run. Candidate B remains a
-separate, measured negative result.
+**26 December 2026 · Architecture B remains unmeasured.** The first
+attempt stopped in Cell 5 without a preserved diagnostic. The separate
+retry stopped at the execution approval check before acquisition. Neither
+attempt contributes observations or a development decision. Both
+[authorizations](TRACK_A_PREREGISTRATION.md) are closed. Candidate B
+retains its measured negative result.
 
 ### Research takeaways
 
@@ -751,9 +753,8 @@ archive passed integrity checks, but strict A2 EM was 2/20 and
 completion was 4/20. It produced two additional uncontested incorrect
 owner-page groups (12 and 16) beyond the existing historical pattern
 and did not recover the strict gate. Preserve all three receipts and
-reject baseline freeze and evaluation. One bounded Architecture B
-development pilot is separately authorized; its repeated use of the same
-20-question cohort limits interpretation to feasibility. No second run,
+reject baseline freeze and evaluation. The two Architecture B
+infrastructure blocks provide no performance evidence. No further run,
 security study or follow-on calls are authorized.
 
 Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)

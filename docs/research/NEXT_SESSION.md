@@ -1,21 +1,22 @@
 # Track A · Architecture B attempt disposition
 
-**25 December 2026 · infrastructure-blocked.** The single previously
-authorized Arch B notebook attempt completed cell 4 and stopped in cell 5
-during asset acquisition. About 19.5 GiB disk space and 2,985 seconds
+**26 December 2026 · Both attempts closed.** The one retry authorized on
+25 December stopped in Cell 5 with `acquire blocked: execution not approved`.
+The child rejected the request before acquisition, preflight or study.
+Both attempts were infrastructure blocks. Architecture B remains unmeasured.
+No retry, acquisition, inference, evaluation or lock is authorized.
+
+### First attempt · 25 December 2026
+
+The first authorized attempt completed Cell 4 and stopped in Cell 5
+during the acquisition step. About 19.5 GiB disk space and 2,985 seconds
 remained at diagnostic time; the output directory was empty. The main
 experiment did not run, and no development measurements or receipt exist.
-This is not a measured development failure and must remain separate from
-Candidate B's `DEVELOPMENT_FAIL` (A2 strict 2/20 correct, 4/20 complete).
+Keep this infrastructure block separate from Candidate B's measured
+`DEVELOPMENT_FAIL` (A2 strict 2/20 correct, 4/20 complete).
 Original and corrected receipts remain `PENDING`.
 
-The one-time authorization recorded on 24 December is closed and the failed
-attempt remains a separate historical record. A distinct, exactly-one
-Architecture B retry was explicitly authorized on 25 December; it is
-recorded below and in the preregistration. Do not restart the prior attempt
-or perform any further retry, evaluation, lock or follow-on.
-
-Offline inspection could not determine the specific failure because the
+The first failure remains unresolved because the
 old notebook wrapper discarded the CLI's sanitized `blocked` category and
 no diagnostic category or receipt was preserved. The notebook now surfaces only
 allowlisted categories and still suppresses stderr and raw child output.
@@ -46,57 +47,19 @@ the pinned shard directly at the root of a private Kaggle input dataset as
 set cell 2's `INPUT_CACHE` to that mounted directory. The runner rechecks
 both before use; this preserves dataset identity.
 
-Keep approval and run defaults false. The URL correction itself authorized
-no acquisition or retry; the separate one-time authorization is recorded
-below.
+### Second attempt · Closed 26 December 2026
 
-### Architecture B retry amendment · Authorized once · 25 December 2026
+Cell 4 verified the pinned plan. Both download approvals passed in Cell 5.
+The notebook left `development_ok` false until Cell 7, but the child
+requires it for acquisition and backend preparation too. The
+[offline diagnosis](RESEARCH_LOG.md#2026-12-26--architecture-b-retry-blocked-before-acquisition)
+reproduced the rejection with mocked acquisition.
 
-**STATUS: AUTHORIZED FOR EXACTLY ONE NEW ATTEMPT — NOT YET EXECUTED.**
-The prior infrastructure-blocked attempt remains closed. The explicit
-human authorization is recorded in
-[TRACK_A_PREREGISTRATION.md](TRACK_A_PREREGISTRATION.md). This retry does
-not reopen the prior attempt and permits no second try if it fails.
-
-The proposed attempt is limited to the existing 20 development questions
-and 200-page corpus, five clients, A1 and A2, seed 42, at most 200 study
-calls and six preflight calls, and 3,600 seconds total from GPU allocation
-(including setup, acquisition, preflight and study; account for time spent
-before cell 2). The five clients, pinned dataset/model/source identities,
-architecture, evaluation thresholds and privacy gates remain unchanged.
-No held-out data, evaluation, locking, tuning or follow-on work is included.
-
-Retain the existing Architecture B development screen: complete accounting
-for both layouts, verified integrity, at least 19/20 complete and at least
-9/20 correct on A2 strict, with zero confirmed privacy violations or
-leakage. Also report the unchanged diagnostic target of at most 6/60
-non-owner nonempty proposals on A2; this does not relax or replace the
-primary screen. Passing permits manual review only. Preserve all existing
-ownership, redaction, disclosure, H4, output-sanitization and evidence
-controls. Stop immediately on acquisition, integrity, privacy or accounting
-failure; also stop at any call or time cap. Preserve any verified
-checkpoint; do not retry uncertain calls or restart the attempt.
-
-**Kaggle steps for the authorized attempt:** use the existing private
-Architecture B notebook with Internet and one Tesla T4, without changing
-its pinned source, protocol or fingerprint.
-Before starting, set `APPROVE_ADDITIONAL_BUDGET=True` in cell 2 and enter
-any elapsed allocation seconds. Run cells 2–4 in order, setting
-`ALLOW_SETUP=True` in cell 4 only after the budget approval. At cell 5,
-review the frozen assets, then set `APPROVE_PUBLIC_DATA=True` and
-`APPROVE_PINNED_MODELS=True` and execute acquisition once. Run cell 6
-once; only after successful backend checks set `RUN_DEVELOPMENT=True` in
-cell 7 and execute the paired run once. Run cell 8 to verify and preserve
-the result/checkpoint. Stop on any failure; do not rerun. This authorization
-does not execute the attempt. The repository's approval and run defaults
-remain false.
-
-Kaggle's default Python 3.13 is only the bootstrap interpreter. `uv sync
---locked --python 3.11` provisions `runtime/venv` with the locked GPU,
-models and evaluation extras (including `datasets`/`pyarrow`), then runs
-`pip check`; the child CLI uses that isolated interpreter. No changes to
-source fingerprints, pins or dependency lock are indicated. These
-instructions do not execute the authorized attempt.
+The corrected notebook has a separate, default-off `APPROVE_DEVELOPMENT`
+in Cell 5. Cell 7 still requires backend admission and its own default-off
+`RUN_DEVELOPMENT`. Keep all approvals off. The
+[25 December amendment](TRACK_A_PREREGISTRATION.md) is consumed. The offline
+fix grants no further authority.
 
 ## Separate Clean Final workflow
 

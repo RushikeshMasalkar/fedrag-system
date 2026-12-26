@@ -1,18 +1,13 @@
 # Track A · candidate and freeze record
 
-**Current status · 25 December 2026.** The single Architecture B attempt
-stopped during asset acquisition after setup. The main experiment did not
-run and produced no measurements or receipt. Record this as
-infrastructure-blocked, not as a measured development failure. The
-original attempt and its 24 December authorization are closed. A separate
-one-time retry was explicitly authorized on 25 December under the
-[preregistration amendment](TRACK_A_PREREGISTRATION.md); it has not been
-executed. No further retry or follow-on is authorized. A metadata-only
-follow-up found the 401 was from a malformed diagnostic URL; the corrected
-dataset URL returns 200, and acquisition already specifies the dataset
-repo type. The original acquisition failure remains unresolved; see the
-[follow-up record](NEXT_SESSION.md). Pins and the historical 24 December
-record below remain unchanged.
+**Current status · 26 December 2026.** Both Architecture B attempts
+stopped in Cell 5. The first cause remains unknown. The one authorized
+retry failed the development approval check before acquisition. Both
+are infrastructure blocks with no Architecture B measurements. Both
+authorizations are consumed. No further retry or follow-on is authorized.
+See the [attempt records](NEXT_SESSION.md) and
+[preregistration](TRACK_A_PREREGISTRATION.md). All runtime pins remain
+unchanged.
 
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
 closed after three runs. At that checkpoint, one separate Architecture B
@@ -37,9 +32,8 @@ unchanged release and voting rules. It is distinct from the measured
 Architecture A). The earlier A/B/C labels below refer to verifier
 candidates. The prototype has no live result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
 and [historical one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
-One distinct retry is now authorized under the
-[25 December amendment](TRACK_A_PREREGISTRATION.md); no other rerun,
-follow-on calls, lock or evaluation is authorized.
+The [25 December retry amendment](TRACK_A_PREREGISTRATION.md) is also closed.
+No rerun, follow-on calls, lock or evaluation is authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`

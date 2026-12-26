@@ -1,11 +1,10 @@
 # Track A · single-hop protocol
 
-**Status on 24 December 2026.** The original development authorization
-closed after three receipts, 600 study calls and 18 checks. A separate,
-one-time Architecture B pilot is now authorized under the prospective
-amendment below. This does not reopen Candidate B or authorize any
-subsequent experiment, evaluation or lock. See the [registration and
-budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
+**Status on 26 December 2026.** The original development authorization
+closed after three receipts, 600 study calls and 18 checks. Both later
+Architecture B authorizations are consumed. Each attempt stopped before
+measurement. No retry, further experiment, evaluation or lock is authorized.
+See the [registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
 report](TRACK_A_RESULTS.md#research-checkpoint).
 
 Approved 23 December 2026 before dataset experiments. Version
@@ -434,11 +433,11 @@ requires a separate future authorization.
 
 **Explicit human authorization recorded:** “I explicitly authorize one Architecture B development retry with a maximum of 200 study calls, 6 preflight calls and 3600 seconds, preserving all existing experimental criteria and privacy gates.”
 
-**STATUS: AUTHORIZED FOR EXACTLY ONE NEW ATTEMPT — NOT YET EXECUTED.** The
-single attempt under the 24 December amendment remains closed after its
-asset-acquisition blocker. This distinct authorization permits exactly
-one additional paired Architecture B development attempt; it does not
-reopen or extend the failed attempt. No further retry is authorized.
+**Closed 26 December 2026.** The one authorized retry stopped in Cell 5
+before acquisition because the request lacked affirmative development
+approval. This second infrastructure block yielded no measurements.
+The first attempt remains separately closed. No further retry is authorized.
+The following terms are preserved as approved.
 
 For this one authorized attempt, retain the existing 20-question
 development cohort, 200-page corpus, five clients, A1 and A2 layouts,
@@ -460,7 +459,6 @@ Stop immediately on any acquisition, integrity, privacy or accounting
 failure, and at the first time or call cap. Preserve any verified partial
 checkpoint; do not repeat uncertain calls, retry acquisition or restart
 the attempt. Retain the existing ownership, redaction, disclosure, H4,
-evidence and output-sanitization controls without exception. See the
-conditional Kaggle steps in [NEXT_SESSION.md](NEXT_SESSION.md).
-This amendment does not change the frozen machine specification. No
-attempt has been executed; notebook approval and run defaults remain false.
+evidence and output-sanitization controls without exception.
+See the [attempt records](NEXT_SESSION.md).
+The frozen machine specification and false approval defaults remain unchanged.

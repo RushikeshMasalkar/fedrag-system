@@ -3,9 +3,12 @@ import base64
 import hashlib
 import json
 import re
+import sys
 import time
 import zlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -446,6 +449,7 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     assert "ARCH_B, GPU_REQUIRED, MAX_CALLS, PREFLIGHT_CAP = True, True, 200, 6" in cells[2]
     assert "ALLOW_SETUP = False" in cells[4]
     assert "RUN_DEVELOPMENT = False" in cells[7]
+    assert "APPROVE_DEVELOPMENT = False" in cells[5]
     assert "APPROVE_PUBLIC_DATA = False" in cells[5]
     assert "APPROVE_PINNED_MODELS = False" in cells[5]
     assert "--arch-b" in cells[4]
@@ -469,6 +473,123 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     )
     patch_sha = re.search(r'PATCH_SHA = "([0-9a-f]{64})"', cells[2]).group(1)
     assert hashlib.sha256(patch).hexdigest() == patch_sha
+
+
+@pytest.fixture
+def notebook_session(monkeypatch):
+    notebook = json.loads(
+        Path("notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb").read_text()
+    )
+    cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
+    monkeypatch.setitem(sys.modules, "IPython.display", Mock())
+    monkeypatch.setenv("USE_HUB_KERNELS", "0")
+    env = {}
+    exec(
+        cells[2].replace(
+            "APPROVE_ADDITIONAL_BUDGET = False", "APPROVE_ADDITIONAL_BUDGET = True"
+        ),
+        env,
+    )
+    # Exercise the real request writer without cloning, installing or starting a child.
+    invoke = next(
+        node
+        for node in ast.parse(cells[4]).body
+        if isinstance(node, ast.FunctionDef) and node.name == "invoke"
+    )
+    exec(compile(ast.Module([invoke], []), "invoke", "exec"), env)
+    child = MagicMock()
+    process = child.Popen.return_value.__enter__.return_value
+    process.stdout = ['{"mock": true}']
+    process.wait.return_value = 0
+    with TemporaryDirectory(prefix="fedrag-track-a-arch-b-", dir="/tmp") as folder:
+        root = Path(folder)
+        env.update(
+            SESSION_KEY=env["CHOICE"],
+            ROOT=root,
+            OUT=root / "out",
+            REPO=Path.cwd(),
+            PYTHON=sys.executable,
+            ENV={},
+            subprocess=child,
+            source_plan=Mock(),
+            ZIP=root / arch_b.OUT,
+        )
+        yield cells, env
+
+
+def test_notebook_development_approval_is_separate_from_downloads_and_run(
+    notebook_session,
+):
+    cells, env = notebook_session
+    approved = cells[5].replace("= False", "= True")
+    for flag in ("APPROVE_DEVELOPMENT", "APPROVE_PUBLIC_DATA", "APPROVE_PINNED_MODELS"):
+        for value in ("False", "1", "'True'"):
+            with pytest.raises(RuntimeError, match="approv"):
+                exec(approved.replace(f"{flag} = True", f"{flag} = {value}"), env)
+    env["subprocess"].Popen.assert_not_called()
+    exec(approved, env)
+    with pytest.raises(RuntimeError, match="RUN_DEVELOPMENT"):
+        env["invoke"]("run")
+    exec(cells[6], env)
+    with pytest.raises(RuntimeError, match="RUN_DEVELOPMENT"):
+        exec(cells[7], env)
+    with pytest.raises(RuntimeError, match="RUN_DEVELOPMENT"):
+        env["invoke"]("run")
+    exec(cells[7].replace("RUN_DEVELOPMENT = False", "RUN_DEVELOPMENT = True"), env)
+    actions = [call.args[0][2] for call in env["subprocess"].Popen.call_args_list]
+    assert actions == ["acquire", "backend", "run"]
+
+
+def test_notebook_acquire_request_reaches_guarded_cli(
+    notebook_session, runner, monkeypatch
+):
+    cells, env = notebook_session
+    exec(cells[5].replace("= False", "= True"), env)
+    args = env["subprocess"].Popen.call_args.args[0]
+    assert args[1:5] == ["scripts/track_a.py", "acquire", "--arch-b", "--config"]
+    monkeypatch.setattr(sys, "argv", list(map(str, args[1:])))
+    request = env["ROOT"] / "request.json"
+    config = json.loads(request.read_bytes())
+    assert config["data_ok"] is config["models_ok"] is config["development_ok"] is True
+    assert config["started"] == env["STARTED"]
+    acquire = Mock()
+    monkeypatch.setattr(runner, "acquire", acquire)
+    monkeypatch.setattr(runner, "signal", Mock())
+    is_dir = Path.is_dir
+    monkeypatch.setattr(
+        Path, "is_dir", lambda p: p == Path("/kaggle/working") or is_dir(p)
+    )
+
+    for field in (
+        "additional_budget_approved",
+        "development_ok",
+        "fingerprint",
+        "started",
+    ):
+        missing = config.copy()
+        del missing[field]
+        request.write_text(json.dumps(missing))
+        with pytest.raises(ValueError, match="execution not approved"):
+            runner.main()
+    for changes in (
+        {"development_ok": False},  # Original cell 5 request
+        {"development_ok": 1},
+        {"additional_budget_approved": "true"},
+        {"fingerprint": "0" * 64},
+        {"started": True},
+    ):
+        request.write_text(json.dumps(config | changes))
+        with pytest.raises(ValueError, match="execution not approved"):
+            runner.main()
+    request.write_text(
+        json.dumps(dict(config, started=config["started"] - arch_b.LIMIT))
+    )
+    with pytest.raises(ValueError, match="budget exceeded"):
+        runner.main()
+    acquire.assert_not_called()
+    request.write_text(json.dumps(config))
+    runner.main()
+    acquire.assert_called_once_with(env["ROOT"], config)
 
 
 def test_arch_b_notebook_surfaces_only_sanitized_child_failures():

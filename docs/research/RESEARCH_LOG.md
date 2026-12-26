@@ -315,5 +315,86 @@ instructions in [NEXT_SESSION.md](NEXT_SESSION.md). It retains the existing
 six-preflight caps, 3,600-second limit, development screen and privacy
 gates. The original infrastructure-blocked attempt remains closed and
 separate. No source, notebook, asset or evaluation pins changed; notebook
-approval and run defaults remain false. The authorized retry has not been
-executed; no assets were downloaded or inference run.
+approval and run defaults remain false. At authorization, the retry had
+not started. No assets were downloaded or inference run at that point.
+
+### 2026-12-26 · Architecture B retry blocked before acquisition
+
+The one retry authorized on 25 December completed Cell 4. Cell 5 passed
+both download approvals, then reported `acquire blocked: execution not approved`.
+The child stopped before asset access, preflight or study. This is a second
+infrastructure block with zero measurements. The first attempt's cause
+remains unknown. Candidate B's measured `DEVELOPMENT_FAIL` and the two
+`PENDING` receipts stand. Both Architecture B authorizations are consumed.
+
+#### Approval trace
+
+The following values come from offline replay of the repository notebook
+with the reported approvals. The original Kaggle request was unavailable.
+Cell 2 built `CFG`. Cell 4 checked setup approval, session identity and
+the plan. The CLI returns `plan` before reading any config
+(`scripts/track_a.py:574–593`). Cell 5 updated only the two download
+flags. Cell 4's `invoke` wrote the entire resulting `CFG` to
+`ROOT/request.json` and launched `scripts/track_a.py acquire --arch-b`.
+
+| Check | Required | Replayed request before the fix |
+|---|---|---|
+| Budget and setup | Explicit budget and setup approvals | Both true. Only `additional_budget_approved=true` goes to the CLI |
+| Identity | Exact source and `fingerprint=seal(spec)` strings | Both matched the pinned plan below |
+| Scope | `mode="development"`, `distribution="both"`, `seeds=[42]`, integer `max_calls=200` | All matched |
+| Device and downloads | Truthy `gpu`, `data_ok`, `models_ok` | All three boolean true. Optional `cache` defaults to an empty string |
+| Development | `development_ok` must be boolean true | **Boolean false** from Cell 2. Only Cell 7 changed it |
+| Clock | Numeric non-boolean `started`, elapsed in [0, 3600) seconds | Monotonic float adjusted for time before Cell 2. The child rejected development approval before checking elapsed time |
+
+The notebook uses `ROOT=/tmp/fedrag-track-a-arch-b-…`, the locked
+`ROOT/runtime/venv/bin/python`, working directory `ROOT/repo`, and output
+`/kaggle/working/<session>`. Only acquisition enables Hub and Transformers
+network access. The CLI checks source and GPU request at line 617, then
+calls `arch_b.remaining` at 628. The Kaggle path check at 631–636 and
+`acquire` at 639–640 were never reached. The latter checks downloads at
+234–235 with its own `acquisition not approved` reason. T4 admission
+at 641–646 follows acquisition in the backend and run actions.
+
+All five origins of `execution not approved` in the pinned runtime are
+accounted for.
+
+- `main` at 593 and `remaining` call `arch_b.approved` at
+  `src/fedrag/track_a/arch_b.py:100–110` for budget, fingerprint and scope.
+- `main` at 628 and `run` at 402 call `arch_b.remaining`. Line 116
+  rejects missing or non-true development approval. **This was the
+  retry blocker.** Line 119 rejects a missing or invalid start type.
+  Expiry or a future start instead yields `budget exceeded`.
+- The separate Candidate B path at 626 or 400 calls
+  `src/fedrag/track_a/candidate_b.py:57–66` for its own budget,
+  fingerprint, mode, distribution, seed and cap checks.
+- Only `main → run` at 653 reaches `scripts/track_a.py:403–405` for
+  invalid mode or false mode approval. The CLI and notebook allowlists
+  forward the sanitized category. Other literal matches are test assertions.
+
+#### Offline repair and identity
+
+Cell 5 now takes independent, default-off development approval and copies
+all three explicit booleans into the request. Backend admission and the
+separate Cell 7 run confirmation remain mandatory. With acquisition
+mocked, replay against the patched base reproduced the exact failure
+with zero dispatches before the fix and one mock dispatch after approval.
+No assets or models were used. The repair grants no new authorization.
+
+The embedded patch applied cleanly to
+`f01dfd4304804ea5d6ff848e7aff742c9ab144ab`. Both offline plans returned
+`track-a.arch-b.v1`, `direct-answer.v4`, mandatory approval, 200 study
+calls, six preflight calls, 3,600 seconds and zero evaluation calls.
+No repinning was needed.
+
+| Identity | SHA-256 |
+|---|---|
+| Embedded patch | `0e1a15e163cc21fa3ab54e264842baaa92cc23651fa15c16975d33d20692e545` |
+| Protocol | `aecc593c6b4809434f52554514d893666d93a4f5d923c7491b40a542e801e1f6` |
+| Source | `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e` |
+| Specification | `82194d9c4f9b2b28223b13b9a956cf1f18fab16a68a364f7f701360d55e2729f` |
+
+Using `bash run run --no-sync` offline, pytest passed 507 tests with
+three dependency deprecation warnings. The 23 Architecture B tests
+covered valid, missing, malformed and expired approval, plus separate
+download and run gates. Ruff passed and default mypy reported no issues
+in 112 source files. Live asset access and inference remain untested.
