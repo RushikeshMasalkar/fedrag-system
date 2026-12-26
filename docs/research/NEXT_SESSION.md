@@ -1,19 +1,35 @@
 # Track A · Architecture B attempt disposition
 
-**26 December 2026 · One corrected pilot authorized, pending execution.**
-The [new authorization](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
-covers one Architecture B development attempt with the notebook from
-`839131f`. Both earlier attempts remain closed infrastructure blocks.
-Architecture B remains unmeasured.
+**26 December 2026 · Corrected pilot interrupted in Cell 7.** All three
+Architecture B authorizations are consumed. The two Cell 5 infrastructure
+blocks remain separate from this live interruption. No restart, retry,
+evaluation or lock is authorized. Keep all repository approvals false.
 
-Use the existing 20 questions, 200 pages and five clients for A1 and A2
-at seed 42. Across both layouts, cap study calls at 200 and preflight calls
-at 6. Count setup and acquisition toward the 3,600 seconds from GPU
-allocation. Keep all repository approval defaults false. The corrected
-notebook requires separate development and download approvals in Cell 5
-and run confirmation after backend admission in Cell 7. Preserve all
-acceptance criteria, privacy gates and stopping rules. No further retry,
-evaluation or lock is authorized.
+### Repaired runtime · Awaiting fresh authorization
+
+The [repaired notebook](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
+preserves guard diagnostics and validates stored support flags after JSON
+key sorting. The [runtime pins and reconstruction record](RESEARCH_LOG.md#architecture-b-cell-7-interruption)
+identify the repaired source, specification and embedded patch. All six
+approval flags default to `False`.
+
+The full offline suite passed 513 tests with three dependency warnings.
+The mocked 200-call paired pilot verified both layouts and the final ZIP.
+These checks provide no live performance result. Any fresh execution
+requires separate explicit authorization.
+
+### Third attempt · Live interruption
+
+Cells 2–6 succeeded after fix `839131f`. Cell 7 reported `run blocked: KeyError`
+and automatic verification reported `verify blocked: ValueError`. Preserve
+the original private ZIP and its external digest. The [reported accounting](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
+shows 6 checks, 10 recorded study calls, up to 5 uncertain and 185 unused.
+Do not spend the unused balance or retry uncertain calls. There is no paired
+development decision.
+
+The [offline repair](RESEARCH_LOG.md#architecture-b-cell-7-interruption)
+changes the runtime identity. Keep the live receipt associated with its
+original specification. Never relabel it or resume it under the new pins.
 
 ### First attempt · 25 December 2026
 

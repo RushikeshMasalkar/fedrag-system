@@ -6,16 +6,29 @@ import re
 import sys
 import time
 import zlib
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
+from zipfile import ZipFile
 
+import httpx
 import pytest
 
 from fedrag.coordination import Envelope
-from fedrag.retrieval import Store
+from fedrag.retrieval import Encoder, Store, checksum
 from fedrag.schema import Document, Query, Question, Settings
-from fedrag.track_a import POLICIES, arch_b, local, receipt, report, study
+from fedrag.track_a import (
+    POLICIES,
+    arch_b,
+    data,
+    local,
+    metrics,
+    receipt,
+    report,
+    study,
+)
 
 QUERY = Query(id="q", query="Who wrote the engine notes?")
 TEXT = "The engine notes were written by Ada Lovelace in London during the early years."
@@ -608,6 +621,12 @@ def test_arch_b_notebook_surfaces_only_sanitized_child_failures():
     message = namespace["acquisition_failure"]
 
     assert "acquisition_failure(action, latest)" in cells[4]
+    assert "KeyError during metrics" in message(
+        "run", {"blocked": "KeyError", "stage": "metrics"}
+    )
+    assert "ValueError during route validation" in message(
+        "verify", {"blocked": "ValueError", "stage": "route validation"}
+    )
     assert "dataset checksum" in message("acquire", {"blocked": "dataset checksum"})
     assert "pinned Hub files unavailable" in message(
         "acquire",
@@ -621,6 +640,8 @@ def test_arch_b_notebook_surfaces_only_sanitized_child_failures():
     assert "check free space" in message("acquire", {"blocked": "OSError"})
     assert "data schema" in message("acquire", {"blocked": "ValueError"})
     for private in (
+        {"blocked": "KeyError", "stage": "/tmp/private/token"},
+        {"blocked": "ValueError", "stage": {"raw private evidence passage": True}},
         {"blocked": "raw private evidence passage"},
         {"blocked": "/tmp/private/token"},
         {"blocked": {"unexpected": "value"}},
@@ -631,7 +652,9 @@ def test_arch_b_notebook_surfaces_only_sanitized_child_failures():
         assert "preserve any verified checkpoint and stop" in result
 
 
-def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(monkeypatch):
+def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(
+    monkeypatch, runner, capsys
+):
     dataset = {"questions": 20, "mode": "development", "separated": True}
     monkeypatch.setattr(receipt, "MANIFEST", arch_b.seal(dataset))
     monkeypatch.setattr(receipt, "ASSIGNMENTS", {"A1-42": "assignment"})
@@ -690,7 +713,297 @@ def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(monkeypatch):
         "violations": False,
     }
     receipt.validate(state)
+    checks = routes[0]["support_check"]
+    for invalid in (
+        {k: v for k, v in checks.items() if k != "subject_exact"},
+        dict(checks, extra=False),
+        dict(checks, subject_exact=1),
+    ):
+        routes[0]["support_check"] = invalid
+        with pytest.raises(ValueError, match="Arch B support diagnostics"):
+            receipt.validate(state)
+    monkeypatch.setattr(runner, "main", lambda: receipt.validate(state))
+    with pytest.raises(SystemExit):
+        runner.cli()
+    assert json.loads(capsys.readouterr().out) == {
+        "blocked": "ValueError",
+        "stage": "route validation",
+    }
+    routes[0]["support_check"] = checks
     routes[0]["failure_code"] = None
     row["arch_b"] = arch_b.summarize_routes(routes)
     with pytest.raises(ValueError, match="Arch B failure code"):
         receipt.validate(state)
+
+
+@pytest.fixture
+def paired_pilot(tmp_path, runner, monkeypatch):
+    """Synthetic stores and HTTP responses, production study, saves and verification."""
+    docs = {
+        str(i): Document(
+            id=str(i),
+            title="Ada Lovelace" if i == 2 else f"Notes {i}",
+            text=(
+                f"Ada Lovelace wrote volume{i} of the engine notes in England."
+                if i < 20
+                else f"Other unrelated material from collection {i}."
+            ),
+        )
+        for i in range(200)
+    }
+    labels = [
+        Question(
+            id=f"q{i}",
+            query=f"Who wrote volume{i}?",
+            gold=[str(i)],
+            answers=["Ada Lovelace"],
+        )
+        for i in range(20)
+    ]
+    manifest = dict(questions=20, mode="development", separated=True)
+    split = data.Split(docs, labels, manifest)
+    monkeypatch.setattr(data, "load", lambda *_: split)
+    monkeypatch.setattr(receipt, "MANIFEST", runner.seal(manifest))
+    monkeypatch.setattr(
+        receipt,
+        "ASSIGNMENTS",
+        {d + "-42": runner.seal(data.allocate(docs, d, 42)) for d in ("A1", "A2")},
+    )
+    settings = study.settings(tmp_path).model_copy(
+        update=dict(device="cpu", encoder="tiny")
+    )
+    monkeypatch.setattr(study, "settings", lambda _: settings)
+    monkeypatch.setattr(runner, "CheckedEncoder", Encoder)
+    monkeypatch.setattr(runner.phase3k, "check", lambda _: {})
+    monkeypatch.setattr(
+        runner.kg,
+        "backend",
+        lambda *_: (None, dict(binary_sha256="0" * 64, library_sha256={})),
+    )
+    monkeypatch.setattr(runner, "qwen", lambda *_: None)
+    monkeypatch.setattr(runner.bge, "prepare_files", lambda _: {})
+    monkeypatch.setattr(runner.kg, "monitor", lambda *_: nullcontext())
+
+    def serve(*args):
+        args[-1]["layers_offloaded"] = 37
+        return nullcontext()
+
+    monkeypatch.setattr(runner.kg, "serving", serve)
+    monkeypatch.setattr(
+        runner.pilot, "smoke", lambda _, r: r.update(smoke={"completion_attempts": 1})
+    )
+    monkeypatch.setattr(
+        runner.phase3l, "regression", lambda *_: {"successful_calls": 5}
+    )
+    for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
+        monkeypatch.setenv(key, "1")
+
+    spec = runner.specification(arch_b=True)
+    config = dict(
+        mode="development",
+        development_ok=True,
+        seeds=[42],
+        distribution="both",
+        max_calls=200,
+        additional_budget_approved=True,
+        fingerprint=runner.seal(spec),
+        started=time.monotonic(),
+        source=spec["source"],
+        gpu=True,
+    )
+    out = tmp_path / "out"
+    archive = out / arch_b.OUT
+    request = tmp_path / "request.json"
+    request.write_text(json.dumps(config))
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "track_a.py",
+            "verify",
+            "--arch-b",
+            "--config",
+            str(request),
+            "--output",
+            str(out),
+        ],
+    )
+    calls = []
+
+    def execute(interrupt=False):
+        def respond(req):
+            if req.url.path.endswith("/apply-template"):
+                return httpx.Response(200, json={"prompt": "synthetic"})
+            if req.url.path.endswith("/tokenize"):
+                return httpx.Response(200, json={"tokens": [1] * 80})
+            assert req.url.path.endswith("/chat/completions")
+            body = json.loads(req.content)
+            assert body["messages"][0]["content"] == arch_b.PROMPT
+            user = json.loads(body["messages"][1]["content"])
+            assert set(user) == {"question", "evidence"}
+            site = len(calls) % 5
+            calls.append(user["question"])
+            if interrupt and len(calls) == 13:
+                raise KeyboardInterrupt
+            evidence = user["evidence"]
+            marker = user["question"].split()[-1].rstrip("?")
+            raw = proposal(
+                "insufficient", dict.fromkeys(arch_b.SUPPORT_FLAGS, False), []
+            )
+            if marker == "volume1":
+                handle = evidence[0]["handle"]
+                raw = [
+                    "{}",
+                    proposal(claims=_claim("f" * 32)),
+                    proposal(claims=_claim(handle, "Bristol")),
+                    proposal(claims=_claim(handle, "one two three four five six")),
+                    raw,
+                ][site]
+            elif marker != "volume0":
+                for passage in evidence:
+                    if marker in passage["text"].split():
+                        raw = proposal(claims=_claim(passage["handle"]))
+                        break
+            return httpx.Response(
+                200,
+                json=dict(
+                    model="qwen3-8b",
+                    choices=[dict(finish_reason="stop", message=dict(content=raw))],
+                ),
+            )
+
+        service = SimpleNamespace(
+            connect=lambda: httpx.Client(
+                transport=httpx.MockTransport(respond), base_url="http://127.0.0.1/v1"
+            )
+        )
+        monkeypatch.setattr(
+            runner.pilot, "profile", lambda _: SimpleNamespace(services=[service])
+        )
+        runner.run(
+            tmp_path,
+            out,
+            config,
+            spec,
+            [],
+            {"gpu": {"uuid": "fixture", "name": "mock"}},
+        )
+
+    return execute, calls, archive
+
+
+def test_arch_b_paired_receipt(paired_pilot, runner):
+    execute, calls, archive = paired_pilot
+    execute()
+    assert len(calls) == 200
+    assert runner.main() == dict(sha256=checksum(archive), status="DEVELOPMENT_PASS")
+    state = receipt.read(archive, checksum(archive))
+    summary = metrics.analyze(state)
+    assert summary["accounting"] == dict(
+        planned=200,
+        checks=6,
+        study=200,
+        uncertain_checks_max=0,
+        unknown_max=0,
+        unused=0,
+    )
+    assert summary["decision"]["diagnostic_target"]["routes"] == 60
+    for key in ("A1-42", "A2-42"):
+        rows = state["jobs"][key]["rows"]
+        assert len(rows) == 20
+        assert all([r["site"] for r in row["routes"]] == list(range(5)) for row in rows)
+        assert rows[0]["arch_b"]["outcomes"]["empty_insufficient"] == 5
+        assert [r["status"] for r in rows[1]["routes"]] == [
+            "schema_invalid",
+            "guard_rejected",
+            "h4_rejected",
+            "budget",
+            "empty",
+        ]
+        assert rows[2]["policies"]["strict"]["em"] == int(key == "A2-42")
+        for r in rows[2]["routes"]:
+            if r["available"]:
+                assert r["permitted_proxy"] == 1
+                assert r["original_source"] == "title"
+                assert r["revised"] == "approved"
+        stats = summary["stats"][key]
+        assert stats["counts"]["structured"] == 99
+        assert stats["original_false_block_proxy"]["n"] > 0
+        assert stats["revised_false_block_proxy"]["n"] == 0
+        partial = archive.with_name(f"progress-{key}-5.zip")
+        assert receipt.merge([receipt.read(partial, checksum(partial)), state]) == state
+    with ZipFile(archive) as z:
+        assert json.loads(z.read("manifest.json"))["final"] is True
+        assert len(z.read("clients.csv").splitlines()) == 201
+        assert len(z.read("diagnostics.csv").splitlines()) == 41
+        assert all(b"Ada Lovelace" not in z.read(k) for k in z.namelist())
+
+
+def test_arch_b_interrupted_receipt(paired_pilot, runner):
+    execute, calls, archive = paired_pilot
+    with pytest.raises(KeyboardInterrupt):
+        execute(interrupt=True)
+    assert len(calls) == 13
+    assert runner.main() == dict(sha256=checksum(archive), status="PENDING")
+    with ZipFile(archive) as z:
+        assert z.testzip() is None
+        assert json.loads(z.read("manifest.json"))["final"] is False
+        summary = json.loads(z.read("summary.json"))
+        assert len(z.namelist()) == 5
+    assert summary["accounting"] == dict(
+        planned=200,
+        checks=6,
+        study=10,
+        uncertain_checks_max=0,
+        unknown_max=5,
+        unused=185,
+    )
+    checks = summary["decision"]["checks"]
+    assert {k for k, v in checks.items() if not v} == {"accounted", "budget"}
+    target = summary["decision"]["diagnostic_target"]
+    assert target["routes"] == target["proposals"] == 0
+    state = receipt.read(archive, checksum(archive))
+    assert len(state["sessions"]) == 1
+    assert list(state["jobs"]) == ["A1-42"]
+    assert state["jobs"]["A1-42"]["rows"][-1] == runner.reserve(2)
+
+
+def test_arch_b_missing_guard_result_preserves_previous_save(
+    paired_pilot, runner, monkeypatch, capsys
+):
+    execute, calls, archive = paired_pilot
+    judge = arch_b.judge
+
+    def omit_guard_result(store, site, q, result, *args, **kwargs):
+        judge(store, site, q, result, *args, **kwargs)
+        if result.stats["status"] == "answer":
+            del result.stats["original"]
+
+    # Reproduce the historical adapter omission. Metrics must never invent a result.
+    with monkeypatch.context() as patch:
+        patch.setattr(arch_b, "judge", omit_guard_result)
+        patch.setattr(runner, "main", execute)
+        with pytest.raises(SystemExit) as stopped:
+            runner.cli()
+        assert stopped.value.code == 1
+    assert len(calls) == 15
+    assert json.loads(capsys.readouterr().out.splitlines()[-1]) == {
+        "blocked": "KeyError",
+        "stage": "metrics",
+    }
+    assert runner.main() == dict(sha256=checksum(archive), status="PENDING")
+    with ZipFile(archive) as z:
+        assert json.loads(z.read("manifest.json"))["final"] is False
+        counts = json.loads(z.read("summary.json"))["accounting"]
+        assert counts["study"] == 10 and counts["unknown_max"] == 5
+
+
+@pytest.mark.parametrize("response", [None, {}, {"model": "qwen3-8b", "usage": None}])
+def test_arch_b_invalid_response_envelope(site, monkeypatch, response):
+    store, rows, policy = site
+    monkeypatch.setattr(local, "fit", lambda *_: (rows, 1))
+    monkeypatch.setattr(local.endpoint, "request", lambda *a, **kw: response)
+    result = local.infer(None, QUERY, store, 0, rows, policy, arch_b=True)
+    assert result.stats["status"] == result.stats["failure_code"] == "schema_invalid"
+    assert result.stats["calls"] == 1
+    assert result.wire is None

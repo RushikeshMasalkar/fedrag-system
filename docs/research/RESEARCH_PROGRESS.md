@@ -135,6 +135,14 @@ Neither attempt produced measurements. Candidate B's measured
 ### 2026-12-26 · Corrected Architecture B pilot authorized
 
 The [new amendment](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
-authorizes one development attempt after the approval-order fix in
-`839131f`. The pilot is pending. The acceptance criteria and privacy
+authorized one development attempt after the approval-order fix in
+`839131f`. The acceptance criteria and privacy
 gates remain unchanged. Neither earlier attempt is reopened.
+
+### 2026-12-26 · Corrected Architecture B pilot interrupted
+
+The [third attempt](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
+passed Cells 2–6 and stopped in Cell 7. The nonfinal receipt records 6
+checks, 10 study calls and at most 5 uncertain, with 185 unused. The
+paired screen remains incomplete. The [offline repair](RESEARCH_LOG.md#architecture-b-cell-7-interruption)
+covers checkpoint metrics and verification. All authorizations are consumed.

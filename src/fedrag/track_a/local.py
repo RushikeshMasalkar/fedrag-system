@@ -265,6 +265,17 @@ def infer(api, q, store, site, ranked, policy, *, candidate_b=False, arch_b=Fals
         finally:
             stats["generation_s"] = time.perf_counter() - start
         stats["status"] = "response"
+        if arch_b and (
+            not isinstance(res, dict)
+            or "model" not in res
+            or ("usage" in res and not isinstance(res["usage"], dict))
+        ):
+            stats.update(
+                status="schema_invalid",
+                failure_code="schema_invalid",
+                outcome="schema_invalid",
+            )
+            return result
         for key in ("prompt_tokens", "completion_tokens"):
             number = res.get("usage", {}).get(key)
             if type(number) is int and number >= 0:

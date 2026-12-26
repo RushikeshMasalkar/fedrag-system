@@ -10,6 +10,7 @@ import argparse
 import json
 import tempfile
 import time
+import traceback
 import uuid
 from contextlib import ExitStack
 from pathlib import Path
@@ -511,6 +512,7 @@ def run(root, out, config, spec, states, info):
 
     base = pilot.profile(0)
     device = info["gpu"]["uuid"]
+    completed = False
     try:
         with kg.monitor(device, usage):
             session["runtime"] = phase3k.check(study.settings(root))
@@ -529,6 +531,7 @@ def run(root, out, config, spec, states, info):
                 with base.services[0].connect() as api:
                     for key in jobs:
                         run_job(state, key, split, root, encoder, api, save, archive)
+        completed = True
     except AssertionError as exc:
         state["integrity"] = False
         if str(exc) == "label mismatch":
@@ -539,7 +542,8 @@ def run(root, out, config, spec, states, info):
     finally:
         if prospective_b or prospective_arch:
             signal.setitimer(signal.ITIMER_REAL, 0)
-        save(True)
+        # An interrupted Arch B run retains its reservation and a nonfinal receipt.
+        save(completed or not prospective_arch)
 
 
 def main():
@@ -654,7 +658,34 @@ def main():
     return dict(saved=True)
 
 
-if __name__ == "__main__":
+def failure_stage(exc):
+    """Return the innermost known stage, never a frame, path or exception argument."""
+    stages = {
+        (__name__, "run"): "runtime",
+        (__name__, "run_job"): "study",
+        (__name__, "check_identity"): "identity",
+        (phase3l.__name__, "checks"): "preflight",
+        (study.__name__, "sites"): "indexing",
+        (study.__name__, "decide_all"): "coordination",
+        (study.__name__, "measure"): "measurement",
+        (local.__name__, "infer"): "model response",
+        (local.__name__, "judge"): "local checks",
+        (arch.__name__, "judge"): "local checks",
+        (arch.__name__, "summarize_routes"): "route diagnostics",
+        (arch.__name__, "validate_row"): "route validation",
+        (receipt.__name__, "export"): "checkpoint",
+        (receipt.__name__, "validate"): "receipt validation",
+        (receipt.__name__, "read"): "receipt verification",
+        (analyze.__module__, "analyze"): "metrics",
+        (receipt.render.__module__, "render"): "report",
+    }
+    stage = None
+    for frame, _ in traceback.walk_tb(exc.__traceback__):
+        stage = stages.get((frame.f_globals.get("__name__"), frame.f_code.co_name), stage)
+    return stage
+
+
+def cli():
     try:
         print(json.dumps(main()))
     except Exception as exc:
@@ -746,5 +777,12 @@ if __name__ == "__main__":
             )
         elif reason not in safe:
             reason = type(exc).__name__
-        print(json.dumps(dict(blocked=reason)))
+        event = dict(blocked=reason)
+        if stage := failure_stage(exc):
+            event["stage"] = stage
+        print(json.dumps(event))
         raise SystemExit(1) from None
+
+
+if __name__ == "__main__":
+    cli()

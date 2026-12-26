@@ -3,8 +3,9 @@
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
 Architecture B attempts stopped before measurement and remain closed.
-The [corrected pilot amendment](#corrected-architecture-b-pilot) authorizes
-one new development attempt. It has not started.
+The [corrected pilot](#corrected-architecture-b-pilot) then stopped in Cell 7
+after study calls began. All three authorizations are consumed. No further
+attempt, evaluation or lock is authorized.
 See the [registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
 report](TRACK_A_RESULTS.md#research-checkpoint).
 
@@ -466,8 +467,10 @@ The frozen machine specification and false approval defaults remain unchanged.
 
 ### Corrected Architecture B pilot
 
-**26 December 2026 · Authorized once, pending execution.** The user recorded
-the following approval after the notebook fix in `839131f`.
+**26 December 2026 · Consumed, interrupted.** The [nonfinal checkpoint](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
+records 10 study calls and up to 5 uncertain after 6 preflight checks.
+Preserve the interruption as incomplete. No new authority follows from
+the offline repair. The original approval after fix `839131f` follows.
 
 > I explicitly authorize one corrected Architecture B development
 > attempt following the verified approval-order bug fix.

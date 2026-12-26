@@ -2,7 +2,9 @@
 
 **All three development runs verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
 
-**24 December 2026 · [research checkpoint](#research-checkpoint).** Candidate B is `DEVELOPMENT_FAIL`. The separate Architecture B prototype is offline-validated; one bounded development pilot is authorized, with no follow-on approval.
+**26 December 2026 · [Interrupted Architecture B pilot](#interrupted-architecture-b-pilot).**
+No paired decision is available. Candidate B retains its separate measured
+`DEVELOPMENT_FAIL`. No further run is authorized.
 
 ## Why restrict the task to short factual answers?
 
@@ -724,14 +726,38 @@ H4, guard or any other change caused the difference.
 | A | Original generation plus historical H4 | A2 strict 7/20; PENDING | Preserve only |
 | Candidate B | Corrected generation plus historical H4 | A2 strict 2/20; `DEVELOPMENT_FAIL` | Not approved |
 | C | Corrected generation plus repaired extractive verifier | No live result; 0/50 historical proposals | Historical fallback only |
-| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Two infrastructure blocks before measurement | One corrected pilot authorized, pending |
+| Architecture B (distinct from Candidate B) | Local answerability schema and abstention | Two infrastructure blocks and one interrupted live pilot | Closed, incomplete |
 
-**26 December 2026 · Architecture B remains unmeasured.** The first
-attempt stopped in Cell 5 without a preserved diagnostic. The separate
-retry stopped at the execution approval check before acquisition. Neither
-attempt contributes observations or a development decision. Both
-[authorizations](TRACK_A_PREREGISTRATION.md) are closed. Candidate B
-retains its measured negative result.
+### Interrupted Architecture B pilot
+
+**26 December 2026 · Incomplete, no development decision.** The first
+two attempts stopped in Cell 5, first without a preserved diagnostic and
+then on the execution approval check. Both remain separate infrastructure
+blocks. The corrected third attempt passed Cells 2–6 and began live study
+calls. Cell 7 reported `run blocked: KeyError` and automatic verification
+reported `verify blocked: ValueError`.
+
+The operator reported a 9,542-byte ZIP with SHA-256
+`a9bfa826a2885276989fdeac463599e15907efe4902363e790008551eab234af`.
+All four member SHA-256 checks and ZIP CRC passed according to the operator.
+The ZIP was unavailable for direct inspection during the offline diagnosis.
+
+| Reported field | Value |
+|---|---|
+| Manifest and scope | `final=False`, 1 job, 1 session |
+| Preflight | `checks=6`, `uncertain_checks_max=0` |
+| Study | `planned=200`, `study=10`, `unknown_max=5`, `unused=185` |
+| Decision checks false | `accounted`, `budget` |
+| Decision checks true | `integrity`, `leakage`, `privacy`, `preflight`, `real`, `separation` |
+| A2 non-owner diagnostic | `proposals=0`, `routes=0`, rate undefined |
+
+The five-call reservation is an upper bound. Charge it without retry.
+The budget check requires zero uncertainty. Its failure does not establish
+a cap overrun. The diagnostic has no A2 denominator and supports no claim
+about abstention. No leaks or violations were reported. The checkpoint
+does not establish a paired score or a measured `DEVELOPMENT_FAIL`.
+All three authorizations are consumed. Preserve the original receipt.
+See the [offline diagnosis](RESEARCH_LOG.md#architecture-b-cell-7-interruption).
 
 ### Research takeaways
 
@@ -754,9 +780,9 @@ completion was 4/20. It produced two additional uncontested incorrect
 owner-page groups (12 and 16) beyond the existing historical pattern
 and did not recover the strict gate. Preserve all three receipts and
 reject baseline freeze and evaluation. The two Architecture B
-infrastructure blocks provide no performance evidence. The separately
-[authorized corrected pilot](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
-has not started. No security study or follow-on calls are authorized.
+infrastructure blocks and the interrupted corrected pilot provide no
+completed paired comparison. No rerun, security study or follow-on calls
+are authorized.
 
 Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
 and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).

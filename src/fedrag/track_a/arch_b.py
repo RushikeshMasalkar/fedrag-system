@@ -239,6 +239,7 @@ def judge(
         evidence_status=evidence_status,
         support_check=support_check,
         status="",
+        structured=1,
         failure_code=None,
         outcome="",
         proposed=int(bool(output.claims)),
@@ -268,8 +269,13 @@ def judge(
     result.proposal = checked.proposal
     result.wire = checked.wire
     span_shown = bool(checked.stats.get("span_support", 0))
+    # Keep only the guard categories needed by the trusted post-decision scorer.
     for name in (
         "ownership",
+        "original",
+        "original_source",
+        "revised",
+        "revised_source",
         "span_support",
         "permission",
         "h4",
@@ -417,7 +423,8 @@ def validate_row(row: dict) -> None:
         if bool(route["rr_owner"]) != (route.get("rr", 0) > 0):
             raise ValueError("Arch B retrieval diagnostic")
         checks = route.get("support_check")
-        if not isinstance(checks, dict) or tuple(checks) != SUPPORT_FLAGS or any(
+        # Checkpoint JSON sorts keys. Only the model response has an order contract.
+        if not isinstance(checks, dict) or set(checks) != set(SUPPORT_FLAGS) or any(
             value is not None and type(value) is not bool
             for value in checks.values()
         ):

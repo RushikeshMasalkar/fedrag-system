@@ -410,4 +410,103 @@ gates remain in force. Both earlier infrastructure blocks remain closed.
 
 Static inspection confirmed unchanged base, source, protocol, specification
 and embedded patch pins. All six repository approval flags, including
-`APPROVE_DEVELOPMENT`, remain false. The corrected pilot has not started.
+`APPROVE_DEVELOPMENT`, remain false. The pilot had not started at authorization.
+
+### Architecture B Cell 7 interruption
+
+**26 December 2026 · Live attempt closed, incomplete.** The
+[reported ZIP and checks](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
+belong to the corrected attempt authorized in `6f53851` after the
+approval fix in `839131f`. There was one job and one session. The operator
+reported `final=False`, `checks=6`, `uncertain_checks_max=0`, `planned=200`,
+`study=10`, `unknown_max=5`, `unused=185`. Neither a completed screen nor
+permission to use the balance follows. The two earlier acquisition blocks
+remain separate. No new execution is authorized.
+
+#### Failure analysis
+
+The following line numbers refer to the interrupted runtime. The original
+ZIP and traceback were unavailable. The sanitized error class alone cannot
+identify the live key. Deterministic offline replay established two defects
+and reproduced the reported nonfinal state.
+
+1. `scripts/track_a.py` passed the gates in `main`, initialized a single
+   session in `run`, persisted the checks, then entered `run_job` at 531.
+   It appends and saves a five-call reservation **before** calling
+   `study.question` (349–351). The completed row replaces that reservation
+   in memory. The next save persists the answer.
+2. `study.py:305–338` calls `local.infer` for each of five clients.
+   Context fitting and transport failures have separate statuses.
+   A missing endpoint `model` key at `local.py:274` could independently
+   raise a response-stage `KeyError`. A malformed envelope now fails closed
+   as `schema_invalid`, with the call charged and no wire. Missing or malformed
+   claim fields are rejected by the ordered model schema. The local guard
+   still checks displayed handles against the store, disclosure and H4.
+3. `local.judge` records original and revised guard decisions at
+   `local.py:96–168`. `arch_b.judge` copied ownership, permission and span
+   statistics at `arch_b.py:271–279` but discarded both guard decisions.
+   `study.decide_all` uses only authorized wires. After coordination,
+   `study.measure` looks up local document IDs and cited handles, attaches
+   gold-based diagnostics and sets `permitted_proxy` (185–236).
+   `arch_b.summarize_routes` initializes all owner and outcome buckets.
+4. `receipt.export` validates and analyzes before replacing the archive
+   (115–148). When `permitted_proxy` first became 1, `metrics.per_job`
+   indexed the missing `original` at `metrics.py:73,96`. The revised
+   calculation at 97 needs `revised` as well. Both the next reservation
+   save and the cleanup save raised `KeyError` before report rendering.
+   The previous atomic checkpoint survived. In replay, 15 mocked requests
+   were issued but only 10 persisted, with 5 uncertain. Actual live calls
+   within that reservation remain unknown.
+5. `report.render` runs only on final export. It uses the per-job guard
+   proxies, policy results, flattened client rows and Arch B diagnostic
+   table. The interrupted four-member payload plus checksum file never
+   reached this step. Synthetic final verification exercised the report,
+   CSV recount, diagnostic regeneration and summary comparison.
+6. `verify` calls `receipt.read` at `scripts/track_a.py:614`. After digest
+   checks, `receipt.py:197,91` validates the decoded rows, including
+   completed rows in partial receipts. `encode` sorts object keys
+   (`track_a/__init__.py:18`). `arch_b.validate_row` at 420–424 incorrectly
+   required the original order of the three support flags. This produced
+   `ValueError` even for intact archives. A nonfinal manifest is valid.
+   An independent simulated interruption also exposed the ordering error
+   on a final-format archive with incomplete rows.
+
+#### Offline repair and pins
+
+The adapter now preserves the actual bounded guard decisions and source
+categories. No missing guard outcome is fabricated. Stored support checks
+require the exact key set and boolean or null values. The model response
+still requires the specified field order. Interrupted Arch B runs save
+nonfinal checkpoints. The CLI and notebook expose only allowlisted stage
+labels alongside sanitized errors, without raw keys, paths, traceback,
+claims, questions or evidence.
+
+The synthetic paired fixture uses 200 pages, 20 questions, all five
+clients and A1/A2 at seed 42. It exercises retrieval, HTTP mocks,
+answers, abstentions, invalid schema, guard, H4 and budget rejections.
+A separate interruption during request 13 verifies the same conservative
+accounting. Injecting the historical field omission leaves the previous
+checkpoint readable and reports the metrics stage. The repaired reader
+also accepted the unmodified pre-fix synthetic partial receipt. The new
+execution identity correctly rejected that old specification.
+
+The embedded patch changes only `scripts/track_a.py`,
+`src/fedrag/track_a/arch_b.py` and `src/fedrag/track_a/local.py`.
+The base commit and protocol above remain fixed. The patch applied to a
+clean export of that base and produced the same offline plan as the
+working tree. All six repository approvals remain false.
+
+| Updated runtime pin | SHA-256 |
+|---|---|
+| Source | `f2a7887e502eadf60f5fb12f48cc7fc11b2416a2d97a1e49465a02c5c218bd1a` |
+| Specification | `c010e6d173197552f1f69a02fb3ceb7a2a9229fac8f743cb7cbb674bcb2ca337` |
+| Embedded patch | `1171656dd368edcf0d5c4bdcf127099813a8c336fde1097bf0869ce4052ab9a4` |
+
+Keep the live receipt under the previous identity. The offline repair
+does not permit relabeling, resuming, rerunning or combining it.
+
+Offline checks used `bash run run --no-sync`. Full pytest passed 513
+tests with three dependency deprecation warnings. Ruff passed and default
+mypy reported no issues in 112 files. The 200-call synthetic run verified
+both layouts, the partial snapshots and the final ZIP through the CLI.
+These results describe engineering checks only.

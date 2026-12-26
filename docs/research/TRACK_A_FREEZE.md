@@ -4,12 +4,12 @@
 stopped in Cell 5. The first cause remains unknown. The one authorized
 retry failed the development approval check before acquisition. Both
 are infrastructure blocks with no Architecture B measurements. Both
-authorizations are consumed. A [separate authorization](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
-covers one corrected development attempt after fix `839131f`. It has
-not started. The baseline freeze remains blocked.
-See the [attempt records](NEXT_SESSION.md) and
-[preregistration](TRACK_A_PREREGISTRATION.md). All runtime pins remain
-unchanged.
+authorizations are consumed. The [corrected pilot](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
+then reached Cell 7 and stopped with a nonfinal checkpoint after 6 checks,
+10 recorded study calls and up to 5 uncertain. That authorization is also
+consumed. The [interrupted pilot](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot)
+has no paired decision. The baseline freeze remains blocked. See the
+[offline repair and new runtime pins](RESEARCH_LOG.md#architecture-b-cell-7-interruption).
 
 **BASELINE FREEZE BLOCKED · 24 December 2026.** The original development
 closed after three runs. At that checkpoint, one separate Architecture B
@@ -32,17 +32,17 @@ It used the local answerability prototype with explicit abstention and
 unchanged release and voting rules. It is distinct from the measured
 **Candidate B** (a different prompt with historical H4 within
 Architecture A). The earlier A/B/C labels below refer to verifier
-candidates. The prototype has no live result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
+candidates. The prototype has no completed paired result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
 and [historical one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
 The [25 December retry amendment](TRACK_A_PREREGISTRATION.md) is also closed.
-Only the corrected pilot above is authorized. No subsequent rerun,
+The corrected pilot authorization is closed. No rerun,
 follow-on calls, lock or evaluation is authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`
 and specification fingerprint
 `82194d9c4f9b2b28223b13b9a956cf1f18fab16a68a364f7f701360d55e2729f`
-match the notebook pins; its embedded patch digest matches. The offline
+matched the notebook and embedded patch at that checkpoint. The offline
 suite passed 504 tests (three deprecation warnings), Architecture B
 targeted tests passed, and full Ruff and repository mypy checks passed.
 The notebook retains false approval/run defaults. This is engineering
@@ -89,8 +89,8 @@ documents an additional 200 under the separate Candidate B mechanism.
 The runner checks an approval flag. The ZIP cannot independently attest
 external approval or GPU release time. Candidate B's prior authorization
 is exhausted: its total observed use is 600 study and 18 preflight calls.
-The separately authorized Architecture B pilot has its own one-run cap
-below; it does not restore Candidate B authority or permit a follow-on.
+The separate Architecture B pilot consumed its one-attempt authorization.
+It does not restore Candidate B authority or permit a follow-on.
 
 ## Fixed identities
 
