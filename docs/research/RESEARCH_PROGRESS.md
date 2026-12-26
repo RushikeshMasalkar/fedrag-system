@@ -130,4 +130,11 @@ The one authorized retry stopped before acquisition. Cell 5 passed both
 download checks but sent `development_ok=false`. The notebook fix passed
 [offline replay](RESEARCH_LOG.md#2026-12-26--architecture-b-retry-blocked-before-acquisition).
 Neither attempt produced measurements. Candidate B's measured
-`DEVELOPMENT_FAIL` stands separately. No retry is authorized.
+`DEVELOPMENT_FAIL` stands separately. Both prior authorizations are consumed.
+
+### 2026-12-26 · Corrected Architecture B pilot authorized
+
+The [new amendment](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
+authorizes one development attempt after the approval-order fix in
+`839131f`. The pilot is pending. The acceptance criteria and privacy
+gates remain unchanged. Neither earlier attempt is reopened.

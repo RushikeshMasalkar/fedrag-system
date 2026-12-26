@@ -1,10 +1,12 @@
 # Track A · candidate and freeze record
 
-**Current status · 26 December 2026.** Both Architecture B attempts
+**Current status · 26 December 2026.** The first two Architecture B attempts
 stopped in Cell 5. The first cause remains unknown. The one authorized
 retry failed the development approval check before acquisition. Both
 are infrastructure blocks with no Architecture B measurements. Both
-authorizations are consumed. No further retry or follow-on is authorized.
+authorizations are consumed. A [separate authorization](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
+covers one corrected development attempt after fix `839131f`. It has
+not started. The baseline freeze remains blocked.
 See the [attempt records](NEXT_SESSION.md) and
 [preregistration](TRACK_A_PREREGISTRATION.md). All runtime pins remain
 unchanged.
@@ -23,7 +25,7 @@ Keep all three negative findings. Candidate B returned
 `DEVELOPMENT_FAIL` on both A2 strict criteria, with 2/20 correct
 and 4/20 complete against 9/20 and 19/20 required. The first two
 development receipts retain their original machine status of `PENDING`.
-Do not promote the highest scoring run or reopen any notebook.
+Do not promote the highest scoring run or reopen any completed attempt.
 
 **The 24 December bounded Architecture B pilot authorization is consumed.**
 It used the local answerability prototype with explicit abstention and
@@ -33,7 +35,8 @@ Architecture A). The earlier A/B/C labels below refer to verifier
 candidates. The prototype has no live result. See the [decision report](TRACK_A_RESULTS.md#research-checkpoint)
 and [historical one-run amendment](TRACK_A_PREREGISTRATION.md#architecture-b-pilot-amendment--approved-once--24-december-2026).
 The [25 December retry amendment](TRACK_A_PREREGISTRATION.md) is also closed.
-No rerun, follow-on calls, lock or evaluation is authorized.
+Only the corrected pilot above is authorized. No subsequent rerun,
+follow-on calls, lock or evaluation is authorized.
 
 **Offline checkpoint · 24 December 2026.** The Arch B plan source digest
 `4435554af4d967632be0b4dc072094179b97b455b82efc238a9da0c5f554978e`

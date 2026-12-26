@@ -398,3 +398,16 @@ three dependency deprecation warnings. The 23 Architecture B tests
 covered valid, missing, malformed and expired approval, plus separate
 download and run gates. Ruff passed and default mypy reported no issues
 in 112 source files. Live asset access and inference remain untested.
+
+### 2026-12-26 · One corrected Architecture B pilot authorized
+
+After fix `839131f`, the user explicitly authorized
+[one corrected development attempt](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot).
+The existing 20 questions, 200 pages, five clients, A1/A2 and seed 42
+remain fixed. The combined limits are 200 study calls, 6 preflight calls
+and 3,600 seconds including setup. All acceptance criteria and privacy
+gates remain in force. Both earlier infrastructure blocks remain closed.
+
+Static inspection confirmed unchanged base, source, protocol, specification
+and embedded patch pins. All six repository approval flags, including
+`APPROVE_DEVELOPMENT`, remain false. The corrected pilot has not started.

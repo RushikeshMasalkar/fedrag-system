@@ -1,9 +1,10 @@
 # Track A · single-hop protocol
 
 **Status on 26 December 2026.** The original development authorization
-closed after three receipts, 600 study calls and 18 checks. Both later
-Architecture B authorizations are consumed. Each attempt stopped before
-measurement. No retry, further experiment, evaluation or lock is authorized.
+closed after three receipts, 600 study calls and 18 checks. The first two
+Architecture B attempts stopped before measurement and remain closed.
+The [corrected pilot amendment](#corrected-architecture-b-pilot) authorizes
+one new development attempt. It has not started.
 See the [registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
 report](TRACK_A_RESULTS.md#research-checkpoint).
 
@@ -436,7 +437,7 @@ requires a separate future authorization.
 **Closed 26 December 2026.** The one authorized retry stopped in Cell 5
 before acquisition because the request lacked affirmative development
 approval. This second infrastructure block yielded no measurements.
-The first attempt remains separately closed. No further retry is authorized.
+The first attempt remains separately closed. This amendment allowed no further retry.
 The following terms are preserved as approved.
 
 For this one authorized attempt, retain the existing 20-question
@@ -462,3 +463,31 @@ the attempt. Retain the existing ownership, redaction, disclosure, H4,
 evidence and output-sanitization controls without exception.
 See the [attempt records](NEXT_SESSION.md).
 The frozen machine specification and false approval defaults remain unchanged.
+
+### Corrected Architecture B pilot
+
+**26 December 2026 · Authorized once, pending execution.** The user recorded
+the following approval after the notebook fix in `839131f`.
+
+> I explicitly authorize one corrected Architecture B development
+> attempt following the verified approval-order bug fix.
+
+This authorization covers one paired development attempt using the
+existing 20 questions, 200 pages, five clients, A1 and A2, and seed 42.
+Across both layouts combined, allow at most **200 study calls, 6 preflight
+calls and 3,600 seconds** from GPU allocation, including setup, acquisition,
+preflight and study. Keep the pinned runtime, data, models and architecture.
+Both [earlier infrastructure blocks](NEXT_SESSION.md) remain closed.
+
+Preserve all acceptance criteria and privacy gates. Require complete
+accounting for both layouts, verified integrity, A2 strict EM of at least
+9/20, at least 19/20 complete and zero confirmed privacy violations or
+leaks. Report the existing A2 non-owner nonempty proposal target of at most 6/60
+separately as a diagnostic. Keep ownership, redaction, disclosure, H4,
+evidence and output-sanitization controls unchanged.
+
+Stop at the first paired result, at any cap or on any approval, acquisition,
+preflight, integrity, privacy or accounting failure. Preserve verified
+checkpoints. Never repeat uncertain calls. A pass permits manual review
+only. No restart, retry, tuning, held-out access, evaluation, lock or
+follow-on experiment is authorized.

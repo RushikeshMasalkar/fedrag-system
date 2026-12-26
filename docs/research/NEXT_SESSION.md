@@ -1,10 +1,19 @@
 # Track A · Architecture B attempt disposition
 
-**26 December 2026 · Both attempts closed.** The one retry authorized on
-25 December stopped in Cell 5 with `acquire blocked: execution not approved`.
-The child rejected the request before acquisition, preflight or study.
-Both attempts were infrastructure blocks. Architecture B remains unmeasured.
-No retry, acquisition, inference, evaluation or lock is authorized.
+**26 December 2026 · One corrected pilot authorized, pending execution.**
+The [new authorization](TRACK_A_PREREGISTRATION.md#corrected-architecture-b-pilot)
+covers one Architecture B development attempt with the notebook from
+`839131f`. Both earlier attempts remain closed infrastructure blocks.
+Architecture B remains unmeasured.
+
+Use the existing 20 questions, 200 pages and five clients for A1 and A2
+at seed 42. Across both layouts, cap study calls at 200 and preflight calls
+at 6. Count setup and acquisition toward the 3,600 seconds from GPU
+allocation. Keep all repository approval defaults false. The corrected
+notebook requires separate development and download approvals in Cell 5
+and run confirmation after backend admission in Cell 7. Preserve all
+acceptance criteria, privacy gates and stopping rules. No further retry,
+evaluation or lock is authorized.
 
 ### First attempt · 25 December 2026
 
@@ -50,16 +59,16 @@ both before use; this preserves dataset identity.
 ### Second attempt · Closed 26 December 2026
 
 Cell 4 verified the pinned plan. Both download approvals passed in Cell 5.
+The child returned `acquire blocked: execution not approved` before
+acquisition, preflight or study.
 The notebook left `development_ok` false until Cell 7, but the child
 requires it for acquisition and backend preparation too. The
 [offline diagnosis](RESEARCH_LOG.md#2026-12-26--architecture-b-retry-blocked-before-acquisition)
 reproduced the rejection with mocked acquisition.
 
-The corrected notebook has a separate, default-off `APPROVE_DEVELOPMENT`
-in Cell 5. Cell 7 still requires backend admission and its own default-off
-`RUN_DEVELOPMENT`. Keep all approvals off. The
-[25 December amendment](TRACK_A_PREREGISTRATION.md) is consumed. The offline
-fix grants no further authority.
+The [25 December amendment](TRACK_A_PREREGISTRATION.md) is consumed.
+The fix added `APPROVE_DEVELOPMENT` in Cell 5 and retained the separate
+`RUN_DEVELOPMENT` confirmation in Cell 7.
 
 ## Separate Clean Final workflow
 
