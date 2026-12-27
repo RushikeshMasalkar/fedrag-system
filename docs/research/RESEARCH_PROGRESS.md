@@ -217,5 +217,12 @@ No new execution is authorized and the baseline remains unfrozen.
 The [v4 amendment](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
 changes one citation sentence against measured v3. The [offline checks](RESEARCH_LOG.md#v4-citation-choice-validation)
 matched all 60 synthetic prefix counts and found identical decisions
-with fixed responses. No v4 result or authorization exists. The baseline
-remains unfrozen.
+with fixed responses. At that checkpoint v4 had no result or authorization.
+The baseline remained unfrozen.
+
+### 2026-12-27 · One v4 P2 pilot authorized
+
+The [seventh authorization](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
+covers only `track-a.arch-b.v4` at `4cacb55` with diagnostics ON. The
+measured v3 control and development thresholds remain fixed. No v4
+calls have been made. The baseline remains unfrozen.

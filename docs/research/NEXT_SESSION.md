@@ -1,27 +1,54 @@
 # Track A · Architecture B attempt disposition
 
-**27 December 2026 · Stop after the [verified v3 failure](TRACK_A_RESULTS.md#v3-p0-pilot-closeout).**
-The sixth Architecture B authorization is consumed. Strict A2 reached
-7/20 EM and 15/20 completion. Keep the v3 and v2.1 receipts separate
-and private. All previous runs and interruptions remain closed.
+**27 December 2026 · One [v4 P2-only pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
+is authorized and awaiting execution.** All six earlier Architecture B
+authorizations are consumed. The [v3 P0 failure](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
+remains the comparator at 7/20 strict A2 EM and 15/20 completion.
+Keep all earlier receipts private and separate.
 
-### Pending decision
+### Authorized notebook and order
 
-Review the [PENDING P2-only amendment](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
-and [offline validation](RESEARCH_LOG.md#v4-citation-choice-validation).
-The [v4 notebook](../../notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb)
-requires separate approval with diagnostics ON. All switches remain off.
-No calls, acquisition, notebook execution, retry, resume, lock, freeze,
-formal evaluation or Track B work is authorized.
+Use only a private copy of
+[`FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb`](https://github.com/RushikeshMasalkar/fedrag-system/blob/4cacb553cae7da943c6453c2423a2e17022443ee/notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb).
+The pending notice in Cell 1 predates the authorization. Keep all seven
+repository switches false. Enable them only in the private session, in
+the order below. Leave the runtime, settings and [pins](RESEARCH_LOG.md#v4-citation-choice-validation)
+unchanged.
 
-`bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b`
-now identifies v4. Reproduce v3 only from the historical
-[notebook](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb) or its
-runtime commit `986fec5`. The authorization at `83c5056` is spent.
-Q11 alone cannot clear either screen. Its historical citation choices
-remain unexplained.
+1. Read Cell 1. Use one fresh private Kaggle Python session with one
+   visible Tesla T4 and Internet for setup. Start the 3,600-second clock
+   at allocation. Import no prior checkpoints.
+2. Enter elapsed seconds in `ALLOCATION_SECONDS_BEFORE_CELL_2`. Set
+   `APPROVE_ADDITIONAL_BUDGET=True` and `APPROVE_DIAGNOSTICS=True`.
+   Run Cell 2. Keep diagnostics ON through verification.
+3. Run Cell 3. Require a T4 with at least 7 GiB free VRAM and 30 GiB
+   free temporary storage.
+4. Set `ALLOW_SETUP=True` and run Cell 4. Confirm the pinned base,
+   patch, source and protocol checks pass. Check `track-a.arch-b.v4`,
+   `citation-choice.v1`, `passage-position.v1` and specification
+   `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c`.
+5. Set `APPROVE_DEVELOPMENT=True`, `APPROVE_PUBLIC_DATA=True` and
+   `APPROVE_PINNED_MODELS=True`. Run Cell 5 for pinned acquisition.
+6. Run Cell 6. Require successful T4 backend and full-offload admission.
+7. Only after admission set `RUN_DEVELOPMENT=True` and run Cell 7 once.
+   Use the existing 20 questions, 200 pages and five clients across
+   A1/A2 at seed 42. Allow at most six preflight and 200 study calls
+   total. Save verified progress ZIPs with their SHA-256 digests privately.
+8. Run Cell 8 to verify and privately save `FedRAG_Track_A_Arch_B_results.zip`
+   with its external SHA-256. End the GPU allocation within the time cap.
+
+Stop on the first paired result, failure, interruption or cap. If interrupted,
+use Cell 8 only to preserve an existing ZIP if time remains and the verifier
+is available. Retain any earlier verified checkpoint. Never rerun or resume.
+No follow-up experiment, lock, freeze, formal evaluation or Track B work
+is authorized.
 
 ### Historical closeout
+
+**27 December 2026 · V3 P0 closed.** The authorization at `83c5056`
+is spent. The [v3 notebook](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb)
+remains pinned to runtime `986fec5`. Q11 alone cannot clear either
+screen. Its historical citation choices remain unexplained.
 
 **26 December 2026 · Architectures A and B closed.** The verified
 [fourth attempt](TRACK_A_RESULTS.md#final-architecture-b-closeout) returned

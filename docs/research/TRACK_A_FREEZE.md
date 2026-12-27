@@ -6,8 +6,11 @@ the sixth Architecture B authorization. Strict A2 reached 7/20 EM and
 15/20 technical completion, below 9/20 and 19/20. The
 [v2.1 diagnostic result](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
 remains a separate failure at 6/20 and 13/20. All earlier attempts and
-budgets are closed. The [pending v4 P2 proposal](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
-grants no execution authority. Do not retry, resume, lock, promote,
+budgets are closed.
+
+The seventh authorization covers [one v4 P2-only development pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
+at `4cacb55` with diagnostics ON. Execution is pending. Even a verified
+pass permits manual review only. Do not retry, resume, lock, promote,
 freeze or initiate formal evaluation.
 
 **26 December 2026 · Architectures A and B closed.** The first

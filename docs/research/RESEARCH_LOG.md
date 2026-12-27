@@ -1016,3 +1016,30 @@ recount, which passed in the main worktree. The production reader verified
 Original, Corrected, Candidate B and Architecture B v1, v2.1 and v3
 separately. Corrected remains at 0/20 EM and 2/20 complete. Both whitespace
 checks passed.
+
+### V4 P2 development authorization
+
+27 December 2026 · The project owner explicitly approved the
+[existing P2-only amendment](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
+for one fresh private Kaggle T4 allocation. This seventh authorization
+is unused. All six earlier Architecture B authorizations remain closed.
+No live calls, asset acquisition or notebook execution occurred during
+this documentation update.
+
+* Runtime commit `4cacb553cae7da943c6453c2423a2e17022443ee`
+* Specification `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c`
+* [Notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/4cacb553cae7da943c6453c2423a2e17022443ee/notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb) SHA-256
+  `351f0f83d5b39327eadefd303bba7de5300562fec6858ad533356274f635f0fe`
+
+The frozen offline planner reproduced the [published pins](#v4-citation-choice-validation).
+The decoded patch applied cleanly to the pinned base. All 125 fingerprint
+inputs matched, as did source, protocol and specification. All seven code
+cells compiled with no saved outputs or attachments. All seven switches
+remain false in Git. The earlier pending notice records the preapproval
+state of the immutable notebook.
+
+Use the same 20 development questions, 200 pages, five clients and A1/A2
+at seed 42 with diagnostics ON. Allow at most 200 study calls, six preflight
+calls and 3,600 seconds including setup. Preserve all privacy, integrity
+and accounting gates. Strict A2 EM ≥9/20 and completion ≥19/20 remain
+necessary for manual review. No retry, resume, evaluation or baseline freeze.

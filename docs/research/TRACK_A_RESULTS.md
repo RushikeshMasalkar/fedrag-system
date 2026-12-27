@@ -6,9 +6,10 @@
 Strict A2 scored 7/20 EM with 15/20 technically complete decisions.
 The [v2.1 diagnostic](#diagnostic-pilot-closeout) and
 [first paired Architecture B result](#final-architecture-b-closeout)
-retain their original decisions. All execution approvals are consumed.
-The baseline remains unfrozen. The [pending v4 proposal](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
-has no measured result.
+retain their original decisions. All six earlier Architecture B approvals
+are consumed. The [authorized v4 P2 pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
+awaits execution and has no measured result. V3 remains the fixed
+comparator and the baseline remains unfrozen.
 
 ## Why restrict the task to short factual answers?
 

@@ -1,10 +1,9 @@
 # Track A · single-hop protocol
 
-**27 December 2026 · V3 authorization consumed.** The
-[verified P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) failed both
-primary thresholds. All previous authorizations are closed. The
-[P2-only proposal](#pending-p2-only-proposal) is pending review and
-confers no execution authority. The baseline remains unfrozen.
+**27 December 2026 · One [v4 P2 development pilot](#authorized-v4-p2-pilot)
+authorized, awaiting execution.** The [verified v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
+failed both primary thresholds. All six earlier Architecture B authorizations
+are closed. The baseline remains unfrozen.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
@@ -683,10 +682,21 @@ fixed control in isolation before any future amendment.
   Evaluate empty responses alongside unsupported proposals and conflicts.
   Never treat displayed reference presence alone as an answerability label.
 
-### Pending P2-only proposal
+<a id="pending-p2-only-proposal"></a>
 
-**PENDING · 27 December 2026 · No execution approval.** Compare
-`track-a.arch-b.v4` (`citation-choice.v1`) only with the measured
+### Authorized v4 P2 pilot
+
+**27 December 2026 · Seventh Architecture B authorization, unused.**
+The project owner explicitly authorized one fresh P2-only development
+pilot under the existing amendment. Use only the [pinned notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/4cacb553cae7da943c6453c2423a2e17022443ee/notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb)
+at runtime commit `4cacb553cae7da943c6453c2423a2e17022443ee` and specification
+`295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c`.
+The notebook's pending notice predates this decision. Follow the
+[private execution steps](NEXT_SESSION.md#authorized-notebook-and-order).
+Keep all seven switches false in Git. No retry, resume, additional
+experiment, lock, baseline freeze or formal evaluation is authorized.
+
+Compare `track-a.arch-b.v4` (`citation-choice.v1`) only with the measured
 [v3 P0 runtime and receipt](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
 at `986fec5ab45d9b86365c25df5355cafac7ae75f9`. The v4 amendment pins
 the comparator specification to
@@ -720,7 +730,7 @@ privacy, H4, provenance, voting, reservations and interruption handling.
 No citation substitution, repair, extra call, reference input, truncation,
 fallback or conversion of a rejection to an abstention.
 
-**Proposed scope only.** One fresh Kaggle T4 allocation, at most 3,600
+**Authorized scope.** One fresh private Kaggle T4 allocation, at most 3,600
 seconds including setup. Use the same 20 development questions, 200 pages,
 five clients, A1 and A2, seed 42, diagnostics ON. Cap study calls at 200
 and preflight calls at six. Stop on the first paired result, interruption,
