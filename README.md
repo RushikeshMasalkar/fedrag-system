@@ -6,17 +6,16 @@ and BM25 retrieval by reciprocal rank fusion. They share a local Qwen3-8B
 generator. Each client checks evidence and disclosure before sending a
 vote or abstention to the coordinator. Raw passages stay local.
 
-**Latest development result** · The [Architecture B v2.1 diagnostic pilot](docs/research/TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
-returned `DEVELOPMENT_FAIL`. Strict A2 reached 6/20 exact matches and
-13/20 technical completion against minima of 9/20 and 19/20. The separate
-v1 result remains 7/20 and 14/20. The [Track A baseline](docs/research/TRACK_A_FREEZE.md)
-remains unfrozen. Formal evaluation is blocked.
+**Latest development result** · The [Architecture B v3 P0 pilot](docs/research/TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
+returned `DEVELOPMENT_FAIL`. Strict A2 reached 7/20 EM and 15/20 technical
+completion against minima of 9/20 and 19/20. Coverage was 9/20.
+The earlier v2.1 result remains 6/20 EM and 13/20 complete. All execution
+authorizations are consumed. The [baseline](docs/research/TRACK_A_FREEZE.md)
+remains unfrozen and formal evaluation is blocked.
 
-[One fresh v3 development pilot](docs/research/TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
-is authorized for P0 alone with diagnostics ON. Execution is pending.
-Stable passage labels eliminated random citation variation in synthetic
-requests. Live accuracy is unknown. All seven [v3 notebook](notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb)
-approvals default to false. See the [execution order](docs/research/NEXT_SESSION.md).
+The [P2 citation-choice proposal](docs/research/TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
+is test-only. Mocked responses cannot establish prediction gains.
+No new pilot is authorized.
 
 ## Earlier studies
 

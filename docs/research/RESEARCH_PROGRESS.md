@@ -198,8 +198,16 @@ unfrozen and no further experiment had been authorized.
 ### 2026-12-27 · One isolated v3 pilot authorized
 
 The [new authorization](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
-covers one fresh development run of `passage-position.v1` with diagnostics
-ON. It remains unused. The v2.1 failure stands. The hypothesis concerns
-request reproducibility, citation choice and generation consistency.
-Live effects remain unknown and the reused cohort cannot establish
-generalization. The baseline remains unfrozen.
+covered one fresh development run of `passage-position.v1` with diagnostics
+ON. The hypothesis concerned request reproducibility, citation choice
+and generation consistency. The v2.1 failure stands. The reused cohort
+cannot establish generalization.
+
+### 2026-12-27 · V3 closeout and P2 feasibility
+
+The [verified P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) consumed
+the authorization. Strict A2 retained six hits and gained Q4. Q0 became
+a wrong answer. EM was 7/20 and completion 15/20, both below threshold.
+The [P2 test prototype](RESEARCH_LOG.md#p2-citation-choice-feasibility)
+preserves the measured control. It tests wiring and packing only.
+No new execution is authorized and the baseline remains unfrozen.

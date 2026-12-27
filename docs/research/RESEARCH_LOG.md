@@ -871,3 +871,60 @@ dataset and llama.cpp pins are unchanged. For all five prefix lengths the
 schema change is confined to the citation string item. Live T4 admission
 remains pending. All seven repository switches remain false. No runtime,
 notebook, thresholds or data changed.
+
+### P2 citation choice feasibility
+
+27 December 2026. Closed the [measured P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
+against the preregistered v2.1 comparator. Both verified final receipts
+failed the primary criteria. The authorization at `83c5056` is consumed.
+No live work or additional authorization accompanied this investigation.
+
+**Control first.** Exercised the v3 adapter before introducing the
+[test-only instruction](../../tests/test_track_a_citation_choice.py).
+All 29 initial checks passed, including the existing alias suite.
+For five synthetic orderings, tested each of five emitted positions.
+Each rendered template used the ranked prefix and the completion used
+that same prefix with a matching string enum. The resolved local row
+and reported rank followed the emitted label across all 25 choices,
+including exact text duplicates with different handles. A misleading P3
+failed H4 for missing value while the same proposal citing P4 passed.
+Moving the supporting passage moved its label. Prefixes of length one
+through four excluded the next label. Duplicate, stale and foreign
+bindings failed closed. No indexing or binding defect was reproduced.
+
+**P2 in isolation.** A scoped test patch replaces the one preregistered
+citation sentence for a single mock request, then restores the v3 prompt.
+The [pending proposal](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
+records the exact intervention. With equal packing the only request
+difference was the system instruction (+77 UTF-8 bytes). All other
+fields including the user message, schema, sampling and output budget
+matched. Identical scripted responses gave identical local decisions,
+traces and packets. Five-client checks covered correct and wrong
+same-page agreement, conflict, one correct vote below quorum and two
+locally matching wrong citations that both failed H4. Invalid labels,
+unsupported values, title blocks and overlength responses remained
+failures. Explicit abstention remained valid. No second call, substitution
+or policy change occurred.
+
+**Packing probe.** Used only the existing Qwen GGUF tokenizer metadata
+and chat template with the offline Qwen2 tokenizer as in the [earlier
+probe](#request-reproducibility). The five synthetic passages consumed
+371 → 385 tokens. To exercise the 1,760-token fitted limit, appended
+55 space-separated copies of a synthetic marker per passage and one
+extra copy on the fifth. The five-passage request then took 1,751 →
+1,765 tokens. P2 fit four at 1,459 tokens and excluded P5 from its enum.
+The regression replays these measured synthetic counts without requiring
+model files. The maximum measured v3 prompt was 1,593 tokens in both
+layouts. The synthetic edge case demonstrates possible packing change,
+without predicting a historical change. No private prompts were rebuilt.
+
+**Validation.** The project runner with `--offline --frozen --no-sync`
+passed 43 focused tests, then 602 full-suite tests with three dependency
+deprecation warnings. Ruff passed. Mypy reported no issues across 115
+files under project defaults. The offline `plan --arch-b` retained the
+v3 source and specification fingerprints above. The v3 notebook matched
+the measured commit byte-for-byte, including its patch and seven disabled
+switches. The production reader reverified the final v2.1 and v3 archives
+and separately read the Original, Corrected, Candidate B and Architecture
+B v1 receipts under their existing identities. No interrupted receipt
+was resumed. `git diff --check` passed. The P2 proposal is pending review.

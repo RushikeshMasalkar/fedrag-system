@@ -2,18 +2,12 @@
 
 **Three earlier development receipts verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
 
-**27 December 2026 · [Diagnostic pilot DEVELOPMENT_FAIL](#diagnostic-pilot-closeout).**
-The [first paired Architecture B result](#final-architecture-b-closeout)
-and the separate diagnostic result both missed the two primary thresholds.
-The Track A baseline remains unfrozen. The latest A2 strict result is
-6/20 EM, 13/20 completion, 7/20 coverage and 40/40 owner Recall@5.
-
-**v3 is authorized once and has no live result.** The
-[prospective comparison](TRACK_A_PREREGISTRATION.md#prespecified-v3-comparison-with-v21)
-tests stable citation labels on the same repeatedly exposed cohort.
-Preserve the completed and interrupted attempts separately. Neither
-synthetic request equality nor this development comparison establishes
-generalization.
+**27 December 2026 · [V3 P0 pilot DEVELOPMENT_FAIL](#v3-p0-pilot-closeout).**
+Strict A2 scored 7/20 EM with 15/20 technically complete decisions.
+The [v2.1 diagnostic](#diagnostic-pilot-closeout) and
+[first paired Architecture B result](#final-architecture-b-closeout)
+retain their original decisions. All execution approvals are consumed.
+The baseline remains unfrozen.
 
 ## Why restrict the task to short factual answers?
 
@@ -1003,7 +997,7 @@ question counts in `arch_b` and `diagnostics.csv` and policy decisions in
 
 **27 December 2026 · DEVELOPMENT_FAIL · authorization consumed.** The
 production reader verified both final archives with their external SHA-256
-digests. The latest manifest has `final=true`, diagnostics ON and schema
+digests. The v2.1 manifest has `final=true`, diagnostics ON and schema
 `track-a.arch-b.trace.v2`. The reader checked the cohort, assignments,
 accounting, member hashes, checkpoint, tables and decision. Recounting
 the A2-42 strict rows gave the following results on the same development set.
@@ -1079,3 +1073,144 @@ within a page or generated outputs were identical. The archives omit these
 and the UUIDs. The [independent store experiment](RESEARCH_LOG.md#request-reproducibility)
 isolates a request-construction mechanism. It cannot assign causal effects
 to any historical prediction.
+
+## V3 P0 pilot closeout
+
+**27 December 2026 · DEVELOPMENT_FAIL · authorization consumed.**
+The [isolated citation pilot](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
+missed both strict A2 minima of 9/20 EM and 19/20 completion. All six
+Architecture B authorizations are closed. No retry, resume, freeze,
+formal evaluation or further run follows.
+
+| Identity | Verified value |
+|---|---|
+| Runtime and adapter | `track-a.arch-b.v3` · `passage-position.v1` |
+| Runtime commit | `986fec5ab45d9b86365c25df5355cafac7ae75f9` |
+| Authorization commit | `83c5056d4c80eb30243ecd67e564f960abde9c53` |
+| V3 final ZIP SHA-256 | `47d81160594955183c9b2b32902f5b00b8472c80cca9231e9b707441419696fc` |
+| V3 specification SHA-256 | `90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c` |
+| V2.1 final ZIP SHA-256 | `526f5432044878fa94dc0376633249257a62c86ab497a87360bd854dcea097b8` |
+
+Located the two private originals by external digest. Each passed CRC,
+exact membership (21 entries including the checksum list), all 20 member
+hashes and the production reader with diagnostics ON and a final manifest.
+The v3 specification matched the offline plan. Both runs used the same
+development manifest, question order, corpus, A1/A2 assignments at 42,
+model and encoder pins, backend binary and library digests. Compared
+strict decisions by layout and question, then routes by site within each
+matched pair. Question and site indices start at zero, positions at one.
+
+### Paired outcomes
+
+| Strict endpoint | A2 v2.1 | A2 v3 | A1 v2.1 | A1 v3 |
+|---|---:|---:|---:|---:|
+| EM | 6/20 | 7/20 | 0/20 | 0/20 |
+| Mean F1 | 0.333 | 0.383 | 0 | 0 |
+| Complete | 13/20 | 15/20 | 15/20 | 16/20 |
+| Coverage | 7/20 | 9/20 | 0/20 | 0/20 |
+| Selective EM | 6/7 | 7/9 | undefined | undefined |
+| All empty | 5 | 5 | 7 | 7 |
+| Insufficient votes | 0 | 1 | 7 | 9 |
+| Conflict | 1 | 0 | 1 | 0 |
+| Incomplete | 7 | 5 | 5 | 4 |
+
+A2 retained all six correct decisions (Q2, Q9, Q10, Q14, Q17, Q19),
+gained Q4 and lost none. Both additional answers matter for interpretation.
+Q4 was correct and Q0 was wrong, so selective EM fell from 85.7% to 77.8%.
+Resampling the 20 paired question indices with replacement 5,000 times
+(seed 73021) gave descriptive 95% percentile EM ranges of 10–50% and
+15–55%, and a v3 minus v2.1 difference of +5 percentage points with a
+0–15 point interval. A1 had no gains or losses. Reusing this small cohort
+cannot identify a causal P0 effect, repeatability or generalization.
+
+| A2 questions | Strict v2.1 → v3 | Matched site observations |
+|---|---|---|
+| Q0 | Conflict → incorrect | Non-owner site 2 went from a conflicting wrong vote to empty. Sites 0 and 4 still agreed incorrectly on one page. |
+| Q4 | Incomplete → correct | Sites 1 and 2 moved from over-budget proposals to accepted local hits citing rank 2, one supporting page. |
+| Q8 | Incomplete → incomplete | Both rank-1 proposals lost local EM and cited span presence. Site 2 still failed H4 question overlap. Site 3 moved from that failure to a title block with permission zero. |
+| Q11 | Incomplete → incomplete | Site 2 moved from rank 1 to 3 and still failed value presence. Site 3 moved from an accepted rank 4 to a rejected rank 3. Both had local EM in both runs. |
+| Q15 | Empty → insufficient | Site 0 supplied a correct rank-1 vote. Site 1 and the other three clients abstained. |
+| Q16 | Incomplete → empty | Non-owner site 2 moved from over-budget to empty. Neither owner had a retained reference hit. |
+| Q6, Q7, Q12 | Incomplete in both | Two title blocks at Q6, two H4 question-overlap failures at Q7 and two budget failures at Q12 persisted. |
+| Q13 | Incorrect in both | Two wrong votes agreed on one page. |
+| Q1, Q3, Q5, Q18 | Empty in both | Q18 still lacked a reference hit through ten on both owners. |
+
+A1 had five route status changes. Q0 site 2 moved from budget to empty
+and Q4 site 1 from budget to a correct vote. Both decisions changed
+from incomplete to insufficient. Q7 site 2 moved from an accepted rank 1
+to H4 question overlap at rank 3, changing insufficient to incomplete.
+Q8 site 2 moved from H4 question overlap to a title block and remained
+incomplete. Q9 site 2 withdrew its conflicting vote, leaving one correct
+vote from site 3. The other 16 A1 decisions kept their categories.
+
+### Routing, citations and disclosure
+
+| Per 100 routes unless specified | A2 v2.1 | A2 v3 | A1 v2.1 | A1 v3 |
+|---|---:|---:|---:|---:|
+| Owner page Recall@5 | 40/40 | 40/40 | 20/20 | 20/20 |
+| Reference hit through ten / displayed | 36 / 36 | 36 / 36 | 18 / 17 | 18 / 17 |
+| Non-owner proposals | 2/60 | 0/60 | 2/80 | 0/80 |
+| Proposals / explicit abstentions | 30 / 70 | 29 / 71 | 15 / 85 | 13 / 87 |
+| Valid citations / proposals | 25/30 | 27/29 | 12/15 | 12/13 |
+| Invalid / unchecked citations | 0 / 75 | 0 / 73 | 0 / 88 | 0 / 88 |
+| Budget failures | 5 | 2 | 3 | 1 |
+| H4 question overlap / missing value | 4 / 1 | 3 / 2 | 1 / 0 | 1 / 0 |
+| Final title blocks / approved title replays | 2 / 4 | 3 / 4 | 1 / 2 | 2 / 2 |
+| Released votes | 18 | 19 | 10 | 9 |
+| Two-vote groups / singleton groups | 8 / 2 | 9 / 1 | 0 / 10 | 0 / 9 |
+
+All 200 matched routes retained owner availability, page rank, provided
+count, first reference rank and displayed visibility. Every owner page
+ranked first. All prefixes had five passages except A1 Q2 site 2 with
+four in each run. A1 Q11's first reference hit was sixth. A2 had seven
+status changes and six changes in reported citation rank including zero
+for unchecked. A1 had five and three respectively. No schema or transport
+failures occurred. Unchecked routes were explicit empties or early budget
+exits. Every checked citation resolved locally. Among A2 proposals
+that reached H4, missing-value rejections went from 1/23 to 2/24.
+All final guard blocks
+were `complete_source_overlap` against a title. Neither run reported a
+privacy violation or leak.
+
+Counted each anonymous group once within its question. All groups had
+one distinct supporting page. A2 v3 had seven correct pairs, two wrong
+pairs and one correct singleton. V2.1 had six correct pairs, two wrong
+pairs and two singletons, one correct. Each A1 run had seven correct
+singletons. The A2 non-owner diagnostic met its separate 6/60 ceiling.
+An ordinal cannot track a particular answer between runs.
+
+### Timing and accounting
+
+| Measured resource | A2 v2.1 | A2 v3 | A1 v2.1 | A1 v3 |
+|---|---:|---:|---:|---:|
+| Prompt tokens, total | 124,497 | 111,299 | 123,880 | 110,686 |
+| Completion tokens, total | 7,014 | 5,997 | 6,093 | 5,470 |
+| Generation seconds, total | 431.44 | 328.71 | 389.77 | 289.86 |
+| Mean seconds per route | 4.314 | 3.287 | 3.898 | 2.899 |
+| Median seconds per route | 3.443 | 2.780 | 3.409 | 2.743 |
+| Maximum seconds per route | 7.990 | 20.898 | 11.634 | 4.451 |
+
+Every prompt shrank by 124–142 tokens in A2 and 104–140 in A1.
+Generation was faster on 98/100 matched A2 and 100/100 A1 routes.
+The A2 v3 maximum occurred at Q6 site 0. Completion lengths and session
+conditions can also affect latency. All finishes were normal. Recorded
+GPU elapsed time was 1,784.92 → 1,763.27 seconds and peak VRAM was
+5,883 → 5,889 MiB. Runner elapsed time was 1,134.22 → 923.06 seconds.
+
+Each archive accounts for one session, 200 planned and recorded study
+calls (100 unique routes per layout), six preflight checks, zero outstanding
+reservations, zero uncertain calls or checks and zero unused calls.
+
+### Q11 evidence boundary
+
+Both v3 owners displayed five passages, resolved position 3, had local EM
+and permission, lacked normalized cited span presence and failed H4
+`value_missing`. The first normalized reference hit on the annotated
+page was fourth for each. The rank comes from locating the resolved handle
+in the displayed prefix. The scorer computes reference rank independently
+after coordination. A rank-4 match cannot establish semantic support.
+The archives omit model response text, passage text and local bindings.
+The [permutation checks](RESEARCH_LOG.md#p2-citation-choice-feasibility)
+found no indexing error. The reason for the historical choices remains
+unknown. Even a hypothetical additional correct and complete Q11 alone
+would leave 8/20 EM and 16/20 completion, below both thresholds.

@@ -1,13 +1,14 @@
 # Track A · candidate and freeze record
 
-**27 December 2026 · Track A baseline unfrozen.** The [v2.1 diagnostic pilot](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
-consumed the fifth Architecture B authorization and failed both primary
-criteria with 6/20 strict A2 EM and 13/20 completion. All earlier attempts
-remain closed. The [new authorization](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
-covers one fresh P0-only v3 development pilot with diagnostics ON. It is
-unused. No prior checkpoint or remaining budget carries over. A pass allows
-manual review only. Retry, resume, follow-up experiments, lock, promotion,
-freeze and formal evaluation remain unauthorized.
+**27 December 2026 · Track A baseline unfrozen.** The
+[completed v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) consumed
+the sixth Architecture B authorization. Strict A2 reached 7/20 EM and
+15/20 technical completion, below 9/20 and 19/20. The
+[v2.1 diagnostic result](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
+remains a separate failure at 6/20 and 13/20. All earlier attempts and
+budgets are closed. The [test-only P2 proposal](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
+grants no execution authority. Do not retry, resume, lock, promote,
+freeze or initiate formal evaluation.
 
 **26 December 2026 · Architectures A and B closed.** The first
 [paired Architecture B result](TRACK_A_RESULTS.md#final-architecture-b-closeout)

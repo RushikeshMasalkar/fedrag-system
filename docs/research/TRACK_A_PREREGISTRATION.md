@@ -1,9 +1,10 @@
 # Track A · single-hop protocol
 
-**27 December 2026 · [One v3 pilot authorized](#isolated-citation-proposal).**
-Execution is pending. The [v2.1 diagnostic pilot](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
-failed both primary thresholds. Its authorization and all earlier budgets
-are consumed. The Track A baseline remains unfrozen.
+**27 December 2026 · V3 authorization consumed.** The
+[verified P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) failed both
+primary thresholds. All previous authorizations are closed. The
+[P2-only proposal](#pending-p2-only-proposal) is pending review and
+confers no execution authority. The baseline remains unfrozen.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
@@ -616,26 +617,26 @@ change or experiment needs separate review and prospective approval.
 
 ### Isolated citation proposal
 
-**27 December 2026 · Explicitly authorized once, pending execution.**
-The authorization covers only `track-a.arch-b.v3` at runtime commit
+**27 December 2026 · Historical authorization consumed by the verified pilot.**
+The authorization covered only `track-a.arch-b.v3` at runtime commit
 `986fec5ab45d9b86365c25df5355cafac7ae75f9` with `passage-position.v1`.
 Use the [recorded source, specification and patch](RESEARCH_LOG.md#request-reproducibility)
-and the [v3 notebook procedure](NEXT_SESSION.md). Preserve v2.1 at
+and the v3 notebook pinned at that commit. Preserve v2.1 at
 `a9e25c9d7d852c62c981843a9702776426eea893` as the historical comparator.
 
 **Hypothesis.** Given identical ranked evidence, stable position labels
 eliminate random citation-string variation in model requests. They may
 improve reproducibility, citation selection and generation consistency.
-Shorter labels can also change how many whole passages fit. No live v3
-accuracy result exists. Repeated exposure to this development cohort
-precludes a generalization claim or causal attribution from one comparison.
+Shorter labels can also change how many whole passages fit. Repeated
+exposure to this development cohort precludes a generalization claim or
+causal attribution from one comparison.
 
 **Design and limits.** Use the same 20 Natural Questions development
 questions and 200 corpus pages, five logical clients, A1 and A2 with
 assignment seed 42, diagnostics ON throughout. Keep Qwen3-8B Q4_K_M,
 BGE-small, the pinned llama.cpp backend, retrieval, v4 prompt, answer
 limits, single-passage requirement, H4, privacy rules and strict aggregation
-unchanged. Only P0 is authorized. Use one fresh T4 allocation capped at
+unchanged. Only P0 was authorized. Use one fresh T4 allocation capped at
 3,600 seconds including setup, at most 200 study calls and six preflight
 calls. Stop at the first paired result, any cap, interruption or control
 failure. No checkpoint reuse, retry, resume, repair calls, subsequent
@@ -681,3 +682,29 @@ fixed control in isolation before any future amendment.
   Changing assessment order would require a separate contract review.
   Evaluate empty responses alongside unsupported proposals and conflicts.
   Never treat displayed reference presence alone as an answerability label.
+
+### Pending P2-only proposal
+
+**Offline feasibility only. No execution approval.** The fixed comparator
+is the measured [v3 P0 runtime and receipt](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
+at `986fec5ab45d9b86365c25df5355cafac7ae75f9`. The hypothesis is that
+rechecking the citation label against the selected passage may reduce
+missing-value citations. The test prototype replaces only the sentence
+“Cite only the passage that contains the complete answer.” with
+
+> Choose one passage, copy its full literal answer, and recheck the citation label against that same passage before emitting the claim.
+
+Keep the remaining prompt, support flags, output order, v3 labels,
+prefix fitting, generation settings, single call, validation, privacy,
+H4 and voting unchanged. Exclude P1 and P3. No reference input, repair,
+citation substitution or conversion of failed claims into abstentions.
+
+Any future review should use the [paired endpoints](#prespecified-v3-comparison-with-v21)
+with v3 as control. Compare `value_missing` counts and rates among H4-checked
+proposals, normalized span absence, checked and unchecked citations,
+abstentions, coverage, completion and retained correct answers. Separate
+prefix or reference-visibility changes from equal-prefix observations.
+A rank difference alone is not a citation error. Keep the original
+thresholds and all failure categories. The repeated cohort and two v3
+missing-value routes on one question limit interpretation. No new
+candidate runtime, notebook or budget has been approved.
