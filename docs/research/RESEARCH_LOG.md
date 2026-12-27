@@ -852,3 +852,22 @@ and `python scripts/track_a.py plan --arch-b` (pins above, zero evaluation
 calls). `git diff --check` passed. Both historical final ZIPs passed the
 updated production reader. All past approvals are consumed. The Track A
 baseline remains unfrozen.
+
+### 2026-12-27 · Isolated v3 authorization
+
+The user explicitly authorized [one P0-only pilot](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
+at `986fec5ab45d9b86365c25df5355cafac7ae75f9` with the v3 pins above.
+No execution occurred at this documentation checkpoint. The v2.1
+`DEVELOPMENT_FAIL` remains the latest measured result. The [comparison
+plan](TRACK_A_PREREGISTRATION.md#prespecified-v3-comparison-with-v21)
+preserves its original denominators and separates decisions from local
+rejections, evidence visibility, agreement and resource use.
+
+The offline `plan --arch-b` matched the authorized runtime, adapter,
+source and specification. The decoded notebook patch matched its digest
+and applied to the pinned base with all 125 fingerprint inputs identical.
+Six targeted CLI, notebook and request tests passed. The model, encoder,
+dataset and llama.cpp pins are unchanged. For all five prefix lengths the
+schema change is confined to the citation string item. Live T4 admission
+remains pending. All seven repository switches remain false. No runtime,
+notebook, thresholds or data changed.

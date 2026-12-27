@@ -1,9 +1,9 @@
 # Track A · single-hop protocol
 
-**27 December 2026 · Diagnostic authorization consumed.** The
-[completed pilot](TRACK_A_RESULTS.md#diagnostic-pilot-closeout) failed both
-primary thresholds. The [v3 proposal](#isolated-citation-proposal) has no
-authorization. All past decisions and budgets stand.
+**27 December 2026 · [One v3 pilot authorized](#isolated-citation-proposal).**
+Execution is pending. The [v2.1 diagnostic pilot](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
+failed both primary thresholds. Its authorization and all earlier budgets
+are consumed. The Track A baseline remains unfrozen.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
@@ -616,25 +616,52 @@ change or experiment needs separate review and prospective approval.
 
 ### Isolated citation proposal
 
-**Offline engineering only · no execution approved.** Preserve v2.1 at
-`a9e25c9d7d852c62c981843a9702776426eea893` and its decision. The sole
-proposed next candidate is [v3](RESEARCH_LOG.md#request-reproducibility)
-with P0, `passage-position.v1`. Keep the system prompt, single-passage
-rule, v4 structure, retrieval, context limit, answer checks, release
-policy and coordinator fixed. Use the labels in both fitting and decoding.
-Shorter labels may admit another whole passage. Record provided count,
-visibility, reported usage and citation ranks alongside all primary outcomes.
+**27 December 2026 · Explicitly authorized once, pending execution.**
+The authorization covers only `track-a.arch-b.v3` at runtime commit
+`986fec5ab45d9b86365c25df5355cafac7ae75f9` with `passage-position.v1`.
+Use the [recorded source, specification and patch](RESEARCH_LOG.md#request-reproducibility)
+and the [v3 notebook procedure](NEXT_SESSION.md). Preserve v2.1 at
+`a9e25c9d7d852c62c981843a9702776426eea893` as the historical comparator.
 
-One complete new development observation would need separate authorization
-for 200 study calls and six checks on one fresh T4, at most 3,600 seconds
-including setup, five clients, 20 questions, 200 pages, both layouts at
-seed 42, diagnostics ON. No historic checkpoints, retries, unused balances,
-repair calls or automatic follow-up. Apply the same 9/20 strict EM and
-19/20 completion minima, integrity, accounting, privacy, separation and
-stop rules as the closed diagnostic amendment. Report non-owner proposals
-against 6/60 separately. A pass would allow manual review only. A comparison
-against the existing v2.1 receipt would be descriptive. A concurrent control
-or independent replication would require another separately approved budget.
+**Hypothesis.** Given identical ranked evidence, stable position labels
+eliminate random citation-string variation in model requests. They may
+improve reproducibility, citation selection and generation consistency.
+Shorter labels can also change how many whole passages fit. No live v3
+accuracy result exists. Repeated exposure to this development cohort
+precludes a generalization claim or causal attribution from one comparison.
+
+**Design and limits.** Use the same 20 Natural Questions development
+questions and 200 corpus pages, five logical clients, A1 and A2 with
+assignment seed 42, diagnostics ON throughout. Keep Qwen3-8B Q4_K_M,
+BGE-small, the pinned llama.cpp backend, retrieval, v4 prompt, answer
+limits, single-passage requirement, H4, privacy rules and strict aggregation
+unchanged. Only P0 is authorized. Use one fresh T4 allocation capped at
+3,600 seconds including setup, at most 200 study calls and six preflight
+calls. Stop at the first paired result, any cap, interruption or control
+failure. No checkpoint reuse, retry, resume, repair calls, subsequent
+experiment, baseline freeze, lock or formal evaluation is authorized.
+
+**Decision.** Require strict A2 EM ≥9/20 and technical completion ≥19/20,
+a verified final receipt, full accounting, zero uncertain calls or checks,
+zero privacy violations or leaks and all existing integrity, separation
+and budget checks. Report the non-owner proposal target of ≤6/60 separately.
+A pass permits manual review only. Keep incomplete receipts private and
+report their reservations without imputing outcomes.
+
+#### Prespecified v3 comparison with v2.1
+
+Verify both archives separately under their original identities. Match
+layout, seed and question index, adding site for route comparisons. Report
+A2 strict first and A1 separately. Treat missing telemetry as unknown.
+Keep all raw content, bindings and receipts private.
+
+| Level | Record for each run and compare |
+|---|---|
+| Decisions | Strict EM, technical completion and coverage over 20, selective EM over answers. Tabulate transitions among correct, incorrect, empty, conflict, insufficient and incomplete. Count correct answers retained, lost and gained. |
+| Local outcomes | Count explicit abstentions, budget failures, H4 rejections by recorded predicate and privacy rejections by guard reason. Separate schema failures and unchecked citations from valid and invalid citations. Report citation validity among proposals and non-owner proposals over non-owner routes. |
+| Evidence | Compare matched prompt token counts, provided passage counts, first reference-bearing chunk rank, displayed reference visibility and cited rank. Distinguish page recall from value presence. |
+| Agreement | Compare vote-group sizes, conflicts, supporting clients and distinct supporting pages. Group ordinals are local to each question and cannot identify equal answers across runs. |
+| Resources | Compare generation latency per route, allocated GPU elapsed time and peak VRAM. Reconcile planned, recorded, reserved or uncertain and unused study calls, preflight checks and their uncertainty against the caps. |
 
 The following hypotheses are excluded from v3. Review each against a
 fixed control in isolation before any future amendment.

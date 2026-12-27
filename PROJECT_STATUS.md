@@ -8,15 +8,14 @@ retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.
 **Latest development result** · The [Architecture B v2.1 diagnostic pilot](docs/research/TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
 returned `DEVELOPMENT_FAIL`. Strict A2 reached 6/20 exact matches and
 13/20 technical completion against minima of 9/20 and 19/20. The separate
-v1 result remains 7/20 and 14/20. All execution approvals are consumed.
-The [Track A baseline](docs/research/TRACK_A_FREEZE.md) remains unfrozen.
-Formal evaluation is blocked.
+v1 result remains 7/20 and 14/20. The [Track A baseline](docs/research/TRACK_A_FREEZE.md)
+remains unfrozen. Formal evaluation is blocked.
 
-The [v3 candidate](docs/research/RESEARCH_LOG.md#request-reproducibility)
-uses request-local passage labels. Independent synthetic builds produced
-identical model requests. Live effects are unknown. The [prospective
-notebook](notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb) is unapproved
-with all seven switches off.
+[One fresh v3 development pilot](docs/research/TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
+is authorized for P0 alone with diagnostics ON. Execution is pending.
+Stable passage labels eliminated random citation variation in synthetic
+requests. Live accuracy is unknown. All seven [v3 notebook](notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb)
+approvals default to false. See the [execution order](docs/research/NEXT_SESSION.md).
 
 ## Historical implementation audit
 

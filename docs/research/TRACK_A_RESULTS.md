@@ -5,7 +5,15 @@
 **27 December 2026 · [Diagnostic pilot DEVELOPMENT_FAIL](#diagnostic-pilot-closeout).**
 The [first paired Architecture B result](#final-architecture-b-closeout)
 and the separate diagnostic result both missed the two primary thresholds.
-All execution budgets are consumed. The Track A baseline remains unfrozen.
+The Track A baseline remains unfrozen. The latest A2 strict result is
+6/20 EM, 13/20 completion, 7/20 coverage and 40/40 owner Recall@5.
+
+**v3 is authorized once and has no live result.** The
+[prospective comparison](TRACK_A_PREREGISTRATION.md#prespecified-v3-comparison-with-v21)
+tests stable citation labels on the same repeatedly exposed cohort.
+Preserve the completed and interrupted attempts separately. Neither
+synthetic request equality nor this development comparison establishes
+generalization.
 
 ## Why restrict the task to short factual answers?
 

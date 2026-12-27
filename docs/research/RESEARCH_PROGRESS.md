@@ -192,5 +192,14 @@ The [v2.1 closeout](TRACK_A_RESULTS.md#diagnostic-pilot-closeout) consumed
 the fifth authorization. Strict A2 EM was 6/20 and completion 13/20.
 The first result remains 7/20 and 14/20. The [v3 experiment](RESEARCH_LOG.md#request-reproducibility)
 removed random request variation on matched synthetic stores. Its effect
-on live outputs is unknown. The baseline remains unfrozen and no further
-experiment is authorized.
+on live outputs is unknown. At that checkpoint the baseline remained
+unfrozen and no further experiment had been authorized.
+
+### 2026-12-27 · One isolated v3 pilot authorized
+
+The [new authorization](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
+covers one fresh development run of `passage-position.v1` with diagnostics
+ON. It remains unused. The v2.1 failure stands. The hypothesis concerns
+request reproducibility, citation choice and generation consistency.
+Live effects remain unknown and the reused cohort cannot establish
+generalization. The baseline remains unfrozen.

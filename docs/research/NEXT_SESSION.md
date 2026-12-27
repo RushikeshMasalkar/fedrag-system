@@ -1,25 +1,39 @@
 # Track A · Architecture B attempt disposition
 
-**27 December 2026 · Stop after the verified diagnostic failure.**
-[Architecture B v2.1](TRACK_A_RESULTS.md#diagnostic-pilot-closeout) scored
-6/20 strict A2 EM and 13/20 completion. Keep both private final receipts
-separate. All five Architecture B authorizations and the earlier three
-development runs are closed. No retry, resume, model calls, lock, formal
-evaluation or freeze is authorized.
+**27 December 2026 · One fresh [P0-only v3 pilot](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
+is authorized and pending.** All earlier attempts remain closed, including
+the [v2.1 diagnostic failure](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
+at 6/20 strict A2 EM and 13/20 completion. Keep the private receipts separate.
 
-### Offline work preserved
+### Authorized notebook and order
 
-Review the [v3 identity and synthetic evidence](RESEARCH_LOG.md#request-reproducibility)
+Use only a private copy of
+[`FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb`](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb)
+from runtime `986fec5ab45d9b86365c25df5355cafac7ae75f9`. Its draft
+notice predates this one-time authorization. Keep all seven repository
+defaults false. Compare the [pins](RESEARCH_LOG.md#request-reproducibility)
 with `bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b`.
-The unchanged v2.1 notebook and runtime remain available at `a9e25c9`,
-v1 at `bd149bf`. Do not reuse earlier checkpoints. Leave all switches off
-in the [v3 notebook](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb).
+The same CLI flag resolves to different plans on older commits.
 
-The only proposed next comparison is [P0 alone](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal).
-It requires a fresh decision and separate funding for one full paired
-development pilot. Hold P1–P3 for independent review. The [local
-adjudication proposal](LIMITATIONS.md#minimal-local-adjudication-proposal)
-requires a separate private review surface and authorization.
+1. Read Cell 1. Use a fresh private T4 session with Internet for setup.
+   Start the 3,600-second clock at GPU allocation. Import no checkpoints.
+2. In Cell 2 enter elapsed allocation time in `ALLOCATION_SECONDS_BEFORE_CELL_2`.
+   Set `APPROVE_ADDITIONAL_BUDGET=True` and `APPROVE_DIAGNOSTICS=True`.
+   Run the cell and keep diagnostics ON through verification.
+3. Run Cell 3 for hardware and storage checks.
+4. Set `ALLOW_SETUP=True` in Cell 4 and run it. Verify the pinned base,
+   patch and offline plan for `track-a.arch-b.v3` and `passage-position.v1`.
+5. In Cell 5 set `APPROVE_DEVELOPMENT=True`, `APPROVE_PUBLIC_DATA=True`
+   and `APPROVE_PINNED_MODELS=True` before running acquisition.
+6. Run Cell 6 for pinned backend admission.
+7. Only after successful admission set `RUN_DEVELOPMENT=True` in Cell 7
+   and run once. The limits are six preflight calls and 200 study calls.
+8. Use Cell 8 to verify and privately save `FedRAG_Track_A_Arch_B_results.zip`
+   with its external SHA-256. End the allocation within the time cap.
+
+On failure or interruption stop. Use Cell 8 only if a saved ZIP exists.
+Preserve any partial receipt without retry or resume. No P1–P3 changes,
+formal evaluation, freeze or subsequent experiment are authorized.
 
 ### Historical closeout
 
