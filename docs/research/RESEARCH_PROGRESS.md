@@ -211,3 +211,11 @@ a wrong answer. EM was 7/20 and completion 15/20, both below threshold.
 The [P2 test prototype](RESEARCH_LOG.md#p2-citation-choice-feasibility)
 preserves the measured control. It tests wiring and packing only.
 No new execution is authorized and the baseline remains unfrozen.
+
+### 2026-12-27 · P2 candidate pending review
+
+The [v4 amendment](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
+changes one citation sentence against measured v3. The [offline checks](RESEARCH_LOG.md#v4-citation-choice-validation)
+matched all 60 synthetic prefix counts and found identical decisions
+with fixed responses. No v4 result or authorization exists. The baseline
+remains unfrozen.

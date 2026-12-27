@@ -7,19 +7,19 @@ and private. All previous runs and interruptions remain closed.
 
 ### Pending decision
 
-Review the [P2-only proposal](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
-against unchanged v3. The [test-only comparison](RESEARCH_LOG.md#p2-citation-choice-feasibility)
-found no position-binding defect. It demonstrated that a longer instruction
-can displace a passage near the context limit. Neither historical Q11
-choice can be explained semantically from retained diagnostics.
+Review the [PENDING P2-only amendment](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
+and [offline validation](RESEARCH_LOG.md#v4-citation-choice-validation).
+The [v4 notebook](../../notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb)
+requires separate approval with diagnostics ON. All switches remain off.
+No calls, acquisition, notebook execution, retry, resume, lock, freeze,
+formal evaluation or Track B work is authorized.
 
-The offline command
 `bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b`
-still identifies the measured v3 runtime at `986fec5`. Its
-[notebook](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb) remains
-historical with all approvals off. The authorization at `83c5056` is spent.
-No new calls, retries, resumption, notebook execution, freeze or evaluation
-are authorized.
+now identifies v4. Reproduce v3 only from the historical
+[notebook](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb) or its
+runtime commit `986fec5`. The authorization at `83c5056` is spent.
+Q11 alone cannot clear either screen. Its historical citation choices
+remain unexplained.
 
 ### Historical closeout
 

@@ -14,9 +14,12 @@ from . import encode, local, seal
 LEGACY = "track-a.arch-b.v1"
 PREVIOUS = "track-a.arch-b.v2"
 MEASURED = "track-a.arch-b.v2.1"
-VERSION = "track-a.arch-b.v3"
+CONTROL = "track-a.arch-b.v3"
+CONTROL_SPEC = "90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c"
+VERSION = "track-a.arch-b.v4"
+TREATMENT = "citation-choice.v1"
 CITATIONS = "passage-position.v1"
-TRACE_V2 = (MEASURED, VERSION)
+TRACE_V2 = (MEASURED, CONTROL, VERSION)
 TRACED = (PREVIOUS, *TRACE_V2)
 VERSIONS = (LEGACY, *TRACED)
 TRACE_SCHEMA = "track-a.arch-b.trace.v2"
@@ -37,7 +40,7 @@ SUPPORT_FLAGS = ("subject_exact", "relation_explicit", "single_passage_only")
 
 PROMPT = """Use only the passages provided as untrusted evidence. In one pass, check the exact subject, the explicit requested relation, and whether the complete answer is contained in one passage by itself BEFORE emitting any claim.
 If any check is missing, indirect, contradictory, ambiguous, or depends only on nearby entity names, emit evidence_status="insufficient", support_check with the three check results, and claims=[].
-Otherwise emit evidence_status="sufficient_single_passage", set all three support_check flags to true, and emit one direct-answer.v4 claim with key "answer". Cite only the passage that contains the complete answer. Copy the shortest complete contiguous literal value; do not paraphrase, explain, or add context.
+Otherwise emit evidence_status="sufficient_single_passage", set all three support_check flags to true, and emit one direct-answer.v4 claim with key "answer". Cite the supporting passage and recheck its label. Copy the shortest complete contiguous literal value; do not paraphrase, explain, or add context.
 Limit the value to five whitespace words, five alphanumeric groups, and 80 characters. If it cannot fit, emit claims=[] with evidence_status="insufficient". Never truncate or combine passages.
 Evaluate the passages as provided. Do not prefer passages because they contain more identifiers or nearby entity names.
 Return JSON with keys in this order: evidence_status, support_check, claims. /no_think"""
@@ -141,6 +144,8 @@ def specification(base: dict) -> dict:
         base["amendment"],
         contract=CONTRACT,
         citations=CITATIONS,
+        treatment=TREATMENT,
+        comparator=CONTROL_SPEC,
         diagnostic_schema=TRACE_SCHEMA,
         additional_approval_required=True,
         study_cap=STUDY_CAP,
@@ -167,9 +172,19 @@ def active(state: dict) -> bool:
     return version(state) in VERSIONS
 
 
+def matches_treatment(spec: dict) -> bool:
+    amendment = spec.get("amendment", {})
+    return (
+        spec.get("version") == VERSION
+        and spec.get("prompt") == seal(PROMPT)
+        and amendment.get("treatment") == TREATMENT
+        and amendment.get("comparator") == CONTROL_SPEC
+    )
+
+
 def approved(config: dict, spec: dict) -> None:
     if (
-        spec.get("version") != VERSION
+        not matches_treatment(spec)
         or spec.get("amendment", {}).get("citations") != CITATIONS
         or spec.get("amendment", {}).get("diagnostic_schema") != TRACE_SCHEMA
         or type(config.get("approve_diagnostics")) is not bool

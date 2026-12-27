@@ -38,9 +38,17 @@ def diagnostic_metadata(state):
         return {}
     candidate = state["candidate"]
     mode = candidate.get("diagnostics")
-    amendment = candidate["spec"].get("amendment", {})
-    if arch.version(state) == arch.VERSION and amendment.get("citations") != arch.CITATIONS:
+    spec = candidate["spec"]
+    amendment = spec.get("amendment", {})
+    if (
+        spec["version"] in (arch.CONTROL, arch.VERSION)
+        and amendment.get("citations") != arch.CITATIONS
+    ):
         raise ValueError("invalid citation adapter")
+    if spec["version"] == arch.VERSION and not arch.matches_treatment(spec):
+        raise ValueError("invalid citation treatment")
+    if spec["version"] == arch.CONTROL and {"treatment", "comparator"} & amendment.keys():
+        raise ValueError("unexpected citation treatment")
     schema = amendment.get("diagnostic_schema")
     if type(mode) is not bool or schema != arch.TRACE_SCHEMA:
         raise ValueError("invalid diagnostics mode or schema")

@@ -685,26 +685,66 @@ fixed control in isolation before any future amendment.
 
 ### Pending P2-only proposal
 
-**Offline feasibility only. No execution approval.** The fixed comparator
-is the measured [v3 P0 runtime and receipt](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
-at `986fec5ab45d9b86365c25df5355cafac7ae75f9`. The hypothesis is that
-rechecking the citation label against the selected passage may reduce
-missing-value citations. The test prototype replaces only the sentence
-“Cite only the passage that contains the complete answer.” with
+**PENDING · 27 December 2026 · No execution approval.** Compare
+`track-a.arch-b.v4` (`citation-choice.v1`) only with the measured
+[v3 P0 runtime and receipt](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
+at `986fec5ab45d9b86365c25df5355cafac7ae75f9`. The v4 amendment pins
+the comparator specification to
+`90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c`.
+See the [candidate fingerprints](RESEARCH_LOG.md#v4-citation-choice-validation)
+and [inert notebook](../../notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb).
 
-> Choose one passage, copy its full literal answer, and recheck the citation label against that same passage before emitting the claim.
+**Hypothesis.** Asking for a label recheck on the selected supporting
+passage may reduce citations missing the proposed value. Replace one
+system sentence.
 
-Keep the remaining prompt, support flags, output order, v3 labels,
-prefix fitting, generation settings, single call, validation, privacy,
-H4 and voting unchanged. Exclude P1 and P3. No reference input, repair,
-citation substitution or conversion of failed claims into abstentions.
+| Version | Exact sentence |
+|---|---|
+| v3 P0 | Cite only the passage that contains the complete answer. |
+| v4 P2 | Cite the supporting passage and recheck its label. |
 
-Any future review should use the [paired endpoints](#prespecified-v3-comparison-with-v21)
-with v3 as control. Compare `value_missing` counts and rates among H4-checked
-proposals, normalized span absence, checked and unchecked citations,
-abstentions, coverage, completion and retained correct answers. Separate
-prefix or reference-visibility changes from equal-prefix observations.
-A rank difference alone is not a citation error. Keep the original
-thresholds and all failure categories. The repeated cohort and two v3
-missing-value routes on one question limit interpretation. No new
-candidate runtime, notebook or budget has been approved.
+The [earlier test prototype](RESEARCH_LOG.md#p2-citation-choice-feasibility)
+used “Choose one passage, copy its full literal answer, and recheck the
+citation label against that same passage before emitting the claim.”
+Its “full” wording risked changing answer length and the longer request
+displaced evidence in a boundary test. V4 retains the original requirement
+to copy the shortest complete contiguous literal value. Keep all other
+prompt bytes, including exact subject, explicit relation, complete answer
+in a single passage, abstention, no paraphrase or explanation, limits and
+output order. P1 answer limits and P3 answerability remain independent
+future hypotheses.
+
+Retain `passage-position.v1`, local ownership and random internal handles,
+retrieval, ranking, fitting, generation, pinned data and models, schema,
+privacy, H4, provenance, voting, reservations and interruption handling.
+No citation substitution, repair, extra call, reference input, truncation,
+fallback or conversion of a rejection to an abstention.
+
+**Proposed scope only.** One fresh Kaggle T4 allocation, at most 3,600
+seconds including setup. Use the same 20 development questions, 200 pages,
+five clients, A1 and A2, seed 42, diagnostics ON. Cap study calls at 200
+and preflight calls at six. Stop on the first paired result, interruption,
+control failure or cap. Preserve verified partial and final receipts
+privately. No historical reuse as input, retry or resumption.
+
+**Primary decision.** Require strict A2 unconditional EM ≥9/20 and
+technical completion ≥19/20. Retain the verified final receipt, full
+accounting, zero uncertain calls or checks, integrity, separation, budget
+and zero privacy violations or leaks requirements. Report non-owner
+proposals against ≤6/60 separately. A pass permits manual review only.
+V3 reached 7/20 and 15/20. Recovering Q11 alone would give at most 8/20
+and 16/20 with everything else fixed.
+
+**Secondary diagnostics.** Use the [paired endpoints](#prespecified-v3-comparison-with-v21)
+with v3 as the fixed control. Match by layout, seed, question and site,
+reporting A1 separately. Compare counts of `value_missing` per 100 routes
+and rates among H4-checked proposals, normalized span presence, citation
+validity versus unchecked, cited and reference ranks, visibility, prompt
+tokens and fitted evidence. Separate changed prefixes or visibility from
+matched observations. Equal counts alone cannot prove identical contents.
+Compare all H4 predicates, privacy rejections, budget violations, explicit
+abstentions, wrong-answer agreement and distinct pages, coverage and
+selective EM. Tabulate per-question transitions and correct answers
+retained, lost and gained. Keep missing telemetry unknown. Rank differences
+alone cannot establish support. The repeated cohort and two v3 missing-value
+routes on one question limit interpretation.

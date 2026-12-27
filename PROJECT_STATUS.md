@@ -13,8 +13,10 @@ authorizations are consumed. The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 
 The [P2 citation-choice proposal](docs/research/TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
-is test-only. Mocked responses cannot establish prediction gains.
-No new pilot is authorized.
+is pending human review as `track-a.arch-b.v4`. Its separate
+[development notebook](notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb)
+has all approvals off. Offline comparisons found no packing change in
+the tested fixtures. Model behavior remains unmeasured. No pilot is authorized.
 
 ## Historical implementation audit
 

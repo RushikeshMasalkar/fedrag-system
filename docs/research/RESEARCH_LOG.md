@@ -928,3 +928,91 @@ switches. The production reader reverified the final v2.1 and v3 archives
 and separately read the Original, Corrected, Candidate B and Architecture
 B v1 receipts under their existing identities. No interrupted receipt
 was resumed. `git diff --check` passed. The P2 proposal is pending review.
+
+### V4 citation choice validation
+
+27 December 2026 · [PENDING amendment](TRACK_A_PREREGISTRATION.md#pending-p2-only-proposal)
+and [prospective notebook](../../notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb).
+The measured v3 runtime, notebook and six closed authorizations remain
+historical. No execution or new budget was granted.
+
+| Identity | Pin |
+|---|---|
+| Comparator | `track-a.arch-b.v3` at `986fec5ab45d9b86365c25df5355cafac7ae75f9` |
+| V3 source | `fceb08bb4f04eabaf0f33228bd5a5641ce573554722fd417cc50cf1297a8b919` |
+| V3 specification | `90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c` |
+| Candidate | `track-a.arch-b.v4` with `citation-choice.v1` |
+| V4 source | `429cd869df14b8b294439250373e0a9b8a2f91ae4a12a0792f505a904aecb5ba` |
+| V4 specification | `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c` |
+| Unchanged protocol | `aecc593c6b4809434f52554514d893666d93a4f5d923c7491b40a542e801e1f6` |
+| Notebook base | `f01dfd4304804ea5d6ff848e7aff742c9ab144ab` |
+| Decoded v4 patch | `8e3319c501fc4a2c67fb1f92085f01fbd6a0f4118be846393da59b661e3559db` |
+
+**Isolation.** The offline plans differ in version, source digest, prompt
+digest and amendment. The amendment adds only treatment and comparator.
+The diagnostic schema, all five positional enums, data, models, retrieval,
+fitting, decoding, validation and decision rules remain fixed. The v4
+notebook requires explicit diagnostics approval before setup. All seven
+switches default off. The runner still supports OFF for equivalence tests.
+
+**Headroom.** The v3 ZIP passed CRC, exact member and hash checks and
+production verification with diagnostics ON. Its pinned context of 2,048
+less 256 reserved for completion and 32 safety tokens gives 1,760. Maximum
+estimated and recorded prompt sizes were 1,593, leaving 167 tokens.
+Of 200 routes, 199 provided five passages. A1 Q2 site 2 provided four.
+The final prefix count cannot recover the discarded request's length.
+
+**Token probe.** Verified local Qwen3-8B Q4_K_M SHA-256
+`a7676d257b10f3ce23aedba45e64ba61a5aa295f0009d87c5627f6c026a8f35f`.
+Used its vocabulary, merges, special tokens and chat template with the
+offline Qwen2 tokenizer and generation prompt. Rendered the JSON evidence
+from the [synthetic fixtures](../../tests/test_track_a_citation_choice.py)
+for prefix lengths one through five. V4 is six UTF-8 bytes shorter.
+All 12 sets matched v3 at every length. Five sets put the sole supporting
+passage at each position among repeated misleading passages.
+
+| Fixture | Tokens with five passages, both versions | Fitted count | Fitted tokens |
+|---|---:|---:|---:|
+| Ordinary | 371 | 5 | 371 |
+| Unicode and punctuation | 666 | 5 | 666 |
+| Repeated | 380 | 5 | 380 |
+| Sole support at P1 through P5 | 376 | 5 | 376 |
+| Earlier prototype boundary | 1,751 | 5 | 1,751 |
+| At limit | 1,760 | 5 | 1,760 |
+| One over | 1,761 | 4 | 1,445 |
+| Long | 2,871 | 2 | 1,294 |
+
+The longer prototype still drops P5 at its boundary. Historical requests
+are unavailable. Backend tokenization and evidence parity on real inputs
+remain unverified. Compare any packing changes separately.
+
+**Mocked pilots.** Ran the deterministic mixed pilot fixture from separate
+v3 and v4 source snapshots with diagnostics OFF and ON for each. Each used
+20 synthetic questions, 200 pages, five clients, both layouts, seed 42,
+six simulated checks and 200 unique routes. With the one system sentence
+normalized, all 200 template, tokenization and completion requests matched
+per comparison, including schema and sampling. Ranked and packed evidence,
+bindings, proposals, local checks, 68 H4 evaluations, packets, all 40
+question decisions, scores and corresponding diagnostics agreed. Excluded
+wall time and version-specific identities. All four final receipts verified
+with zero uncertain calls. Interruption tests retained ten recorded calls,
+five reserved and uncertain, 185 unused and six checks. Scripted outcomes
+cannot estimate a model effect.
+
+**Reconstruction.** Reproduced the historical patch, then generated the
+v4 unified diff against the same base. Applied the decoded 29-file patch
+to a fresh base export, compared all 125 fingerprint inputs byte for byte
+and reran the offline plan. Source, protocol and specification matched.
+All seven code cells compiled. The notebook contains no saved outputs or
+attachments. Approval order, sanitized errors and private partial and
+final receipt handling were checked offline. No notebook session ran.
+
+**Regression record.** The offline frozen runner passed 129 focused tests,
+613 full-suite tests with three dependency deprecations, Ruff, mypy across
+115 files and all three plan variants. Six report tests initially failed
+in a bare file export because they require Git HEAD. A separate Git checkout
+of the staged files passed 612 tests and skipped only the private receipt
+recount, which passed in the main worktree. The production reader verified
+Original, Corrected, Candidate B and Architecture B v1, v2.1 and v3
+separately. Corrected remains at 0/20 EM and 2/20 complete. Both whitespace
+checks passed.

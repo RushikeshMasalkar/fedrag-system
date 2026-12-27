@@ -1,4 +1,4 @@
-"""Synthetic citation choices through the v3 request, local checks and scorer."""
+"""Synthetic citation choices through v3 and v4 requests, local checks and scorer."""
 
 import json
 from contextlib import ExitStack
@@ -72,7 +72,12 @@ def request(site, output, index=0, *, capacity=5, lengths=None):
             json=dict(
                 model="qwen3-8b",
                 choices=[
-                    dict(finish_reason="stop", message=dict(content=json.dumps(output)))
+                    dict(
+                        finish_reason="stop",
+                        message=dict(
+                            content=output if isinstance(output, str) else json.dumps(output)
+                        ),
+                    )
                 ],
             ),
         )
@@ -127,7 +132,7 @@ def score(roster, outputs):
         (2, 4, 0, 1, 3),
     ],
 )
-def test_control_position_binding(sites, order):
+def test_v4_position_binding(sites, order):
     site = sites(0)
     original = site.ranks[0]
     site.ranks[0] = [original[i] for i in order]
@@ -146,7 +151,7 @@ def test_control_position_binding(sites, order):
 
 
 @pytest.mark.parametrize("capacity", [1, 2, 3, 4])
-def test_control_discards_tail_labels(sites, capacity):
+def test_v4_discards_tail_labels(sites, capacity):
     site = sites(0)
     last, _ = request(site, claim(f"P{capacity}"), capacity=capacity)
     assert last.trace["cited_rank"] == capacity
@@ -155,14 +160,13 @@ def test_control_discards_tail_labels(sites, capacity):
     assert not outside.wire and not outside.stats["explicit_empty"]
 
 
-# Test-only P2 intervention. Preserve every other byte of the v3 prompt.
-CONTROL = arch_b.PROMPT
 CITATION = "Cite only the passage that contains the complete answer."
-RECHECK = (
+RECHECK = "Cite the supporting passage and recheck its label."
+CONTROL = arch_b.PROMPT.replace(RECHECK, CITATION, 1)
+PROTOTYPE = (
     "Choose one passage, copy its full literal answer, and recheck the citation "
     "label against that same passage before emitting the claim."
 )
-P2 = CONTROL.replace(CITATION, RECHECK, 1)
 EMPTY = dict(
     evidence_status="insufficient",
     support_check=dict.fromkeys(arch_b.SUPPORT_FLAGS, False),
@@ -170,17 +174,27 @@ EMPTY = dict(
 )
 
 
-def paired_request(monkeypatch, site, output, index=0):
-    assert arch_b.PROMPT == CONTROL and CONTROL.count(CITATION) == 1
-    assert P2.replace(RECHECK, CITATION) == CONTROL
-    control, first = request(site, output, index)
+def test_only_citation_sentence_changes():
+    # Seal of the measured v3 system prompt, independent of current source hashes.
+    assert arch_b.seal(CONTROL) == (
+        "b50455462c5e83aa0cb65d1fe2c4681ef19758f8b99378fefcf66d3471833288"
+    )
+    assert CONTROL.count(CITATION) == 1
+    assert CONTROL.replace(CITATION, RECHECK) == arch_b.PROMPT
+    assert arch_b.seal([arch_b.model_schema(n) for n in range(1, 6)]) == (
+        "4ba6057ae6257d2357a0dd256daab811e2d8946a0f6841f61a71bb86d61f3f31"
+    )
+
+
+def paired_request(monkeypatch, site, output, index=0, **fit):
     with monkeypatch.context() as patch:
-        patch.setattr(arch_b, "PROMPT", P2)
-        trial, second = request(site, output, index)
-    assert arch_b.PROMPT == CONTROL
+        patch.setattr(arch_b, "PROMPT", CONTROL)
+        control, first = request(site, output, index, **fit)
+    trial, second = request(site, output, index, **fit)
     assert first["messages"][0] == dict(role="system", content=CONTROL)
-    assert second["messages"][0] == dict(role="system", content=P2)
-    assert len(json.dumps(second).encode()) - len(json.dumps(first).encode()) == 77
+    assert second["messages"][0] == dict(role="system", content=arch_b.PROMPT)
+    assert len(json.dumps(second).encode()) - len(json.dumps(first).encode()) == -6
+    assert control.shown == trial.shown
     second["messages"][0] = first["messages"][0]
     assert first == second
     assert control.proposal == trial.proposal and control.wire == trial.wire
@@ -196,6 +210,9 @@ def paired_request(monkeypatch, site, output, index=0):
         (claim("P3"), "h4_rejected", 3),
         (claim("P4", "Elena Fox"), "h4_rejected", 4),
         (claim("P6"), "schema_invalid", 0),
+        ("", "schema_invalid", 0),
+        ("{", "schema_invalid", 0),
+        (dict(claim("P4"), evidence_status="insufficient"), "schema_invalid", 0),
         (claim("P4", "one two three four five six"), "budget", 0),
         (EMPTY, "empty", 0),
     ],
@@ -255,28 +272,49 @@ def test_p2_strict_votes(monkeypatch, sites, first, second, reason, em):
                 assert not route["trace"]["vote_support"]
 
 
-@pytest.mark.parametrize("edge", [False, True])
-def test_p2_packing_replay(monkeypatch, sites, edge):
-    # Replay counts from the offline Qwen tokenizer probe, not live service usage.
-    passages = PASSAGES
-    if edge:
+@pytest.mark.parametrize(
+    ("fixture", "lengths", "capacity"),
+    [
+        ("ordinary", {5: 371}, 5),
+        ("unicode", {5: 666}, 5),
+        ("repeated", {5: 380}, 5),
+        ("edge", {5: 1751}, 5),
+        ("limit", {5: 1760}, 5),
+        ("over", {5: 1761, 4: 1445}, 4),
+        ("long", {5: 2871, 4: 2345, 3: 1819, 2: 1294}, 2),
+    ],
+)
+def test_p2_packing_replay(monkeypatch, sites, fixture, lengths, capacity):
+    # Replay equal v3/v4 counts from the local template probe, without model assets.
+    passages = PASSAGES.copy()
+    if fixture in ("edge", "limit", "over"):
         passages = [
             t + " arc123xyz" * (55 + int(i == 4)) for i, t in enumerate(PASSAGES)
         ]
+        if fixture == "limit":
+            passages[-1] += " arc123xyz" + " hi" * 4
+        elif fixture == "over":
+            passages[-1] += " arc123xyz" * 2
+    elif fixture == "long":
+        passages = [t + " arc123xyz" * 100 for t in PASSAGES]
+    elif fixture == "unicode":
+        passages = ["北京, café — ऋषि “🚀”?! " + t for t in PASSAGES]
+    elif fixture == "repeated":
+        passages = [FACT] * 5
     site = sites(0, passages=passages)
-    output = claim("P5")
-    control, _ = request(site, output, lengths={5: 1751 if edge else 371})
-    with monkeypatch.context() as patch:
-        patch.setattr(arch_b, "PROMPT", P2)
-        trial, _ = request(
-            site,
-            output,
-            capacity=4 if edge else 5,
-            lengths={5: 1765 if edge else 385, 4: 1459},
-        )
-    assert control.trace["cited_rank"] == 5
-    if edge:
-        assert trial.shown == control.shown[:4]
-        assert trial.stats["status"] == "schema_invalid" and not trial.wire
+    assert [row["text"] for row in site.ranks[0]] == passages
+    control, trial = paired_request(
+        monkeypatch, site, claim("P5"), capacity=capacity, lengths=lengths
+    )
+    assert trial.stats["estimated_tokens"] == lengths[capacity]
+    if capacity == 5:
+        assert control.trace["cited_rank"] == 5
     else:
-        assert trial.shown == control.shown and trial.wire == control.wire
+        assert trial.stats["status"] == "schema_invalid" and not trial.wire
+    if fixture == "edge":
+        # Retain the earlier, longer feasibility probe as a separate negative case.
+        with monkeypatch.context() as patch:
+            patch.setattr(arch_b, "PROMPT", CONTROL.replace(CITATION, PROTOTYPE))
+            earlier, _ = request(site, claim("P5"), capacity=4, lengths={5: 1765, 4: 1459})
+        assert earlier.shown == control.shown[:4]
+        assert earlier.stats["status"] == "schema_invalid" and not earlier.wire

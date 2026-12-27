@@ -295,7 +295,9 @@ def test_owner_and_failure_code_counters(site):
 def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     monkeypatch.setattr("sys.argv", ["track_a", "plan", "--arch-b"])
     plan = runner.main()
-    assert plan["version"] == "track-a.arch-b.v3"
+    assert plan["version"] == "track-a.arch-b.v4"
+    assert plan["treatment"] == "citation-choice.v1"
+    assert plan["comparator"] == arch_b.CONTROL_SPEC
     assert plan["citations"] == arch_b.CITATIONS
     assert plan["diagnostic_schema"] == arch_b.TRACE_SCHEMA
     assert plan["contract"] == "direct-answer.v4"
@@ -322,6 +324,17 @@ def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
         started=time.monotonic(),
     )
     assert 0 < arch_b.remaining(config, spec) <= arch_b.LIMIT
+    for altered in (
+        dict(spec, version=arch_b.CONTROL),
+        dict(spec, prompt="0" * 64),
+        dict(spec, amendment=dict(spec["amendment"], treatment="other")),
+        dict(spec, amendment=dict(spec["amendment"], comparator="0" * 64)),
+        dict(spec, amendment=dict(spec["amendment"], citations="other")),
+    ):
+        with pytest.raises(ValueError, match="execution not approved"):
+            arch_b.approved(dict(config, fingerprint=runner.seal(altered)), altered)
+        with pytest.raises(ValueError, match="citation"):
+            receipt.diagnostic_metadata(dict(candidate=dict(spec=altered, diagnostics=True)))
     invalid = [
         dict(config, approve_diagnostics="true"),
         dict(config, approve_diagnostics=1),
@@ -456,9 +469,19 @@ def test_live_arch_b_study_and_sanitized_diagnostics(site, tmp_path, monkeypatch
         current.db.close()
 
 
+def test_v3_comparator_remains_pinned():
+    path = Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb")
+    assert checksum(path) == (
+        "aa9928d49c0f0935f37757ac182366c8fe0d0ac20a2b48b43265ec2bd56ee16b"
+    )
+    cells = ["".join(cell["source"]) for cell in json.loads(path.read_text())["cells"]]
+    assert f'FINGERPRINT = "{arch_b.CONTROL_SPEC}"' in cells[1]
+    assert f'plan["version"] != "{arch_b.CONTROL}"' in cells[3]
+
+
 def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     notebook = json.loads(
-        Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb").read_text()
+        Path("notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb").read_text()
     )
     assert len(notebook["cells"]) == 8 and notebook["nbformat"] == 4
     cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
@@ -475,8 +498,11 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     assert all("attachments" not in cell for cell in notebook["cells"])
     assert "ARCH_B, GPU_REQUIRED, MAX_CALLS, PREFLIGHT_CAP = True, True, 200, 6" in cells[2]
     assert f'plan["version"] != "{arch_b.VERSION}"' in cells[4]
+    assert f'plan["treatment"] != "{arch_b.TREATMENT}"' in cells[4]
+    assert f'plan["comparator"] != "{arch_b.CONTROL_SPEC}"' in cells[4]
     assert f'plan["diagnostic_schema"] != "{arch_b.TRACE_SCHEMA}"' in cells[4]
     assert "ALLOW_SETUP = False" in cells[4]
+    assert cells[4].index("APPROVE_DIAGNOSTICS is not True") < cells[4].index("mkdtemp")
     assert "RUN_DEVELOPMENT = False" in cells[7]
     assert "APPROVE_DEVELOPMENT = False" in cells[5]
     assert "APPROVE_PUBLIC_DATA = False" in cells[5]
@@ -507,18 +533,18 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
 @pytest.fixture
 def notebook_session(monkeypatch):
     notebook = json.loads(
-        Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb").read_text()
+        Path("notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb").read_text()
     )
     cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
     monkeypatch.setitem(sys.modules, "IPython.display", Mock())
     monkeypatch.setenv("USE_HUB_KERNELS", "0")
     env = {}
-    exec(
-        cells[2].replace(
-            "APPROVE_ADDITIONAL_BUDGET = False", "APPROVE_ADDITIONAL_BUDGET = True"
-        ),
-        env,
+    budget = cells[2].replace(
+        "APPROVE_ADDITIONAL_BUDGET = False", "APPROVE_ADDITIONAL_BUDGET = True"
     )
+    with pytest.raises(RuntimeError, match="diagnostics approval"):
+        exec(budget, {})
+    exec(budget.replace("APPROVE_DIAGNOSTICS = False", "APPROVE_DIAGNOSTICS = True"), env)
     # Exercise the real request writer without cloning, installing or starting a child.
     invoke = next(
         node
@@ -623,7 +649,7 @@ def test_notebook_acquire_request_reaches_guarded_cli(
 
 def test_arch_b_notebook_surfaces_only_sanitized_child_failures():
     notebook = json.loads(
-        Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb").read_text()
+        Path("notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb").read_text()
     )
     cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
     tree = ast.parse(cells[4])
@@ -1770,7 +1796,9 @@ def test_schema_exit_diagnostics(site, monkeypatch, case, category):
     )
 
 
-@pytest.mark.parametrize("version", [arch_b.LEGACY, arch_b.PREVIOUS, arch_b.MEASURED])
+@pytest.mark.parametrize(
+    "version", [arch_b.LEGACY, arch_b.PREVIOUS, arch_b.MEASURED, arch_b.CONTROL]
+)
 def test_earlier_partial_format_read_only(tmp_path, runner, monkeypatch, version):
     dataset = dict(questions=20, mode="development", separated=True)
     monkeypatch.setattr(receipt, "MANIFEST", runner.seal(dataset))
@@ -1780,6 +1808,10 @@ def test_earlier_partial_format_read_only(tmp_path, runner, monkeypatch, version
     if version in arch_b.TRACED:
         candidate["diagnostics"] = False
         candidate["spec"]["amendment"] = dict(diagnostic_schema=arch_b.TRACE_SCHEMA)
+    if version == arch_b.CONTROL:
+        with pytest.raises(ValueError, match="citation adapter"):
+            receipt.diagnostic_metadata(dict(candidate=candidate))
+        candidate["spec"]["amendment"]["citations"] = arch_b.CITATIONS
     job = dict(
         rows=[runner.reserve(0)],
         finished=False,

@@ -596,6 +596,8 @@ def main():
             plan.update(
                 contract=arch.CONTRACT,
                 citations=arch.CITATIONS,
+                treatment=arch.TREATMENT,
+                comparator=arch.CONTROL_SPEC,
                 diagnostic_schema=arch.TRACE_SCHEMA,
                 approval_required=True,
                 max_preflight=arch.PREFLIGHT_CAP,

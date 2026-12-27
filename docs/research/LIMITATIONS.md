@@ -133,7 +133,11 @@ resolved positions and failed lexical predicate. They cannot show what
 the model understood, whether rank 4 supported the relation or why two
 clients selected rank 3. The clients share a generator and replicated
 evidence. Their choices are not independent replications. Synthetic
-permutations exercise the binding logic only. The longer P2 instruction
-can alter the displayed prefix. Offline tokenizer counts do not establish
-deployed backend parity. Scripted completions cannot test instruction
+permutations exercise the binding logic only. The longer feasibility
+instruction displaced a passage at a synthetic boundary. The shorter
+[v4 sentence](RESEARCH_LOG.md#v4-citation-choice-validation) matched v3
+on all tested prefix lengths. The retained numeric receipts cannot
+reconstruct historical requests. Offline tokenizer counts do not establish
+deployed backend parity. Treat any change in fitted evidence as a potential
+confound. Scripted completions cannot test instruction
 following, accuracy or a change in the rate of citation errors.
