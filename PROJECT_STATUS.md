@@ -4,17 +4,19 @@
 
 Five logical clients use frozen BGE-small with FAISS and BM25 hybrid
 retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.
-The [latest measured Architecture B pilot](docs/research/TRACK_A_RESULTS.md#final-architecture-b-closeout)
-returned `DEVELOPMENT_FAIL`. Strict A2 reached 7/20 exact matches and
-14/20 technical completion, below the required 9/20 and 19/20 respectively.
-The [Track A baseline](docs/research/TRACK_A_FREEZE.md) remains unfrozen.
-Formal evaluation is pending and requires separate approval.
 
-The [latest recorded offline validation](docs/research/RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
-passed 558 tests. The v2.1 diagnostic instrumentation is ready for
-[one authorized development pilot](docs/research/TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment).
-Execution is pending. All seven [notebook](notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
-approvals default to false.
+**Latest development result** · The [Architecture B v2.1 diagnostic pilot](docs/research/TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
+returned `DEVELOPMENT_FAIL`. Strict A2 reached 6/20 exact matches and
+13/20 technical completion against minima of 9/20 and 19/20. The separate
+v1 result remains 7/20 and 14/20. All execution approvals are consumed.
+The [Track A baseline](docs/research/TRACK_A_FREEZE.md) remains unfrozen.
+Formal evaluation is blocked.
+
+The [v3 candidate](docs/research/RESEARCH_LOG.md#request-reproducibility)
+uses request-local passage labels. Independent synthetic builds produced
+identical model requests. Live effects are unknown. The [prospective
+notebook](notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb) is unapproved
+with all seven switches off.
 
 ## Historical implementation audit
 

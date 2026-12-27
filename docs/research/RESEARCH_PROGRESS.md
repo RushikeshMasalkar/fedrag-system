@@ -183,7 +183,14 @@ The measured failure stands and the Track A baseline remains unfrozen.
 
 ### 2026-12-27 · Diagnostic pilot authorized
 
-One fresh Architecture B v2.1 pilot may collect the
-[missing failure diagnostics](TRACK_A_RESULTS.md#diagnostic-evidence-matrix--26-december-2026)
-with diagnostics ON. [Execution](NEXT_SESSION.md) is pending. No retry,
-resume, tuning, formal evaluation or freeze is authorized.
+One fresh Architecture B v2.1 pilot was authorized with diagnostics ON.
+The approval excluded retry, resume, tuning, formal evaluation and freeze.
+
+### 2026-12-27 · Diagnostic failure and isolated reproducibility change
+
+The [v2.1 closeout](TRACK_A_RESULTS.md#diagnostic-pilot-closeout) consumed
+the fifth authorization. Strict A2 EM was 6/20 and completion 13/20.
+The first result remains 7/20 and 14/20. The [v3 experiment](RESEARCH_LOG.md#request-reproducibility)
+removed random request variation on matched synthetic stores. Its effect
+on live outputs is unknown. The baseline remains unfrozen and no further
+experiment is authorized.

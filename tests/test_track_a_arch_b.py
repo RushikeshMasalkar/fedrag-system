@@ -295,7 +295,8 @@ def test_owner_and_failure_code_counters(site):
 def test_arch_b_cli_plan_and_approval_gates(monkeypatch, runner):
     monkeypatch.setattr("sys.argv", ["track_a", "plan", "--arch-b"])
     plan = runner.main()
-    assert plan["version"] == "track-a.arch-b.v2.1"
+    assert plan["version"] == "track-a.arch-b.v3"
+    assert plan["citations"] == arch_b.CITATIONS
     assert plan["diagnostic_schema"] == arch_b.TRACE_SCHEMA
     assert plan["contract"] == "direct-answer.v4"
     assert plan["approval_required"] is True
@@ -457,7 +458,7 @@ def test_live_arch_b_study_and_sanitized_diagnostics(site, tmp_path, monkeypatch
 
 def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
     notebook = json.loads(
-        Path("notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb").read_text()
+        Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb").read_text()
     )
     assert len(notebook["cells"]) == 8 and notebook["nbformat"] == 4
     cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
@@ -506,7 +507,7 @@ def test_arch_b_notebook_has_pinned_inert_eight_cell_workflow(runner):
 @pytest.fixture
 def notebook_session(monkeypatch):
     notebook = json.loads(
-        Path("notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb").read_text()
+        Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb").read_text()
     )
     cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
     monkeypatch.setitem(sys.modules, "IPython.display", Mock())
@@ -622,7 +623,7 @@ def test_notebook_acquire_request_reaches_guarded_cli(
 
 def test_arch_b_notebook_surfaces_only_sanitized_child_failures():
     notebook = json.loads(
-        Path("notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb").read_text()
+        Path("notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb").read_text()
     )
     cells = [""] + ["".join(cell["source"]) for cell in notebook["cells"]]
     tree = ast.parse(cells[4])
@@ -722,7 +723,7 @@ def test_arch_b_receipt_validation_checks_sanitized_route_outcomes(
     }
     routes[0]["available"] = 1
     row["arch_b"] = arch_b.summarize_routes(routes)
-    candidate = {"spec": {"version": arch_b.VERSION, "amendment": {"diagnostic_schema": arch_b.TRACE_SCHEMA}}, "diagnostics": False}
+    candidate = dict(spec=runner.specification(arch_b=True), diagnostics=False)
     state = {
         "kind": "kaggle",
         "mode": "development",
@@ -888,6 +889,10 @@ def _paired_pilot(tmp_path, runner, monkeypatch):
             if interrupt and len(calls) == 13:
                 raise KeyboardInterrupt
             evidence = user["evidence"]
+            labels = [f"P{i}" for i in range(1, len(evidence) + 1)]
+            assert [r["handle"] for r in evidence] == labels
+            contract = body["response_format"]["json_schema"]["schema"]
+            assert contract == arch_b.model_schema(len(labels))
             marker = user["question"].split()[-1].rstrip("?")
             raw = proposal(
                 "insufficient", dict.fromkeys(arch_b.SUPPORT_FLAGS, False), []
@@ -978,7 +983,7 @@ def test_arch_b_paired_receipt(paired_pilot, runner):
         assert rows[0]["arch_b"]["outcomes"]["empty_insufficient"] == 5
         assert [r["status"] for r in rows[1]["routes"]] == [
             "schema_invalid",
-            "guard_rejected",
+            "schema_invalid",
             "h4_rejected",
             "budget",
             "empty",
@@ -990,7 +995,7 @@ def test_arch_b_paired_receipt(paired_pilot, runner):
                 assert r["original_source"] == "title"
                 assert r["revised"] == "approved"
         stats = summary["stats"][key]
-        assert stats["counts"]["structured"] == 99
+        assert stats["counts"]["structured"] == 98
         assert stats["original_false_block_proxy"]["n"] > 0
         assert stats["revised_false_block_proxy"]["n"] == 0
         partial = archive.with_name(f"progress-{key}-5.zip")
@@ -1134,8 +1139,8 @@ def test_diagnostic_pilot(paired_pilot, runner):
         receipt.read(altered, checksum(altered))
     rows = state["jobs"]["A2-42"]["rows"]
     assert rows[0]["policies"]["strict"]["reason"] == "empty"
-    invalid, guard, h4, budget, empty = [r["trace"] for r in rows[1]["routes"]]
-    assert invalid["decoded_claim"] is None and guard["citation"] == "invalid"
+    invalid, alias, h4, budget, empty = [r["trace"] for r in rows[1]["routes"]]
+    assert invalid["decoded_claim"] is None and alias["citation_error"] == "malformed"
     assert "value_missing" in h4["h4_reason"]
     assert budget["whitespace"] == budget["tokens"] == budget["groups"] == 6
     assert empty["decoded_claim"] is False
@@ -1765,15 +1770,16 @@ def test_schema_exit_diagnostics(site, monkeypatch, case, category):
     )
 
 
-@pytest.mark.parametrize("version", [arch_b.LEGACY, arch_b.PREVIOUS])
+@pytest.mark.parametrize("version", [arch_b.LEGACY, arch_b.PREVIOUS, arch_b.MEASURED])
 def test_earlier_partial_format_read_only(tmp_path, runner, monkeypatch, version):
     dataset = dict(questions=20, mode="development", separated=True)
     monkeypatch.setattr(receipt, "MANIFEST", runner.seal(dataset))
     candidate = dict(
         spec=dict(version=version), development_manifest=runner.seal(dataset)
     )
-    if version == arch_b.PREVIOUS:
+    if version in arch_b.TRACED:
         candidate["diagnostics"] = False
+        candidate["spec"]["amendment"] = dict(diagnostic_schema=arch_b.TRACE_SCHEMA)
     job = dict(
         rows=[runner.reserve(0)],
         finished=False,

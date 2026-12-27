@@ -6,17 +6,18 @@ and BM25 retrieval by reciprocal rank fusion. They share a local Qwen3-8B
 generator. Each client checks evidence and disclosure before sending a
 vote or abstention to the coordinator. Raw passages stay local.
 
-**Latest development result** · [Architecture B](docs/research/TRACK_A_RESULTS.md#final-architecture-b-closeout)
-failed both readiness thresholds. Strict A2 achieved 7/20 exact matches
-and 14/20 technically complete decisions against minima of 9/20 and 19/20.
+**Latest development result** · The [Architecture B v2.1 diagnostic pilot](docs/research/TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
+returned `DEVELOPMENT_FAIL`. Strict A2 reached 6/20 exact matches and
+13/20 technical completion against minima of 9/20 and 19/20. The separate
+v1 result remains 7/20 and 14/20. All execution approvals are consumed.
 The [Track A baseline](docs/research/TRACK_A_FREEZE.md) remains unfrozen.
-Formal evaluation is pending.
+Formal evaluation is blocked.
 
-The [latest recorded offline validation](docs/research/RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
-passed 558 tests. Architecture B v2.1 instrumentation is ready for
-[one authorized diagnostic pilot](docs/research/TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment).
-The [notebook](notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb) defaults to all
-approvals off. No live v2.1 result is available.
+The [v3 candidate](docs/research/RESEARCH_LOG.md#request-reproducibility)
+uses request-local passage labels. Independent synthetic builds produced
+identical model requests. Live effects are unknown. The [prospective
+notebook](notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb) is unapproved
+with all seven switches off.
 
 ## Earlier studies
 

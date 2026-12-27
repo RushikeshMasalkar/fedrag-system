@@ -223,7 +223,7 @@ def analyze(state, final=True):
     n = 20 if dev else 100
     seeds = SEEDS[:1] if dev else SEEDS
     jobs = state["jobs"]
-    arch_v2 = arch_b.version(state) in (arch_b.PREVIOUS, arch_b.VERSION)
+    arch_v2 = arch_b.version(state) in arch_b.TRACED
     stats = {k: per_job(j, n, arch_v2=arch_v2) for k, j in jobs.items()}
     complete = all(
         stats.get(f"{d}-{s}", {}).get("accounted") == n and jobs[f"{d}-{s}"]["finished"]

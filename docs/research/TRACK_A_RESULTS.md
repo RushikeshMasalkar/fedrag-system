@@ -2,9 +2,10 @@
 
 **Three earlier development receipts verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
 
-**26 December 2026 · [Architecture B measured DEVELOPMENT_FAIL](#final-architecture-b-closeout).**
-The first paired result missed both readiness thresholds. Architectures
-A and B are closed. The Track A baseline remains unfrozen.
+**27 December 2026 · [Diagnostic pilot DEVELOPMENT_FAIL](#diagnostic-pilot-closeout).**
+The [first paired Architecture B result](#final-architecture-b-closeout)
+and the separate diagnostic result both missed the two primary thresholds.
+All execution budgets are consumed. The Track A baseline remains unfrozen.
 
 ## Why restrict the task to short factual answers?
 
@@ -989,3 +990,84 @@ question counts in `arch_b` and `diagnostics.csv` and policy decisions in
 | 6 | `local.judge` and `arch_b.judge` supply original and revised guard codes and sources, `title_match`, `title_public`, `title_sensitive`, `permission`, `cited_rank` | Test source category, citation, permission and eligibility for the narrow public-title replay. A title overlap can be partial. | No private title, passage, owner identity or independent false-block determination. |
 | 0 | `study.measure` after `decide_all` supplies `vote_group`, `vote_support`, `vote_correct`, `vote_pages` and `local_em` | Recount each conflict group by site, even for a 2–2 tie, and compare with the policy veto. | No vote text, reusable answer key or independent reconstruction of the normalized strings. |
 | 13 | The same post-decision groups and policy `support`, `unique_sources` and `em` | Distinguish agreement with zero local hits from correct agreement. Check reported page counts against support and replication. | Page identity, independence of errors and the cause of agreement cannot be inferred. |
+
+## Diagnostic pilot closeout
+
+**27 December 2026 · DEVELOPMENT_FAIL · authorization consumed.** The
+production reader verified both final archives with their external SHA-256
+digests. The latest manifest has `final=true`, diagnostics ON and schema
+`track-a.arch-b.trace.v2`. The reader checked the cohort, assignments,
+accounting, member hashes, checkpoint, tables and decision. Recounting
+the A2-42 strict rows gave the following results on the same development set.
+
+| Runtime | Strict EM | Complete | Coverage | Selective EM | Owner Recall@5 | Non-owner proposals |
+|---|---|---|---|---|---|---|
+| v1 | 7/20 | 14/20 | 8/20 | 7/8 | 40/40 | 1/60 |
+| v2.1 | 6/20 | 13/20 | 7/20 | 6/7 | 40/40 | 2/60 |
+
+Both failed the primary minima of 9/20 and 19/20. Both met the separate
+6/60 diagnostic ceiling. Each recorded 200 study calls, six checks, zero
+uncertain calls or checks, intact integrity and zero reported violations
+or leaks. A1 strict v2.1 had 15/20 complete and zero answers. No promotion,
+freeze, formal evaluation or new execution follows.
+
+| Historical identity | SHA-256 |
+|---|---|
+| v1 final ZIP | `71926b029c163dad485ecd21e2d20a27b7a160e534df949faf3018d4d47a4b1e` |
+| v1 specification | `c010e6d173197552f1f69a02fb3ceb7a2a9229fac8f743cb7cbb674bcb2ca337` |
+| v2.1 final ZIP | `526f5432044878fa94dc0376633249257a62c86ab497a87360bd854dcea097b8` |
+| v2.1 source | `61463aad2f5a27e2d0b5a4b9731740675e46f690353ab578cd3ce4793509eb6d` |
+| v2.1 specification | `b4b8523dd5b2293530a2627cb1d5c6ba58906fd5642fda119f4ff7872121abdc` |
+
+### A2 route and decision reconciliation
+
+Question and site indices start at zero. Passage ranks start at one.
+Across 100 routes there were 70 explicit empty responses, 18 released
+answers, five early budget failures, five H4 failures and two privacy
+blocks. All stopped normally. Peak prompt and completion usage were
+1,730 and 155 tokens respectively. An invalid route prevents a complete
+five-site decision even when another client supplies a valid vote.
+
+| Questions | Strict outcome | Diagnostic evidence |
+|---|---|---|
+| Q2, Q9, Q10, Q14, Q17, Q19 | Six correct answers | Each had two supporters. All seven answered questions had one distinct supporting page per question. |
+| Q13 | Wrong answer | Two agreeing votes, both local EM zero, one page. |
+| Q0 | Conflict | Two owner votes opposed one non-owner vote. All three scored zero. The non-owner passed H4 without normalized contiguous span presence. |
+| Q1, Q3, Q5, Q15 | All empty | Both owners reported exact subject and explicit relation but no single-passage support. First displayed reference ranks were 3 and 4 for Q1, 1 and 1 for the others. |
+| Q18 | All empty | Neither owner had a retained reference hit through ten. Both reported the same true, true, false flags. |
+| Q4 | Incomplete | Two owner proposals each had 30 characters, five Unicode words, at least six whitespace fields and five ASCII groups. |
+| Q12 | Incomplete | Two owner proposals each had 39 characters and at least six by every word or group measure. |
+| Q16 | Incomplete | Owners had no retained reference hit and abstained. Non-owner site 2 proposed at least 81 characters and at least six by all three measures. |
+| Q6 | Incomplete | Two locally correct owner proposals had cited span presence and title `complete_source_overlap`. Permission was zero and title match, public and sensitive flags were false. |
+| Q7, Q8 | Incomplete | Four locally correct proposals had cited span presence and permission. H4 rejected all four for `question_overlap` at ranks 3 and 1 respectively. |
+| Q11 | Incomplete | Both owners scored local EM. Site 2 cited rank 1 and failed `value_missing`. The first annotated reference hit was rank 4. Site 3 cited rank 4 and passed. |
+
+All five budget failures scored local EM zero. The counters cap at 81 and
+six. They cannot reveal exact overflow lengths or the extra fields. The
+reader assigns the 14 misses to generation (5), technical (3), verification
+(3), privacy (1), retrieval (1) and quorum (1). Those categories describe
+pipeline outcomes. They do not adjudicate semantic support.
+
+### Matched historical routes
+
+Prompt counts changed on 92/100 A1 and 96/100 A2 routes, 188/200 combined.
+Page rank, annotated owner availability, provided count and displayed
+reference visibility matched on all 200. Model and encoder pins, recorded
+backend and library hashes, prompt and schema template digests matched.
+The runtime sources and diagnostics differed. The table lists the seven status changes.
+
+| Layout | Question and site | v1 → v2.1 |
+|---|---|---|
+| A1 | Q7 site 2 | H4 rejected → answer |
+| A1 | Q13 site 2 | budget → answer |
+| A2 | Q7 site 2 | answer → H4 rejected |
+| A2 | Q11 site 3 | H4 rejected → answer |
+| A2 | Q15 sites 0 and 1 | answer → empty on both |
+| A2 | Q16 site 2 | empty → budget |
+
+Q15 lost the correct decision and Q16 lost technical completion. Matching
+summary fields cannot establish that the original passage bytes, ranking
+within a page or generated outputs were identical. The archives omit these
+and the UUIDs. The [independent store experiment](RESEARCH_LOG.md#request-reproducibility)
+isolates a request-construction mechanism. It cannot assign causal effects
+to any historical prediction.

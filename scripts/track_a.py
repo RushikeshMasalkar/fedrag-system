@@ -145,9 +145,7 @@ def check_identity(state, spec):
 def lock(state, path, spec):
     if b.active(state) or arch.active(state) or spec.get("version") in (
         b.VERSION,
-        arch.VERSION,
-        arch.LEGACY,
-        arch.PREVIOUS,
+        *arch.VERSIONS,
     ):
         raise ValueError("lock not approved")
     check_identity(state, spec)
@@ -169,7 +167,7 @@ def lock(state, path, spec):
 
 
 def approved_candidate(config, spec):
-    if spec.get("version") in (b.VERSION, arch.VERSION, arch.LEGACY, arch.PREVIOUS):
+    if spec.get("version") in (b.VERSION, *arch.VERSIONS):
         raise ValueError("lock not approved")
     path = Path(config["lock"])
     if not path.is_file() or checksum(path) != config["lock_sha"]:
@@ -364,6 +362,7 @@ def run_job(state, key, split, root, encoder, api, save, archive=None):
                     if b.active(state)
                     else {
                         "arch_b": True,
+                        "aliases": arch.version(state) == arch.VERSION,
                         "diagnostics": state["candidate"]["diagnostics"],
                     }
                     if arch.active(state)
@@ -596,6 +595,7 @@ def main():
         if args.arch_b:
             plan.update(
                 contract=arch.CONTRACT,
+                citations=arch.CITATIONS,
                 diagnostic_schema=arch.TRACE_SCHEMA,
                 approval_required=True,
                 max_preflight=arch.PREFLIGHT_CAP,

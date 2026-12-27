@@ -338,7 +338,16 @@ def measure(
 
 
 def question(
-    api, stores, query, j, label, *, candidate_b=False, arch_b=False, diagnostics=False
+    api,
+    stores,
+    query,
+    j,
+    label,
+    *,
+    candidate_b=False,
+    arch_b=False,
+    diagnostics=False,
+    aliases=False,
 ):
     if candidate_b and arch_b:
         raise ValueError("select one Track A candidate")
@@ -355,6 +364,7 @@ def question(
             candidate_b=candidate_b,
             arch_b=arch_b,
             diagnostics=diagnostics,
+            aliases=aliases,
         )
         for i, s in enumerate(stores)
     ]

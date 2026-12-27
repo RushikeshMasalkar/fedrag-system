@@ -13,7 +13,12 @@ from . import encode, local, seal
 
 LEGACY = "track-a.arch-b.v1"
 PREVIOUS = "track-a.arch-b.v2"
-VERSION = "track-a.arch-b.v2.1"
+MEASURED = "track-a.arch-b.v2.1"
+VERSION = "track-a.arch-b.v3"
+CITATIONS = "passage-position.v1"
+TRACE_V2 = (MEASURED, VERSION)
+TRACED = (PREVIOUS, *TRACE_V2)
+VERSIONS = (LEGACY, *TRACED)
 TRACE_SCHEMA = "track-a.arch-b.trace.v2"
 CONTRACT = "direct-answer.v4"
 OUT = "FedRAG_Track_A_Arch_B_results.zip"
@@ -76,10 +81,66 @@ def schema(handles: list[str] | None = None) -> dict:
     return contract
 
 
+def _labels(count: int) -> list[str]:
+    if not 1 <= count <= 5:
+        raise ValueError("invalid citation count")
+    return [f"P{i}" for i in range(1, count + 1)]
+
+
+def model_schema(count: int) -> dict:
+    """Constrain the model to the displayed prefix. Internal Handle stays hexadecimal."""
+    contract = schema()
+    sources = contract["$defs"]["DirectAnswerV4Claim"]["properties"]["sources"]
+    sources["items"] = {"type": "string", "enum": _labels(count)}
+    return contract
+
+
+def display(store, rows: list) -> list[dict]:
+    """Bind by position only within this site's current ranked prefix."""
+    seen = set()
+    evidence = []
+    for label, row in zip(_labels(len(rows)), rows, strict=True):
+        handle = dict(row).get("handle")
+        if (
+            not isinstance(handle, str)
+            or not re.fullmatch(r"[a-f0-9]{32}", handle)
+            or handle in seen
+        ):
+            raise ValueError("invalid citation binding")
+        owned = store.resolve(handle)
+        if owned is None or any(
+            owned[k] != row[k] for k in ("doc", "text", "idx", "model")
+        ):
+            raise ValueError("invalid citation binding")
+        seen.add(handle)
+        evidence.append(dict(handle=label, text=row["text"]))
+    return evidence
+
+
+def _resolve(decoded: dict, store, shown: list) -> dict:
+    # Derive the binding from the actual shown rows. Never accept a supplied map,
+    # a raw handle, or an alias from the discarded tail. Recheck local ownership.
+    claims = decoded.get("claims")
+    if not isinstance(claims, list) or not claims:
+        return decoded
+    if len(claims) != 1 or not isinstance(claims[0], dict):
+        raise ValueError("invalid claim")
+    claim = claims[0]
+    sources = claim.get("sources")
+    if not isinstance(sources, list) or len(sources) != 1:
+        raise ValueError("invalid citation")
+    binding = {
+        item["handle"]: row["handle"]
+        for item, row in zip(display(store, shown), shown, strict=True)
+    }
+    return decoded | {"claims": [claim | {"sources": [binding[sources[0]]]}]}
+
+
 def specification(base: dict) -> dict:
     amendment = dict(
         base["amendment"],
         contract=CONTRACT,
+        citations=CITATIONS,
         diagnostic_schema=TRACE_SCHEMA,
         additional_approval_required=True,
         study_cap=STUDY_CAP,
@@ -93,7 +154,7 @@ def specification(base: dict) -> dict:
         base,
         version=VERSION,
         prompt=seal(PROMPT),
-        schema=seal(schema()),
+        schema=seal([model_schema(n) for n in range(1, 6)]),
         amendment=amendment,
     )
 
@@ -103,12 +164,13 @@ def version(state: dict) -> str | None:
 
 
 def active(state: dict) -> bool:
-    return version(state) in (LEGACY, PREVIOUS, VERSION)
+    return version(state) in VERSIONS
 
 
 def approved(config: dict, spec: dict) -> None:
     if (
         spec.get("version") != VERSION
+        or spec.get("amendment", {}).get("citations") != CITATIONS
         or spec.get("amendment", {}).get("diagnostic_schema") != TRACE_SCHEMA
         or type(config.get("approve_diagnostics")) is not bool
         or config.get("additional_budget_approved") is not True
@@ -316,6 +378,7 @@ def judge(
     policy,
     *,
     is_owner: bool,
+    aliases: bool = False,
 ) -> None:
     """Validate one offline proposal and reuse the frozen local release checks."""
     if type(is_owner) is not bool:
@@ -347,9 +410,15 @@ def judge(
                         isinstance(sources, list)
                         and len(sources) == 1
                         and isinstance(sources[0], str)
-                        and re.fullmatch(r"[a-f0-9]{32}", sources[0])
+                        and (
+                            sources[0] in _labels(len(result.shown))
+                            if aliases
+                            else re.fullmatch(r"[a-f0-9]{32}", sources[0])
+                        )
                     ):
                         result.trace["citation_error"] = "malformed"
+        if aliases:
+            decoded = _resolve(decoded, store, result.shown)
         output = _validate(decoded)
     except (ValueError, TypeError, KeyError):
         return

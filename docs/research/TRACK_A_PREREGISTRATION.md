@@ -1,8 +1,9 @@
 # Track A · single-hop protocol
 
-**27 December 2026.** The [diagnostic amendment](#full-diagnostic-pilot-amendment)
-authorizes one fresh Architecture B v2.1 development pilot. Execution
-is pending. The prior development decisions and budgets stand.
+**27 December 2026 · Diagnostic authorization consumed.** The
+[completed pilot](TRACK_A_RESULTS.md#diagnostic-pilot-closeout) failed both
+primary thresholds. The [v3 proposal](#isolated-citation-proposal) has no
+authorization. All past decisions and budgets stand.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
@@ -564,7 +565,9 @@ execution identity. Never relabel or merge v1 receipts into v2.
 
 ### Full diagnostic pilot amendment
 
-**Proposed 26 December 2026 · Authorized once on 27 December 2026.**
+**Proposed 26 December 2026 · Authorized once and consumed on 27 December 2026.**
+This historical amendment is closed.
+
 The user explicitly approved one fresh development session at runtime commit
 `a9e25c9d7d852c62c981843a9702776426eea893` using
 [`track-a.arch-b.v2.1`](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
@@ -610,3 +613,44 @@ change or experiment needs separate review and prospective approval.
   violations or leaks, full integrity, separation, accounting, fixed
   policies and the preregistered paired analysis. The v2.1 pilot runtime
   disallows evaluation and lock.
+
+### Isolated citation proposal
+
+**Offline engineering only · no execution approved.** Preserve v2.1 at
+`a9e25c9d7d852c62c981843a9702776426eea893` and its decision. The sole
+proposed next candidate is [v3](RESEARCH_LOG.md#request-reproducibility)
+with P0, `passage-position.v1`. Keep the system prompt, single-passage
+rule, v4 structure, retrieval, context limit, answer checks, release
+policy and coordinator fixed. Use the labels in both fitting and decoding.
+Shorter labels may admit another whole passage. Record provided count,
+visibility, reported usage and citation ranks alongside all primary outcomes.
+
+One complete new development observation would need separate authorization
+for 200 study calls and six checks on one fresh T4, at most 3,600 seconds
+including setup, five clients, 20 questions, 200 pages, both layouts at
+seed 42, diagnostics ON. No historic checkpoints, retries, unused balances,
+repair calls or automatic follow-up. Apply the same 9/20 strict EM and
+19/20 completion minima, integrity, accounting, privacy, separation and
+stop rules as the closed diagnostic amendment. Report non-owner proposals
+against 6/60 separately. A pass would allow manual review only. A comparison
+against the existing v2.1 receipt would be descriptive. A concurrent control
+or independent replication would require another separately approved budget.
+
+The following hypotheses are excluded from v3. Review each against a
+fixed control in isolation before any future amendment.
+
+* **P1 · Answer limits.** First verify the pinned grammar offline on escaped
+  Unicode, punctuation, whitespace, entities and complete dates. A schema
+  ceiling of 80 could address character overflow alone. Test that a boundary
+  cannot force an incomplete answer. Preserve all independent checks. Measure
+  budget exits, invalid outputs, abstentions and correctness together.
+* **P2 · Citation choice.** Test a single instruction to select one passage,
+  copy its full literal answer, and check the selected label against that
+  same passage before emitting. Measure wrong-rank and missing-value events.
+  Preserve the emitted citation even when another rank would pass.
+* **P3 · Answerability.** Test whether stating that one self-contained
+  passage suffices among distractors changes unsupported abstentions.
+  Do not combine information across chunks. Hold output order fixed.
+  Changing assessment order would require a separate contract review.
+  Evaluate empty responses alongside unsupported proposals and conflicts.
+  Never treat displayed reference presence alone as an answerability label.

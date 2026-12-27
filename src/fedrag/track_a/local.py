@@ -208,7 +208,10 @@ def infer(
     candidate_b=False,
     arch_b=False,
     diagnostics=False,
+    aliases=False,
 ):
+    if aliases and not arch_b:
+        raise ValueError("Architecture B only")
     if candidate_b and arch_b:
         raise ValueError("select one Track A candidate")
     stats = dict(
@@ -255,11 +258,17 @@ def infer(
             h4_reason=None,
         )
     try:
-        result.shown, stats["estimated_tokens"] = fit(
-            api, prompt, q.query, ranked[:5], 256
-        )
-        evidence = [dict(handle=r["handle"], text=r["text"]) for r in result.shown]
-        if arch_b:
+        rows = [dict(r) for r in ranked[:5]] if aliases else ranked[:5]
+        visible = arch.display(store, rows) if aliases else rows
+        packed, estimate = fit(api, prompt, q.query, visible, 256)
+        if aliases and (not packed or packed != visible[: len(packed)]):
+            raise ValueError("invalid citation prefix")
+        result.shown = rows[: len(packed)] if aliases else packed
+        stats["estimated_tokens"] = estimate
+        evidence = [dict(handle=r["handle"], text=r["text"]) for r in packed]
+        if aliases:
+            contract = arch.model_schema(len(packed))
+        elif arch_b:
             contract = arch.schema([r["handle"] for r in result.shown])
         else:
             contract = schema()
@@ -338,7 +347,9 @@ def infer(
             )
             return result
         if arch_b:
-            arch.judge(store, site, q, result, content, policy, is_owner=False)
+            arch.judge(
+                store, site, q, result, content, policy, is_owner=False, aliases=aliases
+            )
         else:
             proposal = json.loads(content)
             judge(store, site, q, result, proposal, policy, candidate_b=candidate_b)

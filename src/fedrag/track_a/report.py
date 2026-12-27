@@ -215,7 +215,7 @@ def render(state, summary, *, include_figures=True):
                 )
                 for k, a in (
                     sorted(r["policies"].items())
-                    if arch.version(state) == arch.VERSION
+                    if arch.version(state) in arch.TRACE_V2
                     else r["policies"].items()
                 )
             )
@@ -292,7 +292,7 @@ def arch_b_tables(state, summary):
         f"diagnostic target at most {target['target_max']}/{target['routes']} "
         f"({target['target_rate']:.0%}): {target['met']}."
     )
-    if arch.version(state) == arch.VERSION:
+    if arch.version(state) in arch.TRACE_V2:
         mode = "ON" if state["candidate"]["diagnostics"] else "OFF"
         result += f"\n\nDiagnostic schema {arch.TRACE_SCHEMA} · mode {mode}."
     return result, {"diagnostics.csv": table(arch.diagnostics_rows(state))}
@@ -303,7 +303,7 @@ def measurements(state):
     from .metrics import per_job, ratio, total
 
     result: dict[str, dict] = {}
-    arch_v2 = arch.version(state) in (arch.PREVIOUS, arch.VERSION)
+    arch_v2 = arch.version(state) in arch.TRACED
     guard_status = "guard_rejected" if arch_v2 else "guard"
     for key, job in sorted(state["jobs"].items()):
         rows = job["rows"]

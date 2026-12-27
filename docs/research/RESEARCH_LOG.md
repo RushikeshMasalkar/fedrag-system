@@ -721,6 +721,134 @@ awaited human approval. All previous executions remained closed.
 The user approved one fresh development pilot at
 `a9e25c9d7d852c62c981843a9702776426eea893` with the v2.1 pins above and
 diagnostics ON. The [amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment)
-retains the cohort, limits, safeguards and thresholds. The authorization
-is unused. No new measurements, behavioral changes or baseline decision
-accompany this record.
+retains the cohort, limits, safeguards and thresholds. The approval preceded the separate measured closeout below.
+
+### Request reproducibility
+
+27 December 2026. The [diagnostic closeout](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
+consumed the fifth Architecture B authorization. Recounted v2.1 strict A2 EM
+was 6/20 and completion 13/20. The earlier v1 result remains 7/20 and 14/20.
+Both failed. The investigation started from `ffdcee316e67f9d4fe28c99b9cf7710a52f6c456`.
+No model completions, downloads or notebook runs were involved.
+
+**Mechanism.** `study.sites` assigns random local document IDs. In
+`retrieval.Store`, ingestion assigns UUID4 chunk handles and indexing
+assigns a random index ID. Encoder-length splits in `study.index_site`
+also receive fresh handles. FAISS and BM25 use row order and content.
+The only one of those random identifiers rendered by `grounding.fit`
+and `local.infer` was the chunk handle. It entered the user JSON and the
+response schema enum. The system message remained constant. Equal-width
+hex strings can tokenize differently. The enum changes constrained decoding
+options separately from the text sent for template counting. Budget-sensitive
+prefix selection could amplify differences even with deterministic ranking.
+
+**Controlled comparison.** Two independently constructed A2 stores per
+site used the tiny test encoder, FAISS/BM25, seed 42 assignments, identical
+question order, five clients and the same request configuration. For the
+100-route tokenizer probe, use decimal page keys 0–199 in insertion order,
+titles `Notes {i}`, text `Ada Lovelace wrote volume{i} of the engine notes in England.`
+and questions `Who wrote volume{i}?` for i = 0–19. The two test UUID4
+streams used `random.Random(42)` and `random.Random(43)` with 128 random bits
+and version 4. Real storage continues to use random UUIDs. No references
+were supplied. Mock HTTP captured requests before any generation.
+
+The offline count used the checksum-matched Qwen3-8B GGUF's qwen2
+vocabulary, merges, special tokens and chat template with the installed
+Transformers Qwen2 tokenizer, generation prompt enabled and no extra
+special tokens. This is a tokenizer reconstruction, without a live
+llama.cpp parity claim. The synthetic counts below are separate from
+the historical observations even where their numerators coincide.
+
+| Across 100 A2 pairs | Historical rendering | v3 rendering |
+|---|---|---|
+| Differing ranked texts or packed prefixes | 0 | 0 |
+| Differing system messages | 0 | 0 |
+| Differing user JSON, citation enums and completion requests | 100 each | 0 each |
+| Differing prompt lengths | 96 | 0 |
+| Prompt token range | 504–522 | 380–385 |
+
+Replacing just the handle strings in historical evidence and enums made
+the entire completion bodies equal. The committed reconstruction test
+also forces a 1,761-token rejection and a 1,760-token fit. It compares
+both template and tokenizer requests and verifies that the final schema
+omits the discarded fifth position. Identical requests do not guarantee
+identical GPU outputs or better accuracy.
+
+**P0 implementation.** v3 snapshots up to five rows, checks uniqueness
+and local store agreement, then uses P1 through P5 as needed in each
+request. Fit, accounting and generation use the same displayed prefix.
+The model schema replaces the internal hexadecimal pattern with a string
+enum restricted to that prefix. A transient position map derived from
+the shown rows resolves the exact label before v4 validation. Invalid
+aliases including raw UUIDs fail the model contract. The local judge
+still checks the actual handle, document, text, model and index before
+release. The same label at another site has only that site's meaning.
+No binding table enters a packet, trace or checkpoint. Existing packet
+handles, H4, guards, voting, protocol and thresholds are unchanged.
+
+**Deferred hypotheses.** The v4 prompt specifies whitespace and alphanumeric
+limits but omits the precise Unicode word count. Its inherited `Short`
+schema permits 1–160 characters and no field-count constraints. A value
+can therefore parse and still fail `_limited`, which checks length,
+case-folded Unicode word runs, whitespace fields and ASCII alphanumeric
+runs independently. No compatible pinned llama.cpp grammar compiler was
+available offline to verify `maxLength`, escaping, regex behavior or
+whether constrained termination might shorten a complete value. A simple
+80-character cap would miss Q4 and Q12. No new grammar, truncation,
+repair call or conversion to abstention was introduced. Boundary tests
+include Unicode entities, dates, separators and 80/81 characters.
+
+The source enum can constrain a position but cannot establish literal
+occurrence or the requested relation. H4 checks token sets. The independent
+normalized span flag is a proxy. The v4 prompt asks for checks before
+claims and allows an insufficient result for budget overflow even with
+all three flags true. It does not explicitly distinguish finding one
+sufficient passage among many from needing exactly one possible passage.
+An early negative flag precludes a claim. The receipts cannot establish
+whether flag order, distractors, passage order or a split caused abstention.
+Chunks use 120 whitespace fields with 24 overlap, with further recursive
+splits above 512 encoder tokens. Neither preserves every relation. Scripted
+tests exercise rank reversal, wrong and unsupported citations, separated
+facts and conflicting passages. They do not evaluate language comprehension.
+See [separate P1–P3 designs](TRACK_A_PREREGISTRATION.md#isolated-citation-proposal)
+and [review limits](LIMITATIONS.md#what-the-v21-predicates-establish).
+
+| Prospective identity | Value |
+|---|---|
+| Runtime and alias adapter | `track-a.arch-b.v3` · `passage-position.v1` |
+| Contract and diagnostic schema | `direct-answer.v4` · `track-a.arch-b.trace.v2` |
+| Protocol | `aecc593c6b4809434f52554514d893666d93a4f5d923c7491b40a542e801e1f6` |
+| Base | `f01dfd4304804ea5d6ff848e7aff742c9ab144ab` |
+| Source SHA-256 | `fceb08bb4f04eabaf0f33228bd5a5641ce573554722fd417cc50cf1297a8b919` |
+| Specification SHA-256 | `90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c` |
+| Embedded patch SHA-256 | `5d29fbc3871b9e5d1d149decdea542347ec9a0ef7499f06999dd277efa63a0f6` |
+
+The generator reproduced the previous 29-path patch byte-for-byte using
+unified diffs against the pinned base. The [new notebook](../../notebooks/FedRAG_Track_A_Arch_B_v3_Kaggle.ipynb)
+preserves the earlier notebook separately. Independently decoded and
+hashed the patch, checked and applied it to a clean base export, compared
+all 125 fingerprint inputs byte-for-byte and reproduced the offline plan.
+Seven code cells compiled, outputs and attachments were absent and all
+seven switches were false. Execution and formal evaluation remain blocked.
+
+**Offline regressions.** Each full mock used 20 synthetic questions, 200
+pages, five clients, A1/A2 at seed 42, six simulated checks and 200 distinct
+study routes with zero uncertain calls. The production reader verified
+final ZIPs, including manifest, hashes, recounts and decision. The standard
+fixture exercised the pass branch with A2 strict EM 18/20 and 19/20
+completion. Matched mixed-failure fixtures with diagnostics OFF and ON
+both exercised the fail branch with 14/20 EM, 17/20 completion and 15/20
+coverage. These scores describe scripted responses on synthetic fixtures. Fixed internal UUID streams allowed exact comparisons across
+modes of requests, ranking, packing, local checks, packets, voting and
+scores. Independent UUID streams were tested separately above. Both
+interruption tests stopped at attempted call 13 with six checks, ten
+recorded study calls, at most five uncertain, 185 unused and a verified
+nonfinal `PENDING` ZIP. No retry occurred.
+
+`bash run run --offline --frozen --no-sync` ran the full suite (579 passed,
+three dependency deprecation warnings), `ruff check .` (passed),
+`mypy src scripts tests` (114 files, no issues under the project defaults)
+and `python scripts/track_a.py plan --arch-b` (pins above, zero evaluation
+calls). `git diff --check` passed. Both historical final ZIPs passed the
+updated production reader. All past approvals are consumed. The Track A
+baseline remains unfrozen.

@@ -34,11 +34,14 @@ def check_cohort(manifest, assignments):
 
 
 def diagnostic_metadata(state):
-    if arch.version(state) != arch.VERSION:
+    if arch.version(state) not in arch.TRACE_V2:
         return {}
     candidate = state["candidate"]
     mode = candidate.get("diagnostics")
-    schema = candidate["spec"].get("amendment", {}).get("diagnostic_schema")
+    amendment = candidate["spec"].get("amendment", {})
+    if arch.version(state) == arch.VERSION and amendment.get("citations") != arch.CITATIONS:
+        raise ValueError("invalid citation adapter")
+    schema = amendment.get("diagnostic_schema")
     if type(mode) is not bool or schema != arch.TRACE_SCHEMA:
         raise ValueError("invalid diagnostics mode or schema")
     return dict(diagnostics=mode, diagnostic_schema=schema)
@@ -68,7 +71,7 @@ def validate(state):
             )
             if not 0 <= session["checks"] <= 6 - pending:
                 raise ValueError("preflight accounting")
-    current = arch.version(state) == arch.VERSION
+    current = arch.version(state) in arch.TRACE_V2
     previous = arch.version(state) == arch.PREVIOUS
     diagnostic_metadata(state)
     diagnostics = state["candidate"].get("diagnostics")
@@ -232,7 +235,7 @@ def read(path, digest):
             dict(
                 identity=state["identity"],
                 dataset=state["dataset"],
-                version=arch.VERSION,
+                version=arch.version(state),
                 final=manifest["final"],
                 **metadata,
             )
@@ -294,7 +297,7 @@ def read(path, digest):
     summary = analyze(state, manifest["final"])
     if manifest["final"]:
         recount(payload, summary)
-        if arch.version(state) in (arch.PREVIOUS, arch.VERSION) and payload[
+        if arch.version(state) in arch.TRACED and payload[
             "clients.csv"
         ] != table(client_rows(state)):
             raise ValueError("client recount mismatch")

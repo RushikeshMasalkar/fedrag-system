@@ -75,3 +75,53 @@ proposal transiently to an approved reviewer, with no reference during
 judgment and no logging, notebook display or text export. Retain only
 reviewed categorical decisions. The current shared notebook provides no
 such isolated review surface. No raw inspection mode is enabled or supplied.
+
+### What the v2.1 predicates establish
+
+The [measured routes](TRACK_A_RESULTS.md#diagnostic-pilot-closeout) separate
+four questions that can have different answers.
+
+* Scoring compares a proposal to the references after coordination.
+  `shown_support` searches normalized text on the annotated page in the
+  displayed prefix. `span_support` instead checks the proposed value as
+  contiguous case-folded Unicode word tokens in the cited passage.
+  Punctuation and original spacing are lost. Neither proves entailment.
+* `grounding.verified` requires nonempty non-stopword answer content, all
+  those value tokens and all digit-bearing question tokens in each citation.
+  Without digit-bearing tokens it requires at least the smaller of two and
+  the count of distinct non-stopword question terms in common.
+  `candidate_b.rejection` explains failed predicates. On Q7/Q8 the question
+  threshold failed despite value presence. Q11 lacked a required value
+  token at the selected rank. H4 can accept unordered tokens or a different
+  relation, as distinct from the prompt's literal-copy requirement.
+* `EgressGuard` scans the flattened key and value against local sources.
+  A whole title token sequence can occur inside the value, key or across
+  both without equaling the value. Compact and sequence checks are separate.
+  The narrow replay needs a unique approved exact normalized title, cited
+  presence and a value that passes the sensitivity screen. On Q6 the flags
+  concern the proposed value and its exact title lookup. They cannot tell
+  us whether the actual triggering title was public, sensitive or a proper
+  substring. The independent permission screen also blocked both claims.
+* The status and predicate fields reveal no provable H4 or guard defect.
+  A reference match grants neither local support nor disclosure authority.
+  A privacy rejection is a control outcome, separate from a reported leak.
+
+### Minimal local adjudication proposal
+
+No raw historical question, proposed string, triggering title, token sets,
+ordered passages, boundary offsets or model rationale can be recovered from
+these receipts. A reconstruction cannot certify the original model choice.
+For a separately authorized future review, freeze the decision first. At the
+originating site only, provide an approved reviewer with a transient,
+read-only, reference-blind view of the query, selected rank, proposal and
+cited text. For an abstention inspect each displayed chunk separately in
+order. Reveal an adjacent boundary only to classify split support, never
+to pool evidence for a vote. For a lexical rejection check missing tokens
+locally. For a title block start with match location and eligibility bits,
+allowing the minimum protected comparison only to a cleared local reviewer.
+Record at most approved aggregate counts of single-chunk support, ambiguity,
+boundary dependence, wrong citation, missing value, insufficient overlap,
+title eligibility or indeterminate cases. Suppress small identifying cells.
+Discard the view and bindings immediately. No raw logs, screenshots,
+notebook output, answer hashes, source IDs, prediction edits or new calls.
+The current runtime has no such review channel.
