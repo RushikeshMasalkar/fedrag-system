@@ -1,5 +1,11 @@
 # Track A · candidate and freeze record
 
+**27 December 2026 · Track A baseline unfrozen.** The
+[diagnostic amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment)
+permits one fresh v2.1 development pilot with diagnostics ON. Execution
+is pending. A pass permits manual review only. Promotion, lock, freeze
+and held-out evaluation remain blocked.
+
 **26 December 2026 · Architectures A and B closed.** The first
 [paired Architecture B result](TRACK_A_RESULTS.md#final-architecture-b-closeout)
 returned `DEVELOPMENT_FAIL`. The Track A baseline remains unfrozen.
@@ -7,10 +13,8 @@ returned `DEVELOPMENT_FAIL`. The Track A baseline remains unfrozen.
 The [offline diagnostic amendment](TRACK_A_PREREGISTRATION.md#offline-diagnostic-amendment--26-december-2026)
 permits engineering work within the local-generation family. The
 [v2.1 integrity repair](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
-has synthetic validation only. The [diagnostic pilot amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending)
-is pending human approval. All four previous execution authorizations
-are consumed. Preserve the closed decisions, unfrozen baseline and
-prohibitions on promotion, lock and held-out evaluation.
+has synthetic validation only. All four previous Architecture B execution
+authorizations are consumed.
 
 The first two Architecture B attempts
 stopped in Cell 5. The first cause remains unknown. The one authorized

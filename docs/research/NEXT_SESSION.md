@@ -1,19 +1,22 @@
 # Track A · Architecture B attempt disposition
 
-**Offline checkpoint · 26 December 2026.** The researcher can approve or
-decline the [pending diagnostic pilot](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending).
-No live step is authorized. The [v2.1 build and pins](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+**27 December 2026 · Authorized once, execution pending.** The
+[diagnostic pilot amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment)
+covers only commit `a9e25c9d7d852c62c981843a9702776426eea893`.
+The [v2.1 build and pins](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
 passed 558 offline tests, including 74 Architecture B tests. The
 [question matrix](TRACK_A_RESULTS.md#diagnostic-evidence-matrix--26-december-2026)
 describes the remaining limits. All earlier authorizations are consumed.
 Use `bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b`
-to compare the prospective pins. Keep v1 receipts under their original
+to compare the authorized pins. Keep v1 receipts under their original
 identity. The historical notebook is available at `bd149bf`.
 
-### Conditional instructions for a separately authorized diagnostic pilot
+### One fresh diagnostic pilot
 
-Only after explicit approval of this exact diagnostic build, use a private copy of
+Use a private copy of
 [`FedRAG_Track_A_Arch_B_Kaggle.ipynb`](../../notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb).
+The pinned notebook's draft label predates the authorization above.
+Enable the seven switches only in that copy and in the order below.
 Use one fresh T4 session, internet for setup, no prior checkpoint and no
 saved output. Start timing at GPU allocation. Keep repository defaults false.
 

@@ -713,5 +713,14 @@ four overlap paths.
 | `mypy src scripts tests` | 113 source files, no issues |
 | `python scripts/track_a.py plan --arch-b` | Pins above, development only |
 
-The [single prospective amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending)
-remains pending human approval. All previous executions remain closed.
+At this checkpoint the [diagnostic amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment)
+awaited human approval. All previous executions remained closed.
+
+### 2026-12-27 · Diagnostic pilot authorized once
+
+The user approved one fresh development pilot at
+`a9e25c9d7d852c62c981843a9702776426eea893` with the v2.1 pins above and
+diagnostics ON. The [amendment](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment)
+retains the cohort, limits, safeguards and thresholds. The authorization
+is unused. No new measurements, behavioral changes or baseline decision
+accompany this record.

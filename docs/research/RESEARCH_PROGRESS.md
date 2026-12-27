@@ -177,6 +177,13 @@ rejects inconsistent diagnostics and mismatched verification modes.
 Anonymous ordinals now distinguish equally sized vote groups within a
 question. Matched OFF and ON synthetic pilots produced identical decisions.
 All 558 offline tests passed, including 74 focused tests. The
-[proposed diagnostic pilot](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment--pending)
-awaits human approval. All prior authorizations remain consumed, the
-measured failure stands and the Track A baseline remains unfrozen.
+[proposed diagnostic pilot](TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment)
+awaited approval at that checkpoint. All prior authorizations remain consumed.
+The measured failure stands and the Track A baseline remains unfrozen.
+
+### 2026-12-27 · Diagnostic pilot authorized
+
+One fresh Architecture B v2.1 pilot may collect the
+[missing failure diagnostics](TRACK_A_RESULTS.md#diagnostic-evidence-matrix--26-december-2026)
+with diagnostics ON. [Execution](NEXT_SESSION.md) is pending. No retry,
+resume, tuning, formal evaluation or freeze is authorized.

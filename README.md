@@ -1,6 +1,24 @@
 # Cross-silo FedRAG
 
-**Current clean study** · [Track A](docs/research/TRACK_A_PREREGISTRATION.md) evaluates single-hop answers on bounded Natural Questions. [Private Kaggle notebook](notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Results and prior evidence](docs/research/TRACK_A_RESULTS.md) · [Freeze record](docs/research/TRACK_A_FREEZE.md). Real development and evaluation are pending. Earlier HotpotQA entries below are historical.
+[Track A](docs/research/TRACK_A_PREREGISTRATION.md) studies single-hop Natural Questions
+on a bounded corpus. Five logical clients on one host combine dense FAISS
+and BM25 retrieval by reciprocal rank fusion. They share a local Qwen3-8B
+generator. Each client checks evidence and disclosure before sending a
+vote or abstention to the coordinator. Raw passages stay local.
+
+**Latest development result** · [Architecture B](docs/research/TRACK_A_RESULTS.md#final-architecture-b-closeout)
+failed both readiness thresholds. Strict A2 achieved 7/20 exact matches
+and 14/20 technically complete decisions against minima of 9/20 and 19/20.
+The [Track A baseline](docs/research/TRACK_A_FREEZE.md) remains unfrozen.
+Formal evaluation is pending.
+
+The [latest recorded offline validation](docs/research/RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+passed 558 tests. Architecture B v2.1 instrumentation is ready for
+[one authorized diagnostic pilot](docs/research/TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment).
+The [notebook](notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb) defaults to all
+approvals off. No live v2.1 result is available.
+
+## Earlier studies
 
 The full synthetic development study completed 119/128 observations. I6 completed 16/16, with 10/15 factual EM and 16/16 strict compliance. [Held-out Phase 3J](docs/research/PHASE3J_RESULTS.md) completed 318/320 observations with 80/80 strict compliance for J2.
 
@@ -9,7 +27,7 @@ The [Phase 3L notebook](notebooks/FedRAG_Phase3L_Hotpot_EndToEnd_Kaggle.ipynb) a
 
 [Phase 3M](docs/research/PHASE3M_PROTOCOL.md) compares a fresh five-site run with an independent single-store public reference. [Private Kaggle runbook](docs/research/PHASE3M_KAGGLE.md) · [Notebook](notebooks/FedRAG_Phase3M_Hotpot_Diagnostic_Kaggle.ipynb). [Verified partial 3M results](docs/research/PHASE3M_RESULTS.md) show 0/6 strict EM in both five-site conditions.
 
-[Clean final workflow](docs/research/CLEAN_FINAL.md) · [Private notebook](notebooks/FedRAG_Clean_Final_Kaggle.ipynb). Offline validated. Live evaluation pending.
+[Clean Final](docs/research/CLEAN_FINAL.md) · [Private notebook](notebooks/FedRAG_Clean_Final_Kaggle.ipynb). The [investigator reported](docs/research/TRACK_A_RESULTS.md#why-restrict-the-task-to-short-factual-answers) a failed development gate. Receipt verification is pending.
 
 [Phase 3P results](docs/research/PHASE3P_RESULTS.md) include one correct annotated cross-client comparison and nine incomplete decisions.
 

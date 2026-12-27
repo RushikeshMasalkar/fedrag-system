@@ -1,12 +1,28 @@
 # FedRAG implementation status
 
-**23 December 2026 · Track A.** The active study uses five logical sites and frozen retrieval for single-hop Natural Questions. Multi-hop development is paused. [Registered plan](docs/research/TRACK_A_PREREGISTRATION.md) · [Evidence status](docs/research/TRACK_A_RESULTS.md) · [Candidate and freeze](docs/research/TRACK_A_FREEZE.md). Development, evaluation and freeze await verified receipts. The earlier implementation audit below describes its original checkpoint.
+## Track A · 27 December 2026
+
+Five logical clients use frozen BGE-small with FAISS and BM25 hybrid
+retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.
+The [latest measured Architecture B pilot](docs/research/TRACK_A_RESULTS.md#final-architecture-b-closeout)
+returned `DEVELOPMENT_FAIL`. Strict A2 reached 7/20 exact matches and
+14/20 technical completion, below the required 9/20 and 19/20 respectively.
+The [Track A baseline](docs/research/TRACK_A_FREEZE.md) remains unfrozen.
+Formal evaluation is pending and requires separate approval.
+
+The [latest recorded offline validation](docs/research/RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+passed 558 tests. The v2.1 diagnostic instrumentation is ready for
+[one authorized development pilot](docs/research/TRACK_A_PREREGISTRATION.md#full-diagnostic-pilot-amendment).
+Execution is pending. All seven [notebook](notebooks/FedRAG_Track_A_Arch_B_Kaggle.ipynb)
+approvals default to false.
+
+## Historical implementation audit
 
 Audit base on main `a23c370ec71e14d5533290577f3648a321d84148`. The clean
 system is **partially implemented**. [Capability audit](docs/research/IMPLEMENTATION_AUDIT.md)
 and [historical evidence](docs/research/EXPERIMENT_REGISTRY.md) have different scopes.
 
-## Frozen track
+## Frozen synthetic I6 track
 
 I6 remains frozen. The [development study](docs/research/FULL_DEVELOPMENT_RESULTS.md)
 finished 119/128 observations with 234 calls. I6 completed 16/16, scored
@@ -37,7 +53,7 @@ LM Studio 0.4.31+1 installed, configured alias qwen3-8b, loopback
 byte GGUF and cached BGE-small safetensors matched both SHA-256 values in
 [the freeze](configs/baselines/i6_clean_v1.yaml). No benchmark raw directory.
 
-[Clean final workflow](docs/research/CLEAN_FINAL.md) · [Private notebook](notebooks/FedRAG_Clean_Final_Kaggle.ipynb). Offline validated. Live evaluation pending.
+[Clean Final](docs/research/CLEAN_FINAL.md) · [Private notebook](notebooks/FedRAG_Clean_Final_Kaggle.ipynb). The [investigator reported](docs/research/TRACK_A_RESULTS.md#why-restrict-the-task-to-short-factual-answers) a failed development gate. Receipt verification is pending.
 
 [Phase 3P results](docs/research/PHASE3P_RESULTS.md) include one correct annotated cross-client comparison and nine incomplete decisions.
 

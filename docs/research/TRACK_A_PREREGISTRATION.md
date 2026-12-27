@@ -1,5 +1,9 @@
 # Track A · single-hop protocol
 
+**27 December 2026.** The [diagnostic amendment](#full-diagnostic-pilot-amendment)
+authorizes one fresh Architecture B v2.1 development pilot. Execution
+is pending. The prior development decisions and budgets stand.
+
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
 Architecture B attempts stopped before measurement and remain closed.
@@ -558,10 +562,11 @@ thresholds remain fixed. The [engineering record](RESEARCH_LOG.md#architecture-b
 identifies the build. Its diagnostic flag defaults false and enters the
 execution identity. Never relabel or merge v1 receipts into v2.
 
-### Full diagnostic pilot amendment · PENDING
+### Full diagnostic pilot amendment
 
-**26 December 2026 · Pending independent human approval.** No execution
-is authorized. This proposal covers one fresh development session on
+**Proposed 26 December 2026 · Authorized once on 27 December 2026.**
+The user explicitly approved one fresh development session at runtime commit
+`a9e25c9d7d852c62c981843a9702776426eea893` using
 [`track-a.arch-b.v2.1`](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
 with schema `track-a.arch-b.trace.v2` and specification
 `b4b8523dd5b2293530a2627cb1d5c6ba58906fd5642fda119f4ff7872121abdc`.
@@ -569,13 +574,15 @@ Retain the pinned Qwen3-8B Q4_K_M, BGE-small, Natural Questions revision,
 checksums and cohort assignments. All four prior authorizations are
 consumed. Carry no state, calls or time forward.
 
-The purpose is operational diagnostic evidence collection on the same
-cohort. This design offers no promised gain or independent confirmation.
-Only after approval require explicit diagnostics ON from Cell 2 through
+Collect the [missing diagnostics for prior failures](TRACK_A_RESULTS.md#diagnostic-evidence-matrix--26-december-2026)
+on the same cohort. This repeated development sample cannot establish
+independent confirmation. Require explicit diagnostics ON from Cell 2 through
 verification. All seven repository switches remain false. Preserve the
 existing citation, H4, permission, redaction and disclosure requirements.
 Use one T4 session. Stop on failure or interruption with no retry or
-resume. Preserve verified receipts and keep them private.
+resume. Preserve verified receipts and keep them private. This authorization
+excludes behavioral changes, formal evaluation, baseline freezing and
+all subsequent experiments.
 
 Collect the observations without additional inference. Do not tune from
 partial results. Compare
@@ -585,15 +592,17 @@ change. Do not infer semantic error from a proxy. Any subsequent behavior
 change or experiment needs separate review and prospective approval.
 
 * Use the existing 20 development questions, 200 pages, five logical clients,
-  A1 and A2 at seed 42. The minimum full paired collection is 200 study
-  calls with six preflight checks. Cap at those totals and 3,600 seconds
-  including setup. Stop immediately at any cap, control failure or the
-  first paired result. Preserve incomplete reservations without retry.
+  A1 and A2 at seed 42. A full paired collection requires the entire
+  combined allowance of **200 study calls and six preflight calls**.
+  Limit the session to **3,600 seconds from GPU allocation**, including
+  setup. Stop immediately at any cap, control failure or the first paired
+  result. Preserve incomplete reservations without retry.
 * Require a verified final receipt, correct cohort and assignments, complete
   accounting, no uncertain calls or checks, all scientific, budget, privacy
   and integrity checks, zero reported violations or leaks, strict A2 EM
-  at least 9/20 and technical completion at least 19/20. Report non-owner
-  proposals against 6/60 separately. A pass permits manual review only.
+  at least 9/20 and technical completion at least 19/20. Report the A2
+  non-owner nonempty proposal target of at most 6/60 separately as a
+  diagnostic. A pass permits manual review only.
 * Only after a pass, a separate authorization and a reproducible candidate
   lock could formal validation use 100 fresh untouched questions and
   1,000 pages, both layouts at seeds 42, 137 and 2026. Require mean A2
