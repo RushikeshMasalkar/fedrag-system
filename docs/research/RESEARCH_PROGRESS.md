@@ -224,5 +224,14 @@ The baseline remained unfrozen.
 
 The [seventh authorization](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
 covers only `track-a.arch-b.v4` at `4cacb55` with diagnostics ON. The
-measured v3 control and development thresholds remain fixed. No v4
-calls have been made. The baseline remains unfrozen.
+measured v3 control and development thresholds remained fixed. At
+authorization no v4 calls had been made. The baseline remained unfrozen.
+
+### 2026-12-28 · V4 P2 consumed
+
+The [verified v4 result](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) failed
+both criteria at 8/20 strict A2 EM and 16/20 completion. Q15 supplied
+the extra correct answer. Q12 added one complete wrong agreement. Both
+Q11 missing-value events persisted. All seven authorizations are closed.
+The [synthetic study](RESEARCH_LOG.md#recurring-failure-diagnostic) found
+no predicate mismatch. Historical alternative support remains unknown.

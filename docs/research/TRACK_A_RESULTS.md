@@ -2,14 +2,10 @@
 
 **Three earlier development receipts verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
 
-**27 December 2026 · [V3 P0 pilot DEVELOPMENT_FAIL](#v3-p0-pilot-closeout).**
-Strict A2 scored 7/20 EM with 15/20 technically complete decisions.
-The [v2.1 diagnostic](#diagnostic-pilot-closeout) and
-[first paired Architecture B result](#final-architecture-b-closeout)
-retain their original decisions. All six earlier Architecture B approvals
-are consumed. The [authorized v4 P2 pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
-awaits execution and has no measured result. V3 remains the fixed
-comparator and the baseline remains unfrozen.
+**28 December 2026 · [V4 P2 pilot DEVELOPMENT_FAIL](#v4-p2-pilot-closeout).**
+Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot-closeout)
+remains at 7/20 and 15/20. All seven Architecture B authorizations
+are consumed and the baseline remains unfrozen.
 
 ## Why restrict the task to short factual answers?
 
@@ -1216,3 +1212,216 @@ The [permutation checks](RESEARCH_LOG.md#p2-citation-choice-feasibility)
 found no indexing error. The reason for the historical choices remains
 unknown. Even a hypothetical additional correct and complete Q11 alone
 would leave 8/20 EM and 16/20 completion, below both thresholds.
+
+## V4 P2 pilot closeout
+
+**28 December 2026 · DEVELOPMENT_FAIL.** The [P2-only pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
+consumed the seventh Architecture B authorization. Strict A2 missed both
+thresholds. The gain in EM came from Q15 and the gain in completion came
+from Q12. The two missing-value events persisted on Q11. Stop here.
+
+### Receipt verification
+
+| Item | Pin |
+|---|---|
+| Runtime | `4cacb553cae7da943c6453c2423a2e17022443ee` |
+| Authorization | `72075a29951dd99555fbf4e9b4c04074f8be6f49` |
+| V4 specification | `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c` |
+| V4 final ZIP SHA-256 | `52825815e04160cb89bc665c21d788a44e2e201f660ad9ae4c623bbe4af2a48b` |
+| Fixed v3 ZIP SHA-256 | `47d81160594955183c9b2b32902f5b00b8472c80cca9231e9b707441419696fc` |
+| Fixed v3 specification | `90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c` |
+
+Matched the local archives by externally supplied digest and kept v4
+separately in private delivery. No independent Cell 8 digest was available.
+Both final archives passed CRC, exact 21-member checks, all 20 member
+hashes and the production reader with diagnostics ON and trace v2. The
+reader validated identities and recounted route tables, summaries and
+decisions. The reconstructed [v4 pins](RESEARCH_LOG.md#v4-citation-choice-validation)
+matched. The amendment adds `citation-choice.v1` and pins v3 as comparator.
+Both used `passage-position.v1`, identical protocol, weights, backend
+binary and libraries, the same development manifest and both assignment
+digests. Matched by layout, seed 42, zero-based question and site.
+Integrity, preflight, separation, privacy, leakage and budget checks passed.
+
+### Paired outcomes
+
+| Endpoint | A2 v3 | A2 v4 | A1 v3 | A1 v4 |
+|---|---:|---:|---:|---:|
+| Strict EM | 7/20 | **8/20** | 0/20 | 0/20 |
+| Technical completion | 15/20 | **16/20** | 16/20 | 17/20 |
+| Coverage | 9/20 | 11/20 | 0/20 | 0/20 |
+| Selective EM | 7/9 | 8/11 | Undefined | Undefined |
+| Mean F1 | 0.3833 | 0.4667 | 0 | 0 |
+| Incorrect answers | 2 | 3 | 0 | 0 |
+| Empty / insufficient / conflict | 5 / 1 / 0 | 5 / 0 / 0 | 7 / 9 / 0 | 6 / 11 / 0 |
+
+Majority matched strict on these endpoints. Supermajority had the same
+completion but no answers in either layout. A2 retained all seven v3
+hits, gained one and lost none. A1 retained, gained and lost zero.
+Resampling 20 matched question indices 5,000 times with replacement
+(seed 73021) gave descriptive 95% percentile ranges of 0 to +15 percentage
+points for each A2 primary difference. The cohort is small and reused.
+Neither the extra correct answer nor the lower selective EM establishes
+a repeatable treatment effect.
+
+| Strict transition | A2 questions | A1 questions |
+|---|---|---|
+| Correct → correct | 2, 4, 9, 10, 14, 17, 19 | None |
+| Incorrect → incorrect | 0, 13 | None |
+| Incomplete → incomplete | 6, 7, 8, 11 | 6, 7, 8 |
+| Empty → empty | 1, 3, 5, 16, 18 | 1, 3, 5, 11, 16, 18 |
+| Insufficient → insufficient | None | 0, 2, 4, 9, 10, 13, 14, 17, 19 |
+| Q12 | Incomplete → incorrect | Incomplete → insufficient |
+| Q15 | Insufficient → correct | Empty → insufficient |
+
+* **Q15** gained a correct rank-1 vote from A2 site 1 alongside site 0.
+  The pair agreed on one page. A1 site 0 changed from empty to one
+  correct vote below quorum.
+* **Q12** lost both A2 budget failures at sites 0 and 1. V3 reported six
+  whitespace words and six groups on each. V4 released two agreeing
+  rank-1 votes from one page with zero EM. A1 site 0 also replaced a
+  budget failure with a single wrong vote. This accounts for both
+  completion gains and the additional wrong A2 pair.
+* **Q14** remained correct in A2. Both owners moved from rank 2 to 1,
+  as did A1 site 3. Q12 and Q15 account for all three A2 and both A1
+  route status transitions. Including newly checked proposals, five A2
+  and three A1 cited positions changed. The guard status at Q6 stayed
+  the same while the underlying reason changed.
+
+### Routing and verification
+
+| Per 100 routes unless specified | A2 v3 | A2 v4 | A1 v3 | A1 v4 |
+|---|---:|---:|---:|---:|
+| Owner page Recall@5 | 40/40 | 40/40 | 20/20 | 20/20 |
+| First reference hit through ten / displayed | 36 / 36 | 36 / 36 | 18 / 17 | 18 / 17 |
+| Non-owner proposals | 0/60 | 0/60 | 0/80 | 0/80 |
+| Proposals / explicit abstentions | 29 / 71 | 30 / 70 | 13 / 87 | 14 / 86 |
+| Valid citations / proposals | 27/29 | 30/30 | 12/13 | 14/14 |
+| Invalid / unchecked | 0 / 73 | 0 / 70 | 0 / 88 | 0 / 86 |
+| Cited rank equals first reference rank / valid | 15/27 | 20/30 | 7/12 | 10/14 |
+| Normalized span absent / checked citations | 4/27 | 3/30 | 1/12 | 1/14 |
+| Local EM hits / citation proxy hits | 21 / 19 | 20 / 18 | 9 / 9 | 9 / 9 |
+| Early budget failures | 2 | 0 | 1 | 0 |
+| Ordinary H4 rejections / checked | 5/24 | 5/27 | 1/10 | 1/12 |
+| Question overlap / missing value | 3 / 2 | 3 / 2 | 1 / 0 | 1 / 0 |
+| Guard status / unresolved title overlap / title verification failure | 3 / 3 / 0 | 3 / 1 / 2 | 2 / 2 / 0 | 2 / 1 / 1 |
+| Successful title replays | 4 | 4 | 2 | 2 |
+| Released votes | 19 | 22 | 9 | 11 |
+| Correct / incorrect pairs | 7 / 2 | 8 / 3 | 0 / 0 | 0 / 0 |
+| Correct / incorrect singletons | 1 / 0 | 0 / 0 | 7 / 2 | 8 / 3 |
+
+Every matched route retained owner status, page rank, fitted passage count,
+first reference rank, displayed reference visibility and prompt token count.
+All owners ranked first. Only A1 Q2 site 2 displayed four passages in each
+run. The other 199 displayed five. A1 Q11 had its first reference hit at
+six. Q16 and Q18 lacked hits through ten on both layouts. No differences
+in these packing indicators were observed. Equal counts cannot establish
+byte equality. All generations stopped normally. Unchecked citations were
+empty responses or early budget exits. No schema, transport or context
+failures occurred. The A2 non-owner target was met separately.
+
+Citations to positions 1 / 2 / 3 numbered 13 / 6 / 8 → 18 / 4 / 8
+in A2 and 6 / 3 / 3 → 9 / 2 / 3 in A1. Neither run cited positions 4
+or 5. The first reference rank was unchanged on every matched route.
+The maximum prompt length was 1,593 tokens in each layout and run.
+
+Counted each vote group once within its question. Every group represented
+one distinct page. A2 Q0 and Q13 retained wrong agreement and Q12 joined
+them. Group ordinals cannot identify answers across runs. The span and
+citation proxies, local EM and rank alignment measure different properties.
+
+**Two H4 denominators.** The ordinary route field gives missing-value
+rates of 2/24 → 2/27 in A2 and 0/10 → 0/12 in A1. Including proposals
+checked only inside title replay gives 2/24 → 2/29 and 0/10 → 0/13.
+Count each proposal once even if a successful title replay checks it
+twice. The A2 frequency stayed 2/100, both at Q11 sites 2 and 3. Neither
+of the two v4 Q6 identifier failures is a missing-value failure.
+
+**Attribution.** A2 v4 has 22 answers, 70 empty packets, five ordinary
+H4 rejections and three guard-status routes. Two of those three are Q6
+sites 3 and 4. Both had an eligible public title, a cited span and
+permission. Secondary H4 failed `identifier_missing`, yielding
+`title_unsupported` with no ordinary H4 field. A1 Q6 site 3 followed
+the same path. The third A2 guard route was Q8 site 3, where title
+overlap remained blocked with no cited span and zero permission.
+The primary metric gives privacy precedence at Q8 despite the separate
+site 2 overlap failure. Thus the 12 A2 misses comprise one privacy
+question (Q8), three verification questions (Q6, Q7, Q11), six generation
+and two retrieval attributions. No title failure is added twice. Both
+runs reported zero privacy violations and zero leaks. V3 primary counts
+were two privacy, two verification, one technical, five generation,
+one quorum and two retrieval. The production metric assigns primary
+causes only for A2.
+
+### Resources and call accounting
+
+| Metric | A2 v3 | A2 v4 | A1 v3 | A1 v4 |
+|---|---:|---:|---:|---:|
+| Prompt tokens | 111,299 | 111,299 | 110,686 | 110,686 |
+| Completion tokens | 5,997 | 6,000 | 5,470 | 5,474 |
+| Generation seconds | 328.71 | 370.31 | 289.86 | 329.09 |
+| Mean / median seconds per route | 3.287 / 2.780 | 3.703 / 3.149 | 2.899 / 2.743 | 3.291 / 3.098 |
+| Maximum seconds | 20.898 | 20.923 | 4.451 | 5.326 |
+
+V4 was faster on 0/100 matched A2 and 1/100 A1 routes. Separate T4
+sessions preclude isolating a latency effect. Peak VRAM was 5,889 MiB
+in both. GPU elapsed time was 1,763.27 → 2,427.69 seconds including setup
+and runner time was 923.06 → 1,009.40 seconds. Each final receipt accounts
+for 200 planned and recorded unique routes and six preflight checks in
+one allocation, with zero outstanding reservations, uncertain calls,
+uncertain checks or unused study calls.
+
+### Recurring A2 incompleteness
+
+Confirmed the same development cohort and both assignment digests before
+intersecting the four final runs. V1, v2.1, v3 and v4 respectively left
+{4, 6, 7, 8, 11, 12}, {4, 6, 7, 8, 11, 12, 16}, {6, 7, 8, 11, 12}
+and **{6, 7, 8, 11}** incomplete. Those last four form the intersection.
+V4 correct IDs {2, 4, 9, 10, 14, 15, 17, 19} equal the union of all
+earlier correct sets. Q15 was already correct in v1. Even picking the
+best recorded outcome per question would leave both thresholds unmet.
+
+**Owner transitions.** Each cell lists outcome, cited position, then
+three bits in order for local EM, permission and normalized cited span.
+All 32 owner proposals asserted all three support flags. The twelve
+non-owner routes per run explicitly abstained. A question mark denotes
+unavailable telemetry. V1 lacks cited ranks, exact title flags and
+specific failed H4 predicates.
+
+| Question / site | V1 | V2.1 | V3 | V4 |
+|---|---|---|---|---|
+| Q6 / 3 | Title ? 101 | Title P1 101 | Title P1 101 | Identifier P1 011 |
+| Q6 / 4 | Title ? 101 | Title P1 101 | Title P1 101 | Identifier P1 011 |
+| Q7 / 2 | Vote ? 111 | Overlap P3 111 | Overlap P3 111 | Overlap P3 111 |
+| Q7 / 3 | H4 ? 111 | Overlap P3 111 | Overlap P3 111 | Overlap P3 111 |
+| Q8 / 2 | H4 ? 111 | Overlap P1 111 | Overlap P1 010 | Overlap P1 011 |
+| Q8 / 3 | H4 ? 111 | Overlap P1 111 | Title P1 000 | Title P1 000 |
+| Q11 / 2 | H4 ? 110 | Value P1 110 | Value P3 110 | Value P3 110 |
+| Q11 / 3 | H4 ? 110 | Vote P4 111 | Value P3 110 | Value P3 110 |
+
+Vote means H4 passed and the site released an answer. H4 means rejection
+with reason unknown. Overlap and Value are H4 `question_overlap` and
+`value_missing`. Title means unresolved title protection. Identifier
+means the guard recorded `title_unsupported` with H4 `identifier_missing`.
+Among these traced owners only Q6 v4 and Q8 site 3 in v3/v4 reported exact
+public title matches. All traced owners reported no sensitive-title flag.
+An original title overlap can occur without an exact normalized title match.
+
+* **Q6** moved from title protection to secondary verification failure.
+  The two rank-1 proposals ceased matching a reference locally. No record
+  shows whether another displayed passage met the identifier requirement.
+* **Q7** lost one previously released vote after v1. Later both P3
+  citations contained the proposed span but failed question overlap.
+  A first reference hit at P1 cannot show that P1 would pass H4.
+* **Q8** had two local hits through v2.1 and none subsequently. Site 2
+  regained span presence in v4 while still failing question overlap.
+  Site 3 remained title-blocked. The first reference hit was P1.
+* **Q11** had one passing P4 vote in v2.1. Both v3 and v4 sites cited P3
+  with local EM but no cited span. The first reference hit was P4.
+  Earlier acceptance at one site cannot validate a later unobserved
+  value against another passage.
+
+These are recurring question IDs and observed checks. No historical
+claim identity, semantic support, avoidable rejection or viable alternative
+citation can be inferred from this table. See the [synthetic diagnostic
+and proposed review](RESEARCH_LOG.md#recurring-failure-diagnostic).

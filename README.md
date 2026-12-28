@@ -6,18 +6,17 @@ and BM25 retrieval by reciprocal rank fusion. They share a local Qwen3-8B
 generator. Each client checks evidence and disclosure before sending a
 vote or abstention to the coordinator. Raw passages stay local.
 
-**Latest development result** · The [Architecture B v3 P0 pilot](docs/research/TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
-returned `DEVELOPMENT_FAIL`. Strict A2 reached 7/20 EM and 15/20 technical
-completion against minima of 9/20 and 19/20. Coverage was 9/20.
-The earlier v2.1 result remains 6/20 EM and 13/20 complete. All six earlier
-Architecture B authorizations are consumed. The [baseline](docs/research/TRACK_A_FREEZE.md)
-remains unfrozen and formal evaluation is blocked.
+**Latest development result** · The [Architecture B v4 P2 pilot](docs/research/TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
+returned `DEVELOPMENT_FAIL`. Strict A2 reached 8/20 EM and 16/20
+technical completion against minima of 9/20 and 19/20. Coverage was
+11/20 and selective EM was 8/11. The v3 control remains at 7/20 EM
+and 15/20 completion. All seven Architecture B authorizations are consumed.
 
-**Authorized, awaiting execution.** One fresh private Kaggle T4 pilot of
-[Architecture B v4 P2](docs/research/TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
-is authorized with diagnostics ON. Follow the [private notebook instructions](docs/research/NEXT_SESSION.md#authorized-notebook-and-order)
-at runtime `4cacb55`. All seven repository switches remain off. The pilot
-has no measured result. No retry or resume is authorized.
+The same [four questions](docs/research/TRACK_A_RESULTS.md#recurring-a2-incompleteness)
+remained incomplete across all four measured runs. The proposed next
+decision is a [privacy and feasibility review](docs/research/RESEARCH_LOG.md#recurring-failure-diagnostic).
+No further experiment is authorized. The [baseline](docs/research/TRACK_A_FREEZE.md)
+remains unfrozen and formal evaluation is blocked.
 
 ## Earlier studies
 

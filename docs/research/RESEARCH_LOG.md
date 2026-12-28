@@ -1021,8 +1021,8 @@ checks passed.
 
 27 December 2026 · The project owner explicitly approved the
 [existing P2-only amendment](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
-for one fresh private Kaggle T4 allocation. This seventh authorization
-is unused. All six earlier Architecture B authorizations remain closed.
+for one fresh private Kaggle T4 allocation. At approval the seventh authorization
+was unused. All six earlier Architecture B authorizations remain closed.
 No live calls, asset acquisition or notebook execution occurred during
 this documentation update.
 
@@ -1043,3 +1043,100 @@ at seed 42 with diagnostics ON. Allow at most 200 study calls, six preflight
 calls and 3,600 seconds including setup. Preserve all privacy, integrity
 and accounting gates. Strict A2 EM ≥9/20 and completion ≥19/20 remain
 necessary for manual review. No retry, resume, evaluation or baseline freeze.
+
+### Recurring failure diagnostic
+
+28 December 2026 · The [v4 P2 closeout](TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
+consumed the seventh authorization. The locally verified result is
+`DEVELOPMENT_FAIL`. Both v3 and v4 recorded the same two Q11
+missing-value failures. No further execution is authorized.
+
+**Production path.** The position adapter in [arch_b](../../src/fedrag/track_a/arch_b.py)
+validates the shown prefix and resolves the emitted label against local
+ownership. It sends the single claim to [local.judge](../../src/fedrag/track_a/local.py)
+with the Candidate B verification path. The original disclosure guard
+runs before ordinary H4. A unique public, nonsensitive title with a
+cited span may qualify for replay. An eligible replay that fails H4 returns
+a guard rejection with `title_unsupported`. No failed proposal becomes an
+empty vote. [Study coordination](../../src/fedrag/track_a/study.py) needs
+five valid packets for completion, including explicit abstentions.
+
+[grounding.verified](../../src/fedrag/grounding.py) checks the cited row.
+Every digit-bearing query term must occur when identifiers are present.
+Otherwise the passage needs at least two remaining content terms, or
+all of them if fewer than two remain. The proposed value must have
+nonempty content and every content term must occur in that same row.
+This differs from normalized contiguous span presence. [candidate_b.rejection](../../src/fedrag/track_a/candidate_b.py)
+explains failures and cannot grant release. Architecture B retains the
+predicate on either rejection path. [Diagnostics](../../src/fedrag/track_a/diagnostics.py)
+validate permitted field combinations. [Metrics](../../src/fedrag/track_a/metrics.py)
+count ordinary H4 checks using the H4 field. For primary failures they
+assign one category per missed A2 question, prioritizing actual guard
+blocks over verification and treating title verification as verification.
+
+**Synthetic matrix.** The [test-only probe](../../tests/test_track_a_citation_choice.py)
+runs after coordination on invented fixtures. It inspects one client's
+shown prefix, question and unchanged resolved proposal without references.
+It counts whether any individual row meets question conditions, any row
+meets both question and value conditions, and the selected row meets both.
+It discards intermediate comparisons. Only category counts are used.
+Empty, malformed and unchecked proposals remain unassessed. The tests
+compare outputs and decisions before and after the probe and observe the
+real verification calls. They never replace a citation or authorize egress.
+
+| Invented case | Any question match / any joint match / selected joint match | Observed outcome |
+|---|---|---|
+| Answer supported elsewhere | Yes / yes / no | Selected citation fails value presence |
+| No passage has enough query overlap | No / no / no | Question overlap fails |
+| Question and value split across passages | Yes / no / no | Value fails on the cited passage |
+| Same subject, different relation | Yes / yes / yes | H4 passes despite the relation mismatch |
+| Eligible title without requested identifier | No / no / no | Guard status, identifier failure, verification attribution |
+| Protected title with lexical support | Yes / yes / yes | Guard blocks before H4, privacy attribution |
+| Direct support | Yes / yes / yes | Released |
+| Two votes repeating one wrong page | Yes / yes / yes | Strict answer, one page, zero EM |
+
+The observed H4 outcomes and recorded predicates agreed wherever H4 ran.
+There was no reproducible predicate or attribution discrepancy. The
+different-relation example shows why lexical acceptance cannot certify
+meaning. Conversely, the same selected `value_missing` reason appeared
+with and without a joint match elsewhere. The retained historical traces
+do not contain those alternative-row checks. The truncated-prefix test
+excluded omitted evidence and left invalid and over-budget claims unassessed.
+
+**One recommended decision.** Review the feasibility and privacy of
+measuring lexical support after decisions before considering any new
+treatment. No collection or execution is approved. With all existing
+successes retained, at least three of four incomplete questions must regain
+both missing owner packets and at least one additional question must
+become correct. Q7 and Q11 have two local hits each, making them priorities
+for assessing alternative support. For example, one new correct pair plus
+two other newly complete decisions would reach 9/20 and 19/20. Q6 or Q8
+would have to contribute at least one of the three completions. This is
+the minimum recovery needed if all other outcomes hold. A valid explicit abstention
+can contribute to completion but cannot supply a correct pair. P3 targets
+abstention among distractors. All eight affected owners already proposed
+claims, so P3 alone gives no direct mechanism for their guard or lexical
+failures. Recovering an empty answer elsewhere cannot close the completion gap.
+
+The minimum prospective measurement is the four mutually exclusive
+lexical categories above plus an unassessed count, stratified by existing
+failure class. To assess joint feasibility, count questions where both
+affected clients have a joint match, using an approved aggregation method
+only. Preserve the ordinary versus title-verification distinction.
+Treat an alternative lexical match as a selection hypothesis. Correct
+subject, relation and answer completeness require separate semantic
+judgment. Any such review would require explicit authorization for a
+client-local review process. Before any collection, review purpose,
+access, retention, small-cell disclosure, linkage across repeated runs
+and suppression of rare combinations. Prohibit raw text, token sets,
+identifiers, bindings, reusable hashes and per-passage exports. Require
+tests for no feedback into decisions, no permission change and no leakage.
+No production diagnostic, new notebook or live review channel was added.
+
+**Validation.** The frozen offline runner passed 138 focused tests and
+622 full-suite tests with three dependency deprecation warnings. Ruff
+passed and mypy found no issues across 115 files under project defaults.
+The current plan matched v4. Applying the two historical notebook patches
+to clean base exports reproduced both specification fingerprints. All
+seven switches in each notebook remained false. No new model or GPU
+work occurred.

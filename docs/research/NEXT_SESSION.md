@@ -1,47 +1,20 @@
 # Track A · Architecture B attempt disposition
 
-**27 December 2026 · One [v4 P2-only pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
-is authorized and awaiting execution.** All six earlier Architecture B
-authorizations are consumed. The [v3 P0 failure](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
-remains the comparator at 7/20 strict A2 EM and 15/20 completion.
-Keep all earlier receipts private and separate.
+**28 December 2026 · Stop after the [verified v4 P2 failure](TRACK_A_RESULTS.md#v4-p2-pilot-closeout).**
+All seven Architecture B authorizations are consumed. Keep the four
+measured receipts and earlier interrupted attempts private and separate.
+The [historical execution instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/72075a29951dd99555fbf4e9b4c04074f8be6f49/docs/research/NEXT_SESSION.md#authorized-notebook-and-order)
+are closed. Leave all notebook switches off.
 
-### Authorized notebook and order
+### Research decision
 
-Use only a private copy of
-[`FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb`](https://github.com/RushikeshMasalkar/fedrag-system/blob/4cacb553cae7da943c6453c2423a2e17022443ee/notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb).
-The pending notice in Cell 1 predates the authorization. Keep all seven
-repository switches false. Enable them only in the private session, in
-the order below. Leave the runtime, settings and [pins](RESEARCH_LOG.md#v4-citation-choice-validation)
-unchanged.
-
-1. Read Cell 1. Use one fresh private Kaggle Python session with one
-   visible Tesla T4 and Internet for setup. Start the 3,600-second clock
-   at allocation. Import no prior checkpoints.
-2. Enter elapsed seconds in `ALLOCATION_SECONDS_BEFORE_CELL_2`. Set
-   `APPROVE_ADDITIONAL_BUDGET=True` and `APPROVE_DIAGNOSTICS=True`.
-   Run Cell 2. Keep diagnostics ON through verification.
-3. Run Cell 3. Require a T4 with at least 7 GiB free VRAM and 30 GiB
-   free temporary storage.
-4. Set `ALLOW_SETUP=True` and run Cell 4. Confirm the pinned base,
-   patch, source and protocol checks pass. Check `track-a.arch-b.v4`,
-   `citation-choice.v1`, `passage-position.v1` and specification
-   `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c`.
-5. Set `APPROVE_DEVELOPMENT=True`, `APPROVE_PUBLIC_DATA=True` and
-   `APPROVE_PINNED_MODELS=True`. Run Cell 5 for pinned acquisition.
-6. Run Cell 6. Require successful T4 backend and full-offload admission.
-7. Only after admission set `RUN_DEVELOPMENT=True` and run Cell 7 once.
-   Use the existing 20 questions, 200 pages and five clients across
-   A1/A2 at seed 42. Allow at most six preflight and 200 study calls
-   total. Save verified progress ZIPs with their SHA-256 digests privately.
-8. Run Cell 8 to verify and privately save `FedRAG_Track_A_Arch_B_results.zip`
-   with its external SHA-256. End the GPU allocation within the time cap.
-
-Stop on the first paired result, failure, interruption or cap. If interrupted,
-use Cell 8 only to preserve an existing ZIP if time remains and the verifier
-is available. Retain any earlier verified checkpoint. Never rerun or resume.
-No follow-up experiment, lock, freeze, formal evaluation or Track B work
-is authorized.
+Review the [synthetic diagnostic and privacy requirements](RESEARCH_LOG.md#recurring-failure-diagnostic).
+Q6, Q7, Q8 and Q11 remained incomplete across all measured runs. The
+[owner transitions](TRACK_A_RESULTS.md#recurring-a2-incompleteness)
+show why packets were withheld. They cannot establish whether another
+passage would have met the lexical checks. No new collection, pilot,
+model calls, retry, resumption, lock, freeze, formal evaluation or
+Track B work is authorized.
 
 ### Historical closeout
 

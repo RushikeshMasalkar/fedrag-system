@@ -1,14 +1,18 @@
 """Synthetic citation choices through v3 and v4 requests, local checks and scorer."""
 
 import json
+import re
+from collections import Counter
 from contextlib import ExitStack
+from copy import deepcopy
 
 import httpx
 import pytest
 
+from fedrag import grounding
 from fedrag.retrieval import Store
-from fedrag.schema import Document, Query, Question, Settings
-from fedrag.track_a import arch_b, local, study
+from fedrag.schema import Document, Query, Question, Settings, words
+from fedrag.track_a import arch_b, candidate_b, local, metrics, study
 
 QUERY = Query(id="q0", query="Who designed the lunar beacon?")
 FACT = "The lunar beacon was designed by Mira Vale in a coastal workshop."
@@ -20,13 +24,16 @@ PASSAGES = [DISTRACTOR, "The lighthouse was painted green.", DISTRACTOR, FACT, F
 def sites(tmp_path):
     with ExitStack() as stack:
 
-        def build(index, title="Beacon history", passages=PASSAGES):
+        def build(index, title="Beacon history", passages=PASSAGES, *, public=False):
             store = Store(tmp_path / str(index), Settings(disclose=True))
             stack.callback(store.db.close)
             store.ingest(
                 [
                     Document(
-                        id=str(j), title=title if j == 3 else f"Record {j}", text=text
+                        id=str(j),
+                        title=title if j == 3 else f"Record {j}",
+                        text=text,
+                        metadata={"public_title": public} if j == 3 else {},
                     )
                     for j, text in enumerate(passages)
                 ]
@@ -50,7 +57,7 @@ def claim(label, value="Mira Vale"):
     )
 
 
-def request(site, output, index=0, *, capacity=5, lengths=None):
+def request(site, output, index=0, *, capacity=5, lengths=None, query=QUERY):
     """Force a specific prefix boundary. The response is fixed before fitting."""
     templates, completions = [], []
 
@@ -75,7 +82,9 @@ def request(site, output, index=0, *, capacity=5, lengths=None):
                     dict(
                         finish_reason="stop",
                         message=dict(
-                            content=output if isinstance(output, str) else json.dumps(output)
+                            content=output
+                            if isinstance(output, str)
+                            else json.dumps(output)
                         ),
                     )
                 ],
@@ -87,7 +96,7 @@ def request(site, output, index=0, *, capacity=5, lengths=None):
     ) as api:
         result = local.infer(
             api,
-            QUERY,
+            query,
             site.store,
             index,
             site.ranks[0],
@@ -100,7 +109,7 @@ def request(site, output, index=0, *, capacity=5, lengths=None):
     assert len(templates) == 6 - capacity
     for n, messages in enumerate(templates):
         assert json.loads(messages[1]["content"]) == dict(
-            question=QUERY.query,
+            question=query.query,
             evidence=[
                 dict(handle=f"P{i}", text=r["text"])
                 for i, r in enumerate(site.ranks[0][: 5 - n], 1)
@@ -315,6 +324,207 @@ def test_p2_packing_replay(monkeypatch, sites, fixture, lengths, capacity):
         # Retain the earlier, longer feasibility probe as a separate negative case.
         with monkeypatch.context() as patch:
             patch.setattr(arch_b, "PROMPT", CONTROL.replace(CITATION, PROTOTYPE))
-            earlier, _ = request(site, claim("P5"), capacity=4, lengths={5: 1765, 4: 1459})
+            earlier, _ = request(
+                site, claim("P5"), capacity=4, lengths={5: 1765, 4: 1459}
+            )
         assert earlier.shown == control.shown[:4]
         assert earlier.stats["status"] == "schema_invalid" and not earlier.wire
+
+
+def lexical_category(query, result):
+    """Synthetic post-decision probe. No scorer, title, page or reference inputs."""
+    if result.stats["status"] not in ("answer", "h4_rejected", "guard_rejected"):
+        return "unassessed"
+    if not result.stats.get("ownership") or not result.proposal:
+        return "unassessed"
+    claim = result.proposal["claims"][0]
+    # Mirror the frozen lexical rule independently. Inspect whole rows separately.
+    stop = set(
+        "what which who when where how is are the a an of at by to in from for on and does do has".split()
+    )
+    terms = set(words(query.query))
+    ids = {term for term in terms if re.search(r"\d", term)}
+    content = terms - stop - ids
+    value = set(words(claim["value"])) - stop
+    question_ok = joint_ok = selected_ok = False
+    for row in result.shown:
+        passage = set(words(row["text"]))
+        if ids:
+            matches = ids <= passage
+        else:
+            matches = len(content & passage) >= min(2, len(content))
+        question_ok |= matches
+        joint = matches and bool(value) and value <= passage
+        joint_ok |= joint
+        selected_ok |= joint and row["handle"] in claim["sources"]
+    if selected_ok:
+        return "selected"
+    if joint_ok:
+        return "elsewhere"
+    return "question_only" if question_ok else "no_question_match"
+
+
+# All passages, claims and identifiers below are invented.
+UNRELATED = "Mira Vale painted the harbor gates during a winter festival."
+OTHER = "The solar tower was designed by Mira Vale in a coastal workshop."
+RELATION = "Mira Vale photographed the lunar beacon during its dedication."
+NUMBERED = Query(id=QUERY.id, query="Who designed the lunar beacon B42?")
+
+
+@pytest.mark.parametrize(
+    ("query", "chosen", "other", "title", "public", "status", "reason", "category"),
+    [
+        # The same proposed value occurs in another displayed passage.
+        (
+            QUERY,
+            DISTRACTOR,
+            FACT,
+            "",
+            False,
+            "h4_rejected",
+            "value_missing",
+            "elsewhere",
+        ),
+        # Each passage has at most one relevant question term.
+        (
+            QUERY,
+            UNRELATED,
+            OTHER,
+            "",
+            False,
+            "h4_rejected",
+            "question_overlap",
+            "no_question_match",
+        ),
+        # Value and question overlap are present only in separate rows.
+        (
+            QUERY,
+            DISTRACTOR,
+            UNRELATED,
+            "",
+            False,
+            "h4_rejected",
+            "value_missing",
+            "question_only",
+        ),
+        # A lexical pass can describe a different relation.
+        (QUERY, RELATION, OTHER, "", False, "answer", None, "selected"),
+        (
+            NUMBERED,
+            FACT,
+            OTHER,
+            "Mira Vale",
+            True,
+            "guard_rejected",
+            "identifier_missing",
+            "no_question_match",
+        ),
+        (QUERY, FACT, OTHER, "Mira Vale", False, "guard_rejected", None, "selected"),
+        (QUERY, FACT, OTHER, "", False, "answer", None, "selected"),
+    ],
+    ids=[
+        "elsewhere",
+        "no-overlap",
+        "split",
+        "wrong-relation",
+        "title-id",
+        "protected",
+        "supported",
+    ],
+)
+def test_post_decision_lexical_matrix(
+    sites, monkeypatch, query, chosen, other, title, public, status, reason, category
+):
+    passages = [other, other, other, chosen, other]
+    roster = [sites(i, title or "History", passages, public=public) for i in range(5)]
+    checks = []
+
+    def observe(question, packet, rows):
+        passed = grounding.verified(question, packet, rows)
+        checks.append(passed)
+        return passed
+
+    monkeypatch.setattr(local, "verified", observe)
+    outputs = [
+        request(site, claim("P4") if i < 2 else EMPTY, i, query=query)[0]
+        for i, site in enumerate(roster)
+    ]
+    decisions = study.decide_all(query, outputs)
+    fixed = deepcopy((outputs, decisions))
+    counts = Counter(lexical_category(query, result) for result in outputs)
+    assert counts == {category: 2, "unassessed": 3}
+    assert fixed == (outputs, decisions)
+    # Only issued packets reach H4. Protected titles never reach it.
+    assert checks == ([] if title and not public else [category == "selected"] * 2)
+
+    truth = Question(
+        id=query.id, query=query.query, gold=["page-3"], answers=["Mira Vale"]
+    )
+    row = study.measure(0, truth, roster, outputs, decisions, 0, arch_b=True)
+    arch_b.validate_diagnostics(row, True, copies=2)
+    for result, route in zip(outputs[:2], row["routes"][:2], strict=True):
+        assert route["status"] == status
+        assert route["trace"]["cited_rank"] == 4
+        assert route["trace"]["h4_reason"] == reason
+        assert bool(result.wire) == (status == "answer")
+        if reason:
+            assert candidate_b.rejection(query.query, "Mira Vale", chosen) == reason
+        if title:
+            assert route["permission"] == int(public) and "h4" not in route
+            assert route["revised"] == (
+                "title_unsupported" if public else "complete_source_overlap"
+            )
+
+    if status != "answer":
+        assert row["policies"]["strict"]["reason"] == "incomplete"
+        state = dict(
+            mode="development",
+            kind="fixture",
+            dataset=dict(separated=True),
+            candidate=dict(spec=dict(version=arch_b.VERSION)),
+            sessions={},
+            jobs={"A2-42": dict(rows=[row], finished=False)},
+            violations=False,
+            leaks=False,
+            integrity=True,
+        )
+        failures = metrics.analyze(state, final=False)["decision"]["primary_failures"]
+        assert failures == {("verification" if reason else "privacy"): 1}
+
+
+def test_lexical_pass_can_repeat_one_wrong_page(sites):
+    roster = [sites(i) for i in range(5)]
+    outputs = [
+        request(site, claim("P3", "Theo Frost") if i < 2 else EMPTY, i)[0]
+        for i, site in enumerate(roster)
+    ]
+    row = score(roster, outputs)
+    arch_b.validate_diagnostics(row, True, copies=2)
+    decision = row["policies"]["strict"]
+    assert decision["answered"] and not decision["em"]
+    assert decision["support"] == 2 and decision["unique_sources"] == 1
+    assert Counter(lexical_category(QUERY, r) for r in outputs) == {
+        "selected": 2,
+        "unassessed": 3,
+    }
+
+
+def test_probe_excludes_discarded_passages_and_unchecked_claims(sites):
+    roster = [sites(i) for i in range(5)]
+    scripted = [
+        claim("P3"),
+        claim("P4"),
+        claim("P1", "one two three four five six"),
+        EMPTY,
+        EMPTY,
+    ]
+    outputs = [
+        request(site, output, i, capacity=3)[0]
+        for i, (site, output) in enumerate(zip(roster, scripted, strict=True))
+    ]
+    assert study.decide_all(QUERY, outputs) == {}
+    # Both supporting passages were omitted from this prefix.
+    assert Counter(lexical_category(QUERY, result) for result in outputs) == {
+        "question_only": 1,
+        "unassessed": 4,
+    }

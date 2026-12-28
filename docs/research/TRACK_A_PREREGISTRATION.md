@@ -1,9 +1,9 @@
 # Track A · single-hop protocol
 
-**27 December 2026 · One [v4 P2 development pilot](#authorized-v4-p2-pilot)
-authorized, awaiting execution.** The [verified v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout)
-failed both primary thresholds. All six earlier Architecture B authorizations
-are closed. The baseline remains unfrozen.
+**28 December 2026 · The [v4 P2 pilot](#authorized-v4-p2-pilot) is closed.**
+The [verified result](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) failed both
+primary criteria. All seven Architecture B authorizations are consumed.
+The baseline remains unfrozen. No additional execution is authorized.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
@@ -686,13 +686,16 @@ fixed control in isolation before any future amendment.
 
 ### Authorized v4 P2 pilot
 
-**27 December 2026 · Seventh Architecture B authorization, unused.**
+**28 December 2026 · Authorization consumed.** The development decision
+was `DEVELOPMENT_FAIL`. The following records the original scope.
+
+**27 December 2026 · Seventh Architecture B authorization.**
 The project owner explicitly authorized one fresh P2-only development
 pilot under the existing amendment. Use only the [pinned notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/4cacb553cae7da943c6453c2423a2e17022443ee/notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb)
 at runtime commit `4cacb553cae7da943c6453c2423a2e17022443ee` and specification
 `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c`.
-The notebook's pending notice predates this decision. Follow the
-[private execution steps](NEXT_SESSION.md#authorized-notebook-and-order).
+The notebook's pending notice predates this decision. The
+[original instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/72075a29951dd99555fbf4e9b4c04074f8be6f49/docs/research/NEXT_SESSION.md#authorized-notebook-and-order) are closed.
 Keep all seven switches false in Git. No retry, resume, additional
 experiment, lock, baseline freeze or formal evaluation is authorized.
 

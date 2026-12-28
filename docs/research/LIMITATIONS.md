@@ -141,3 +141,16 @@ reconstruct historical requests. Offline tokenizer counts do not establish
 deployed backend parity. Treat any change in fitted evidence as a potential
 confound. Scripted completions cannot test instruction
 following, accuracy or a change in the rate of citation errors.
+
+### Limits of the four-run comparison
+
+The [recurring owner failures](TRACK_A_RESULTS.md#recurring-a2-incompleteness)
+identify packet losses on the reused development cohort. Repeated sites,
+pages and generator choices are correlated. V1 lacks the later rank,
+title and predicate traces. None of these receipts reports whether a
+different displayed row met both lexical conditions for the exact
+proposal. An H4 pass can still match the wrong relation. No semantic
+false-positive or false-rejection rate follows from these data.
+Even aggregate diagnostic categories can expose information in small
+groups. The [test-only exercise](RESEARCH_LOG.md#recurring-failure-diagnostic)
+provides no authorization to inspect or export real evidence.

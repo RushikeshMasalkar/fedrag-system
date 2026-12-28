@@ -1,5 +1,11 @@
 # Track A · candidate and freeze record
 
+**28 December 2026 · Freeze blocked.** The [verified v4 P2 failure](TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
+consumed the seventh authorization. Strict A2 reached 8/20 EM and 16/20
+completion. Both fall below the unchanged thresholds. No budget remains
+for a further study. No retry, resumption, promotion, lock, formal
+evaluation or baseline freeze is authorized.
+
 **27 December 2026 · Track A baseline unfrozen.** The
 [completed v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) consumed
 the sixth Architecture B authorization. Strict A2 reached 7/20 EM and
@@ -7,11 +13,6 @@ the sixth Architecture B authorization. Strict A2 reached 7/20 EM and
 [v2.1 diagnostic result](TRACK_A_RESULTS.md#diagnostic-pilot-closeout)
 remains a separate failure at 6/20 and 13/20. All earlier attempts and
 budgets are closed.
-
-The seventh authorization covers [one v4 P2-only development pilot](TRACK_A_PREREGISTRATION.md#authorized-v4-p2-pilot)
-at `4cacb55` with diagnostics ON. Execution is pending. Even a verified
-pass permits manual review only. Do not retry, resume, lock, promote,
-freeze or initiate formal evaluation.
 
 **26 December 2026 · Architectures A and B closed.** The first
 [paired Architecture B result](TRACK_A_RESULTS.md#final-architecture-b-closeout)
