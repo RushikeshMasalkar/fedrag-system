@@ -268,7 +268,14 @@ The [model-free sampler gate](TRACK_A_SERVER_GRAMMAR.md) passed. The
 ended during setup with no generation, zero pairs and a verified partial
 receipt. All 88 unused calls expired. The one synthetic authorization
 is consumed independently of the seven Architecture B attempts.
-The hypothesis remains untested. The [prospective v2 resource checks](TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2)
+The hypothesis remains untested. The [v2 resource checks](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
 passed offline fault injection. Live Kaggle compatibility remains unknown.
-No retry, resume or new allocation is authorized. V4 remains
+That closeout granted no new allocation. V4 remains
 `DEVELOPMENT_FAIL` and the evidence ordering remains `OPTION_B_REJECTED`.
+
+### 2026-12-28 · Separate Infrastructure V2 authorization
+
+The [one-time V2 decision](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
+is unused and awaiting manual execution. Only the frozen synthetic pairs
+are in scope. The same child must pass readiness before acquisition.
+No V2 results exist. V1 remains closed and its unused calls expired.

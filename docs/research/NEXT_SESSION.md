@@ -8,13 +8,17 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**Stop after the [verified setup failure](TRACK_A_RESULTS.md#citation-first-setup-stop).**
-The separate synthetic authorization is consumed. Preserve the private
-partial receipt. No calls carry forward. No behavioral pair was measured.
-The [infrastructure v2 review](TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2)
-is the next decision. The repaired notebook remains disabled. No new
-allocation, retry or resume is authorized. Keep the frozen design and
-v4 comparator unchanged.
+**Infrastructure V2 is authorized once, unused and awaiting manual execution.**
+Use only the [pinned V2 notebook and authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization).
+Follow the [manual sequence](TRACK_A_CITATION_BEHAVIOR.md#v2-manual-execution)
+in one fresh private Kaggle T4 session. Child readiness must pass before
+acquisition. Require preflight and admission before separate study approval.
+The ceilings are 6 + 2 + 80 generations and 3,600 seconds including setup
+and shutdown. No retry, resume, extension, replacement or benchmark access.
+
+The [V1 setup stop](TRACK_A_RESULTS.md#citation-first-setup-stop) consumed
+its separate authorization. Keep that partial receipt private. No calls
+carry forward. No behavioral measurement has been made.
 
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting

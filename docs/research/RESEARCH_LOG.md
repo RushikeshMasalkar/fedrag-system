@@ -1226,3 +1226,15 @@ Mypy passed on 140 files. Ruff passed for all changed code and the new
 notebook. The full scan reproduced exactly the seven existing import
 findings in the byte-preserved v1 notebook. No live checks, experimental
 downloads or new execution authority.
+
+### 2026-12-28 · Citation-first Infrastructure V2 authorization
+
+The owner granted [one fresh private synthetic-only T4 allocation](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization).
+Status at publication is **unused and awaiting manual execution**. The
+pinned GitHub download matched the authorized notebook SHA-256 and the
+runtime and publication checkouts reproduced the authorized plan.
+The external record supersedes historical pending labels for this one
+allocation. All six repository switches remain false. No live readiness,
+acquisition or generation took place at this documentation checkpoint.
+The V1 setup failure and seven consumed Architecture B attempts remain
+separate. The baseline is unfrozen and benchmark access remains blocked.

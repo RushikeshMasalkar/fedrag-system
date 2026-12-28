@@ -1,13 +1,16 @@
 # Track A · Citation-first synthetic comparison
 
+**Current status** — [Infrastructure V2 is authorized once](#infrastructure-v2-authorization)
+and awaits manual execution. The earlier v1 attempt remains closed.
+
 ## Single-use authorization
 
-**28 December 2026 · AUTHORIZATION_CONSUMED · INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT**
+**V1 · 28 December 2026 · AUTHORIZATION_CONSUMED · INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT**
 
-The [original authorization](https://github.com/RushikeshMasalkar/fedrag-system/commit/637013c2014f6c2ff5d619c896ff2393ae634157)
+The [original v1 authorization](https://github.com/RushikeshMasalkar/fedrag-system/commit/637013c2014f6c2ff5d619c896ff2393ae634157)
 is closed. The [verified setup receipt](TRACK_A_RESULTS.md#citation-first-setup-stop)
-records zero generation requests. There is no remaining allocation.
-No retry, resumption, extension, replacement or further execution is authorized.
+records zero generation requests. All 88 unused v1 calls expired.
+No v1 retry, resumption or replacement is authorized.
 
 | Authorized artifact | Identity |
 |---|---|
@@ -49,19 +52,37 @@ device mismatch, CPU affinity, driver loading and storage faults. These
 are alternative explanations. No observation singles out CUDA or a
 capacity shortage.
 
-## Prospective infrastructure v2
+## Infrastructure V2 authorization
 
-**PENDING HUMAN APPROVAL. Zero calls authorized.** The [new notebook](../../notebooks/FedRAG_Track_A_Citation_First_Infra_v2_Kaggle.ipynb)
-is a separate proposal. The [launcher](../../tests/citation_infra.py)
-binds its new source hash to the original behavior plan and rejects drift.
+**28 December 2026 · AUTHORIZED · UNUSED · AWAITING MANUAL EXECUTION**
+
+The project owner authorized **one fresh private Kaggle T4 session** for
+the exact synthetic-only V2 artifacts below. At this documentation
+checkpoint, zero V2 allocations and zero live generations have been used.
+No V1 allowance carries forward. No historical result or approval changes.
+
+[Download the authorized notebook](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/0517414b1bd8aa9d540f30f25168c5f985cbac1c/notebooks/FedRAG_Track_A_Citation_First_Infra_v2_Kaggle.ipynb)
+and verify its SHA-256 before importing or editing. This external decision
+supersedes the historical `PENDING HUMAN APPROVAL` and zero-call statements
+in cell 1 and the frozen plan only for this one V2 session. Leave those
+labels intact. All six repository switches remain false. The [manual
+gates](#v2-manual-execution) still apply separately.
 
 | Identity | Value |
 |---|---|
+| [Notebook publication](https://github.com/RushikeshMasalkar/fedrag-system/blob/0517414b1bd8aa9d540f30f25168c5f985cbac1c/notebooks/FedRAG_Track_A_Citation_First_Infra_v2_Kaggle.ipynb) | `0517414b1bd8aa9d540f30f25168c5f985cbac1c` |
 | Infrastructure | `track-a.citation-first-infrastructure.v2` |
 | Runtime | [554f36439b037dab7d2344174c142255247ce75f](https://github.com/RushikeshMasalkar/fedrag-system/tree/554f36439b037dab7d2344174c142255247ce75f) |
 | Source SHA-256 | `0054ce2409d902777d89b735cfa67d3b6cd5aad832a8997856268db3cb7c3238` |
 | Plan SHA-256 | `d38ef7791f5d527e0fa11f911bd9283c3db3273122b1b47e501842039d4cf3ce` |
 | Notebook SHA-256 | `7b375c230511c070a5336d4fc4182f1a6feb3cfecf57dffdc1ae901045f303c9` |
+
+The [launcher](../../tests/citation_infra.py) binds the infrastructure
+to the [original behavior plan](#frozen-inputs-and-reconstruction).
+Keep the 40 scenarios, 200 invented passages, paired order, scoring,
+decision thresholds, privacy and H4 checks unchanged. Benchmark access,
+Natural Questions, formal evaluation, V5 promotion, baseline freeze and
+Track B remain outside scope.
 
 The [environment builder](../../tests/citation_setup/environment.py)
 reconstructs a minimal worker environment. Only fixed, canonical,
@@ -93,7 +114,7 @@ No error text, output, device IDs, path or environment values are
 exported. Failure before receipt construction can still leave no ZIP.
 
 Offline reconstruction commands follow. The general reader accepts
-the original v1 receipt. The proposed cell 9 uses `verify-current`
+the original v1 receipt. V2 cell 9 uses `verify-current`
 and accepts only the v2 archive `citation-first-infra-v2.zip`.
 
 ```bash
@@ -206,14 +227,31 @@ with tempfile.TemporaryDirectory() as tmp:
 PY
 ```
 
-## Closed limits and prospective controls
+## V2 manual execution
 
-One fresh private T4 allocation was spent in v1. The proposal preserves
-the same maximum 3,600 seconds including setup and shutdown, 6 preflight
-generations, 2 admission probes and 80 study generations. The six
-manual switches remain false. The two gates must pass before independent
-study approval. Starting a worker spends its session marker even if
-readiness fails. No retries, replacement calls, resume or extension.
+Use the [pinned V2 notebook](#infrastructure-v2-authorization) in a private
+interactive copy. Enable Internet for pinned setup and acquisition.
+Attach no datasets, secrets or earlier receipts. Never use Run All,
+automatic execution or a session restart. Starting the allocation consumes
+the single attempt even if setup fails. No retry, resume, extension or
+replacement calls. The hard limits are **3,600 seconds including setup
+and shutdown** and **88 total generations**.
+
+| Cell | Manual action in the private copy | Generation cap |
+|---|---|---:|
+| 1 | Read the restrictions and this decision. Start an independent timer when allocating the T4. | 0 |
+| 2 | Set `APPROVE_ALLOCATION = True`. Enter `ELAPSED_GPU_SECONDS` as whole seconds since allocation, rounded up, including startup. Stop if unknown. | 0 |
+| 3 | Set `ALLOW_SETUP = True`. Require the early hardware, memory and disk checks to pass. | 0 |
+| 4 | Keep setup enabled. Reconstruct the pinned environment and plan. Wait for `Child readiness passed. No acquisition or generation.` before continuing. | 0 |
+| 5 | Only after child readiness passes, set `ALLOW_ACQUISITION = True`. The same worker rechecks resources and device identity before pinned acquisition and server preparation. | 0 |
+| 6 | After acquisition passes, set `ALLOW_PREFLIGHT = True`. Require the smoke check and all five parcel checks to pass. | 6 |
+| 7 | After preflight passes, set `ALLOW_ADMISSION = True`. Both fixed beacon probes must yield valid, nonempty P1 proposals in the required sampled order. | 2 |
+| 8 | Only after both gates pass, separately set `ALLOW_STUDY = True`. Run the 40 frozen pairs once and allow server shutdown. | 80 |
+| 9 | Verify and privately download `/kaggle/working/citation-first-infra-v2.zip`, retain its SHA-256 and stop the allocation immediately. | 0 |
+
+On any failure, skip remaining experimental cells. Go directly to cell 9
+if a receipt exists and time permits. Otherwise shut down immediately.
+Never repeat a failed cell. Keep partial receipts private and never resume.
 
 The worker cuts off new work at 3,480 seconds, reserves time for server
 shutdown and requires completion before 3,540. Notebook verification
@@ -237,11 +275,11 @@ unused and unpaired counts separately. An active snapshot after a hard
 stop is partial. Never resume it. Failures before worker creation have
 no generation receipt. Never publish receipts, credentials, private
 paths, text, handles, traces, token IDs or answer hashes. After download
-set ZIP to the private file outside Git and verify from the pinned tree.
+set ZIP to the private file outside Git and verify from the pinned V2 runtime.
 
 ```bash
 sha256sum "$ZIP"
-bash run run --offline --frozen --no-sync python tests/citation_behavior.py verify "$ZIP"
+bash run run --offline --frozen --no-sync python tests/citation_infra.py verify-current "$ZIP"
 ```
 
 Require a matching independently retained ZIP digest. Verification

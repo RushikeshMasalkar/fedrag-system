@@ -40,11 +40,11 @@ this investigation.
 ## Current disposition
 
 The [subsequent model-free check](TRACK_A_SERVER_GRAMMAR.md) passed.
-The [single-use authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-was consumed at setup with zero generations. The [prospective infrastructure
-repair](TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2) has no
-execution authority. The original specification and historical review
-below remain unchanged.
+The [v1 authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
+was consumed at setup with zero generations. The separate
+[Infrastructure V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
+is unused and awaits manual execution. The original design and review
+below retain their historical approval language and frozen criteria.
 
 ## Engineering finding at design time
 
