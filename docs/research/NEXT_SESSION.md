@@ -14,14 +14,13 @@ and before scoring. V4 lacks an enforced boundary between client memory
 and the trusted scorer. Do not collect or export new diagnostic fields.
 The review recommends against another 200-call diagnostic replication.
 
-**Recommended next direction, subject to review.** Compare the frozen
-order with one question-only evidence ordering before fitting on fresh
-invented fixtures. Keep labels outside selection and assess both owners
-together. Check loss of useful passages and misleading lexical matches.
-See the [decision criteria](TRACK_A_DIAGNOSTIC_REVIEW.md#decision-among-four-options).
-This is planning only. No real inspection, collection, model calls, new
-pilot, retry, resumption, lock, freeze, formal evaluation or Track B work
-is authorized.
+**Close Option B and retain v4.** The [synthetic comparison](TRACK_A_EVIDENCE_SELECTION.md)
+found systematic displacement across all seeds in five families. Both
+owners had eligible, sufficient fitted evidence in 49 control and 162
+reordered cases out of 300. Yet 54 pairs lost semantic support, including
+45 that gained lexical coverage. Do not advance this ordering to a pilot.
+No real inspection, collection, model calls, new pilot, retry, resumption,
+lock, freeze, formal evaluation or Track B work is authorized.
 
 ### Historical closeout
 

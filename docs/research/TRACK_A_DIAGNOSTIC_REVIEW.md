@@ -216,3 +216,7 @@ decoys, if useful single-passage evidence is displaced, or if joint
 availability cannot improve without changing another component. This is
 an offline feasibility proposal. No implementation or live pilot is
 authorized by this record.
+
+**Follow-up, 28 December 2026.** The [synthetic comparison](TRACK_A_EVIDENCE_SELECTION.md)
+has now closed Option B. Repeated displacement of sufficient evidence
+met the locked rejection criterion. The diagnostic export decision stands.

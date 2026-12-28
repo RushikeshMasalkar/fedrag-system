@@ -1165,3 +1165,22 @@ their original failed decisions. V3 and v4 notebook reconstruction and
 the v4 planner reproduced the [recorded fingerprints](#v4-citation-choice-validation).
 All seven switches remain false. The historical results, preregistration
 and freeze status are unchanged.
+
+### 2026-12-28 · Question-only evidence ordering
+
+Locked [one rule](TRACK_A_EVIDENCE_SELECTION_PROTOCOL.md) at `ca679e8`
+before generating the comparison. Froze generator and selector digests
+before scoring 20 families across three seeds and five variants.
+The [paired study](TRACK_A_EVIDENCE_SELECTION.md) found 49 retained,
+zero lost, 113 gained and 138 absent joint successes after fitting.
+Semantic support alone was lost in 54 pairs. In five families this
+occurred under every seed. Reject the ordering. No tuning or live work.
+
+The frozen runner passed 156 focused tests. The full suite in a Git
+checkout without private materials passed 639 tests with three dependency
+warnings. The private two-receipt recount skipped by design. Synthetic
+receipt compatibility tests passed. Historical private archives were
+not reopened. Ruff and mypy passed, including a separate check of
+untyped function bodies in the four new test files. The v4 plan and
+both v3 and v4 notebook reconstructions matched the recorded identities.
+No change to the seven consumed approvals, controls or acceptance gates.

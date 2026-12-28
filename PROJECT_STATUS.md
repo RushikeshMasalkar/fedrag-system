@@ -14,8 +14,9 @@ and 15/20 completion. All seven Architecture B authorizations are consumed.
 The same [four questions](docs/research/TRACK_A_RESULTS.md#recurring-a2-incompleteness)
 remained incomplete across all four measured runs. The
 [privacy review](docs/research/TRACK_A_DIAGNOSTIC_REVIEW.md) recommends
-no new diagnostic export. The proposed next step is a synthetic
-comparison of evidence selection before fitting.
+no new diagnostic export. The [synthetic selection study](docs/research/TRACK_A_EVIDENCE_SELECTION.md)
+rejected question-only reordering. Paired semantic support was lost in
+54 of 300 invented pairs despite increasing joint availability.
 No further experiment is authorized. The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 

@@ -241,6 +241,14 @@ no predicate mismatch. Historical alternative support remains unknown.
 The [offline comparison](TRACK_A_DIAGNOSTIC_REVIEW.md) separated
 alternative lexical matches from distributed or absent support in
 invented examples. Scripted decisions and receipt accounting agreed.
-No historical alternatives were reconstructed. The recommended next
-direction is synthetic evidence selection with both owners assessed
-together. No new release, runtime, budget or authorization.
+No historical alternatives were reconstructed. The review recommended a synthetic
+evidence selection study with both owners assessed together.
+
+### 2026-12-28 · Question-only ordering rejected
+
+The [locked comparison](TRACK_A_EVIDENCE_SELECTION.md) improved the
+fitted joint endpoint from 49 to 162 of 300 invented pairs. Five
+families lost semantic support under every seed. In 45 of 54 lost
+pairs lexical eligibility increased. Keep v4 unchanged. These are
+availability counts with a mock tokenizer. No new release, runtime,
+budget or authorization.

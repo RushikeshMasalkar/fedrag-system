@@ -164,3 +164,13 @@ clients' evidence and the scorer. A local eligibility flag can reveal
 facts about a passage after linkage with historical failures, even
 without any literal text. A pooled total generally cannot identify the recovered pairs.
 The review recommends no new export and no real diagnostic replication.
+
+### Evidence ordering
+
+The [question-only partition](TRACK_A_EVIDENCE_SELECTION.md) structurally
+preserves already eligible facts under the mock counter, while semantically
+sufficient paraphrases can be pushed out. Shared templates and constructed
+rankings preclude population estimates. More protected rows can reach
+the shared generator even when release guards are intact. V4 receipt
+visibility checks assume an original ranked prefix, so reordered positions
+cannot be treated as original retrieval ranks.
