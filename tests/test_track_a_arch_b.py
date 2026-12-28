@@ -20,6 +20,7 @@ from zipfile import ZipFile
 
 import httpx
 import pytest
+from lexical_probe import probe
 
 from fedrag.coordination import Envelope, normalized
 from fedrag.retrieval import Encoder, Store, checksum
@@ -1618,6 +1619,60 @@ def test_identical_mixed_pilots(tmp_path, runner, monkeypatch):
     assert set(off) == set(on)
     for stage in off:
         assert off[stage] == on[stage], stage
+
+
+def test_post_decision_probe_is_observational(tmp_path, runner, monkeypatch):
+    """Toggle only the test probe. Both arms keep the v4 receipt trace enabled."""
+    with monkeypatch.context() as patch:
+        off, first = _observed_pilot(tmp_path / "control", runner, patch, True)
+
+    decide, question = study.decide_all, study.question
+    calls = labels = assessed = 0
+
+    def after_vote(query, outputs):
+        nonlocal calls, assessed
+        decisions = decide(query, outputs)
+        fixed = deepcopy((query, outputs, decisions))
+        for output in outputs:
+            flags = probe(query, output)
+            if flags is not None:
+                assert all(type(flag) is bool or flag is None for flag in flags)
+                assessed += 1
+            calls += 1
+        assert (query, outputs, decisions) == fixed
+        return decisions
+
+    def ordered(api, stores, query, j, label, **kwargs):
+        def read(index):
+            nonlocal labels
+            labels += 1
+            assert index == j and calls == labels * 5
+            return label(index)
+
+        return question(api, stores, query, j, read, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(study, "decide_all", after_vote)
+        patch.setattr(study, "question", ordered)
+        on, second = _observed_pilot(tmp_path / "probe", runner, patch, True)
+
+    assert calls == 200 and labels == 40 and 0 < assessed < calls
+    assert first["identity"] == second["identity"]
+    assert first["candidate"] == second["candidate"]
+    assert off.keys() == on.keys()
+    for stage in off:
+        assert off[stage] == on[stage], stage
+    # Compare all recorded routes too, including guard fields and traces.
+    def routes(state):
+        return [
+            {k: v for k, v in route.items() if k not in ("generation_s", "retrieval_s")}
+            for job in state["jobs"].values()
+            for row in job["rows"]
+            for route in row["routes"]
+        ]
+
+    assert routes(first) == routes(second)
+    assert metrics.analyze(first)["accounting"] == metrics.analyze(second)["accounting"]
 
 
 def test_equal_conflicts_keep_local_membership(tmp_path, monkeypatch):

@@ -1140,3 +1140,28 @@ The current plan matched v4. Applying the two historical notebook patches
 to clean base exports reproduced both specification fingerprints. All
 seven switches in each notebook remained false. No new model or GPU
 work occurred.
+
+### Post-decision privacy review
+
+28 December 2026 · The [review and conditional recovery analysis](TRACK_A_DIAGNOSTIC_REVIEW.md)
+recommend no new diagnostic export and no diagnostic-only replication
+on the reused cohort. The next proposed direction is an isolated
+question-only evidence selection comparison using invented inputs.
+No treatment, production hook, notebook, authorization or budget was added.
+
+The test-only observer runs after all policy decisions and before the
+reference callback. It distinguishes an independently matching alternative
+from split or absent lexical support. Neither support nor semantic
+correctness can be reconstructed for historical alternatives. The two
+scripted 200-route arms matched on prediction behavior, existing traces
+and call accounting with the new probe off and on. This does not establish
+timing independence, process isolation or a prediction gain.
+
+The frozen offline runner passed 149 focused tests and 633 full-suite
+tests with three dependency deprecations. Ruff passed and mypy found
+no issues in 116 files under project defaults. The production reader
+reverified the four measured Architecture B numeric receipts, including
+their original failed decisions. V3 and v4 notebook reconstruction and
+the v4 planner reproduced the [recorded fingerprints](#v4-citation-choice-validation).
+All seven switches remain false. The historical results, preregistration
+and freeze status are unchanged.

@@ -154,3 +154,13 @@ false-positive or false-rejection rate follows from these data.
 Even aggregate diagnostic categories can expose information in small
 groups. The [test-only exercise](RESEARCH_LOG.md#recurring-failure-diagnostic)
 provides no authorization to inspect or export real evidence.
+
+### Limits of post-decision observation
+
+The [synthetic probe](TRACK_A_DIAGNOSTIC_REVIEW.md#what-can-be-measured)
+matched scripted outcomes with observation off and on. It cannot prove
+client isolation or timing independence. The same process holds multiple
+clients' evidence and the scorer. A local eligibility flag can reveal
+facts about a passage after linkage with historical failures, even
+without any literal text. A pooled total generally cannot identify the recovered pairs.
+The review recommends no new export and no real diagnostic replication.

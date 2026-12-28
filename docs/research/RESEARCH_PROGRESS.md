@@ -235,3 +235,12 @@ the extra correct answer. Q12 added one complete wrong agreement. Both
 Q11 missing-value events persisted. All seven authorizations are closed.
 The [synthetic study](RESEARCH_LOG.md#recurring-failure-diagnostic) found
 no predicate mismatch. Historical alternative support remains unknown.
+
+### 2026-12-28 · Diagnostic privacy review
+
+The [offline comparison](TRACK_A_DIAGNOSTIC_REVIEW.md) separated
+alternative lexical matches from distributed or absent support in
+invented examples. Scripted decisions and receipt accounting agreed.
+No historical alternatives were reconstructed. The recommended next
+direction is synthetic evidence selection with both owners assessed
+together. No new release, runtime, budget or authorization.

@@ -8,13 +8,20 @@ are closed. Leave all notebook switches off.
 
 ### Research decision
 
-Review the [synthetic diagnostic and privacy requirements](RESEARCH_LOG.md#recurring-failure-diagnostic).
-Q6, Q7, Q8 and Q11 remained incomplete across all measured runs. The
-[owner transitions](TRACK_A_RESULTS.md#recurring-a2-incompleteness)
-show why packets were withheld. They cannot establish whether another
-passage would have met the lexical checks. No new collection, pilot,
-model calls, retry, resumption, lock, freeze, formal evaluation or
-Track B work is authorized.
+The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
+found a safe place to test the logic on invented inputs after voting
+and before scoring. V4 lacks an enforced boundary between client memory
+and the trusted scorer. Do not collect or export new diagnostic fields.
+The review recommends against another 200-call diagnostic replication.
+
+**Recommended next direction, subject to review.** Compare the frozen
+order with one question-only evidence ordering before fitting on fresh
+invented fixtures. Keep labels outside selection and assess both owners
+together. Check loss of useful passages and misleading lexical matches.
+See the [decision criteria](TRACK_A_DIAGNOSTIC_REVIEW.md#decision-among-four-options).
+This is planning only. No real inspection, collection, model calls, new
+pilot, retry, resumption, lock, freeze, formal evaluation or Track B work
+is authorized.
 
 ### Historical closeout
 

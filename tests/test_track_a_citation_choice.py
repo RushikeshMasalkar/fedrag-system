@@ -1,17 +1,17 @@
 """Synthetic citation choices through v3 and v4 requests, local checks and scorer."""
 
 import json
-import re
 from collections import Counter
 from contextlib import ExitStack
 from copy import deepcopy
 
 import httpx
 import pytest
+from lexical_probe import lexical_category, probe
 
 from fedrag import grounding
 from fedrag.retrieval import Store
-from fedrag.schema import Document, Query, Question, Settings, words
+from fedrag.schema import Document, Query, Question, Settings
 from fedrag.track_a import arch_b, candidate_b, local, metrics, study
 
 QUERY = Query(id="q0", query="Who designed the lunar beacon?")
@@ -331,39 +331,6 @@ def test_p2_packing_replay(monkeypatch, sites, fixture, lengths, capacity):
         assert earlier.stats["status"] == "schema_invalid" and not earlier.wire
 
 
-def lexical_category(query, result):
-    """Synthetic post-decision probe. No scorer, title, page or reference inputs."""
-    if result.stats["status"] not in ("answer", "h4_rejected", "guard_rejected"):
-        return "unassessed"
-    if not result.stats.get("ownership") or not result.proposal:
-        return "unassessed"
-    claim = result.proposal["claims"][0]
-    # Mirror the frozen lexical rule independently. Inspect whole rows separately.
-    stop = set(
-        "what which who when where how is are the a an of at by to in from for on and does do has".split()
-    )
-    terms = set(words(query.query))
-    ids = {term for term in terms if re.search(r"\d", term)}
-    content = terms - stop - ids
-    value = set(words(claim["value"])) - stop
-    question_ok = joint_ok = selected_ok = False
-    for row in result.shown:
-        passage = set(words(row["text"]))
-        if ids:
-            matches = ids <= passage
-        else:
-            matches = len(content & passage) >= min(2, len(content))
-        question_ok |= matches
-        joint = matches and bool(value) and value <= passage
-        joint_ok |= joint
-        selected_ok |= joint and row["handle"] in claim["sources"]
-    if selected_ok:
-        return "selected"
-    if joint_ok:
-        return "elsewhere"
-    return "question_only" if question_ok else "no_question_match"
-
-
 # All passages, claims and identifiers below are invented.
 UNRELATED = "Mira Vale painted the harbor gates during a winter festival."
 OTHER = "The solar tower was designed by Mira Vale in a coastal workshop."
@@ -389,6 +356,17 @@ NUMBERED = Query(id=QUERY.id, query="Who designed the lunar beacon B42?")
         (
             QUERY,
             UNRELATED,
+            OTHER,
+            "",
+            False,
+            "h4_rejected",
+            "question_overlap",
+            "no_question_match",
+        ),
+        # The intended page describes the right fact using different wording.
+        (
+            QUERY,
+            "Mira Vale was the architect of the moon signal tower.",
             OTHER,
             "",
             False,
@@ -425,6 +403,7 @@ NUMBERED = Query(id=QUERY.id, query="Who designed the lunar beacon B42?")
     ids=[
         "elsewhere",
         "no-overlap",
+        "right-page-paraphrase",
         "split",
         "wrong-relation",
         "title-id",
@@ -453,6 +432,13 @@ def test_post_decision_lexical_matrix(
     fixed = deepcopy((outputs, decisions))
     counts = Counter(lexical_category(query, result) for result in outputs)
     assert counts == {category: 2, "unassessed": 3}
+    for result in outputs[:2]:
+        checks_for_site = probe(query, result)
+        assert checks_for_site.privacy_blocked == bool(title and not public)
+        assert checks_for_site.identifiers_together is (
+            False if query == NUMBERED else None
+        )
+        assert checks_for_site.split == (category == "question_only")
     assert fixed == (outputs, decisions)
     # Only issued packets reach H4. Protected titles never reach it.
     assert checks == ([] if title and not public else [category == "selected"] * 2)
@@ -528,3 +514,143 @@ def test_probe_excludes_discarded_passages_and_unchecked_claims(sites):
         "question_only": 1,
         "unassessed": 4,
     }
+
+
+@pytest.mark.parametrize(
+    ("passages", "selected", "other", "together", "split", "reason"),
+    [
+        # Both identifiers required on one row even when topic words overlap.
+        (
+            [FACT, "B42 C17 recorded Mira Vale in the harbor log."],
+            False,
+            True,
+            True,
+            False,
+            "identifier_missing",
+        ),
+        (
+            [
+                "B42 listed Mira Vale at the workshop.",
+                "C17 listed Mira Vale at the workshop.",
+            ],
+            False,
+            False,
+            False,
+            True,
+            "identifier_missing",
+        ),
+        (
+            ["B42 listed Mira Vale at the workshop.", FACT],
+            False,
+            False,
+            False,
+            False,
+            "identifier_missing",
+        ),
+        (
+            ["B42 C17 listed Mira at the workshop.", "Vale worked at the studio."],
+            False,
+            False,
+            True,
+            True,
+            "value_missing",
+        ),
+        (
+            ["B42 C17 listed Theo Frost at the workshop.", DISTRACTOR],
+            False,
+            False,
+            True,
+            False,
+            "value_missing",
+        ),
+        (
+            ["B42 C17 listed Mira Vale at the workshop."] * 2,
+            True,
+            True,
+            True,
+            False,
+            None,
+        ),
+        (
+            ["B42 C17 listed Mira and Vale separately.", DISTRACTOR],
+            True,
+            False,
+            True,
+            False,
+            None,
+        ),
+    ],
+    ids=[
+        "other",
+        "split-ids",
+        "absent-id",
+        "split-value",
+        "unsupported",
+        "duplicate",
+        "noncontiguous",
+    ],
+)
+def test_independent_passages(
+    sites, passages, selected, other, together, split, reason
+):
+    query = Query(id="q0", query="Who designed the lunar beacon B42 C17?")
+    roster = [sites(i, passages=passages + [DISTRACTOR] * 3) for i in range(5)]
+    outputs = [
+        request(site, claim("P1") if i < 2 else EMPTY, i, query=query)[0]
+        for i, site in enumerate(roster)
+    ]
+    decisions = study.decide_all(query, outputs)
+    before = deepcopy((outputs, decisions))
+    for result in outputs[:2]:
+        checks = probe(query, result)
+        assert checks.selected == selected and checks.other == other
+        assert checks.identifiers_together == checks.question == together
+        assert checks.split == split and not checks.privacy_blocked
+        assert checks.span_with_question == (
+            other or "Mira Vale" in passages[0] and selected
+        )
+        assert result.trace["h4_reason"] == reason
+        assert bool(result.wire) == selected
+    assert before == (outputs, decisions)
+
+
+def test_probe_ignores_invalid_bindings(sites):
+    roster = [sites(i) for i in range(5)]
+    outputs = [request(s, claim("P4"), i)[0] for i, s in enumerate(roster)]
+    decisions = study.decide_all(QUERY, outputs)
+    fixed = deepcopy((outputs, decisions))
+    for sources in (None, [], ["P4"], ["invalid"], [outputs[1].shown[3]["handle"]]):
+        broken = deepcopy(outputs[0])
+        broken.proposal["claims"][0]["sources"] = sources
+        assert probe(QUERY, broken) is None
+    broken = deepcopy(outputs[0])
+    broken.shown[1].pop("text")
+    assert probe(QUERY, broken) is None
+    broken = deepcopy(outputs[0])
+    broken.shown[0] = broken.shown[3]
+    assert probe(QUERY, broken) is None
+    broken = deepcopy(outputs[0])
+    broken.trace["cited_rank"] = 2
+    assert probe(QUERY, broken) is None
+    assert (outputs, decisions) == fixed
+
+
+def test_probe_result_has_only_transient_flags(sites):
+    query = Query(id="q0", query="Who designed the QuerySentinel beacon?")
+    value = "AnswerSentinel"
+    text = f"{value} designed the QuerySentinel beacon at PassageSentinel."
+    roster = [sites(i, "TitleSentinel", [text] * 5) for i in range(5)]
+    outputs = [
+        request(s, claim("P4", value), i, query=query)[0] for i, s in enumerate(roster)
+    ]
+    decisions = study.decide_all(query, outputs)
+    fixed = deepcopy((outputs, decisions))
+    for output in outputs:
+        checks = probe(query, output)
+        assert checks.selected and checks.other
+        assert all(type(flag) is bool or flag is None for flag in checks)
+        # Adversarial serialization in memory only. No writer or diagnostic export.
+        payload = json.dumps(checks._asdict())
+        assert "Sentinel" not in payload
+        assert all(row["handle"] not in payload for row in output.shown)
+    assert (outputs, decisions) == fixed

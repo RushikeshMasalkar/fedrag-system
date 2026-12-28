@@ -12,8 +12,10 @@ technical completion against minima of 9/20 and 19/20. Coverage was
 and 15/20 completion. All seven Architecture B authorizations are consumed.
 
 The same [four questions](docs/research/TRACK_A_RESULTS.md#recurring-a2-incompleteness)
-remained incomplete across all four measured runs. The proposed next
-decision is a [privacy and feasibility review](docs/research/RESEARCH_LOG.md#recurring-failure-diagnostic).
+remained incomplete across all four measured runs. The
+[privacy review](docs/research/TRACK_A_DIAGNOSTIC_REVIEW.md) recommends
+no new diagnostic export. The proposed next step is a synthetic
+comparison of evidence selection before fitting.
 No further experiment is authorized. The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 
