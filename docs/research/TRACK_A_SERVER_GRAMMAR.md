@@ -1,10 +1,9 @@
 # Track A · Model-free citation-order gate
 
 28 December 2026 · **MODEL_FREE_SERVER_GATE_PASS** for the pinned native
-text path. The [separate authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-for the [frozen comparison](TRACK_A_CITATION_FIRST.md) remains unused.
-The model-free check establishes sampler constraints. Live emission
-still requires the two manually gated admission probes.
+text path. The [synthetic attempt](TRACK_A_RESULTS.md#citation-first-setup-stop)
+stopped before the first generation. That authorization is consumed.
+The model-free result stands. Live sampled order remains unobserved.
 
 ## Evidence
 

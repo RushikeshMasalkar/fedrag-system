@@ -2,10 +2,13 @@
 
 **28 December 2026 · Freeze blocked.** The [verified v4 P2 failure](TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
 consumed the seventh authorization. Strict A2 reached 8/20 EM and 16/20
-completion. Both fall below the unchanged thresholds. The
-[unused synthetic-only authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-adds no benchmark budget. No retry, resumption, promotion, lock, formal
-evaluation or baseline freeze is authorized.
+completion. Both fall below the unchanged thresholds.
+
+The [separate synthetic attempt](TRACK_A_RESULTS.md#citation-first-setup-stop)
+returned `INFRASTRUCTURE_BLOCKED` with zero generations. Its authorization
+is consumed. The proposed infrastructure repair grants no budget and
+does not alter the benchmark record. No retry, resume, promotion, formal
+evaluation, baseline freeze or Track B work is authorized.
 
 **27 December 2026 · Track A baseline unfrozen.** The
 [completed v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) consumed

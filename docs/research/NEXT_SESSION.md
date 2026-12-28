@@ -8,14 +8,13 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**One synthetic-only authorization is unused and awaiting manual execution.**
-Follow the [external authorization and cell order](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-for the pinned citation-first notebook. The historical pending labels
-remain in its bytes and plan. Use one fresh private Kaggle Tesla T4,
-at most 3,600 seconds including setup and shutdown, and at most 88
-generations. Preflight (6) and admission (2) must both pass before
-manual study approval (80). Never retry, resume, extend or replace calls.
-Keep any receipt private. Do not use the v4 launcher or benchmark data.
+**Stop after the [verified setup failure](TRACK_A_RESULTS.md#citation-first-setup-stop).**
+The separate synthetic authorization is consumed. Preserve the private
+partial receipt. No calls carry forward. No behavioral pair was measured.
+The [infrastructure v2 review](TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2)
+is the next decision. The repaired notebook remains disabled. No new
+allocation, retry or resume is authorized. Keep the frozen design and
+v4 comparator unchanged.
 
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting

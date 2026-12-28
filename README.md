@@ -19,11 +19,11 @@ no new diagnostic export. The [synthetic selection study](docs/research/TRACK_A_
 rejected question-only reordering. Paired semantic support was lost in
 54 of 300 invented pairs despite increasing joint availability.
 The [model-free grammar check](docs/research/TRACK_A_SERVER_GRAMMAR.md)
-passed. The [citation-first authorization](docs/research/TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-is **unused and awaiting manual execution**. It covers one private
-synthetic-only T4 allocation, up to 88 generations and 3,600 seconds
-including setup and shutdown. Live sampling and behavioral benefit
-remain unmeasured. The [baseline](docs/research/TRACK_A_FREEZE.md)
+passed. The [citation-first attempt](docs/research/TRACK_A_RESULTS.md#citation-first-setup-stop)
+stopped during resource checks before any generation. Its separate
+authorization is consumed. The [infrastructure repair](docs/research/TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2)
+is offline only. No retry, resume or new execution is authorized.
+The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 
 ## Earlier studies

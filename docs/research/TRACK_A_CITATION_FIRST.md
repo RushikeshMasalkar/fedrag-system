@@ -40,11 +40,11 @@ this investigation.
 ## Current disposition
 
 The [subsequent model-free check](TRACK_A_SERVER_GRAMMAR.md) passed.
-The [separate written authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-is unused and awaiting manual execution. No sampled emissions or
-behavioral results exist. The authorization supersedes the approval
-status and zero-call language in the original design below. The frozen
-specification and its historical review remain unchanged.
+The [single-use authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
+was consumed at setup with zero generations. The [prospective infrastructure
+repair](TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2) has no
+execution authority. The original specification and historical review
+below remain unchanged.
 
 ## Engineering finding at design time
 

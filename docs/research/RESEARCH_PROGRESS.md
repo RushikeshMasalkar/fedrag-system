@@ -260,3 +260,15 @@ property order. The client preserved the contrast and equivalent scripted
 outputs kept the same decisions. Sampling order remains unverified.
 Review the exact pinned grammar before considering the frozen 40-pair
 synthetic design. There is no new execution authority.
+
+### 2026-12-28 · Synthetic attempt closed before generation
+
+The [model-free sampler gate](TRACK_A_SERVER_GRAMMAR.md) passed. The
+[subsequent synthetic allocation](TRACK_A_RESULTS.md#citation-first-setup-stop)
+ended during setup with no generation, zero pairs and a verified partial
+receipt. All 88 unused calls expired. The one synthetic authorization
+is consumed independently of the seven Architecture B attempts.
+The hypothesis remains untested. The [prospective v2 resource checks](TRACK_A_CITATION_BEHAVIOR.md#prospective-infrastructure-v2)
+passed offline fault injection. Live Kaggle compatibility remains unknown.
+No retry, resume or new allocation is authorized. V4 remains
+`DEVELOPMENT_FAIL` and the evidence ordering remains `OPTION_B_REJECTED`.

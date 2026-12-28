@@ -1199,3 +1199,30 @@ The frozen suite passed 57 new tests, 206 focused checks in total and
 mypy and the unchanged v4 plan passed. The fixed 40-pair behavioral
 design remains unexecuted and unapproved. No change to the rejection
 of Option B, the v4 failure or the seven consumed authorizations.
+
+### 2026-12-28 · Citation-first setup incident and prospective repair
+
+The [model-free server check](TRACK_A_SERVER_GRAMMAR.md) subsequently
+passed. One separately authorized Kaggle attempt stopped at setup.
+The [verified partial receipt](TRACK_A_RESULTS.md#citation-first-setup-stop)
+records `INFRASTRUCTURE_BLOCKED`, `ZERO_GENERATION`, `PARTIAL_RECEIPT`
+and `AUTHORIZATION_CONSUMED`. No paired outcomes exist. The operator
+reported shutdown after export. A read-only ZIP and a byte-verified
+read-only filesystem snapshot were preserved privately outside Git.
+
+The [investigation](TRACK_A_CITATION_BEHAVIOR.md#investigation)
+reproduced indistinguishable v1 stops under several injected faults.
+The historical cause remains unresolved. The v2 proposal restricts
+library paths and checks the same child before and immediately after
+the separate acquisition approval. It retains bounded diagnostics,
+all guard and sampling rules and the original v1 reader.
+
+Offline validation passed 42 infrastructure tests and a static notebook
+reconstruction check. The clean full suite passed 776 tests with one
+skip requiring two private benchmark receipts. The scripted complete
+case used 88 mock requests. The interruption case left one uncertain
+and 78 unused. The v4 notebook patch reconstructed the historical plan.
+Mypy passed on 140 files. Ruff passed for all changed code and the new
+notebook. The full scan reproduced exactly the seven existing import
+findings in the byte-preserved v1 notebook. No live checks, experimental
+downloads or new execution authority.

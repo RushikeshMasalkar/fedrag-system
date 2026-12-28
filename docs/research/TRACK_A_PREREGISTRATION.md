@@ -5,13 +5,11 @@ The [verified result](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) failed both
 primary criteria. All seven Architecture B authorizations are consumed.
 The baseline remains unfrozen. No further benchmark execution is authorized.
 
-The [single synthetic-only authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-is **unused and awaiting manual execution** under the [frozen 40-pair
-design](TRACK_A_CITATION_FIRST.md). One fresh private Kaggle Tesla T4
-allocation covers setup through shutdown within 3,600 seconds. The caps
-are 6 preflight, 2 admission and 80 study generations, 88 total. Each
-phase requires a manual switch. Both gates must pass before study.
-No retry, resume, extension, replacements or benchmark protocol changes.
+The [separate synthetic authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
+was consumed at setup with zero calls. The [frozen 40-pair design](TRACK_A_CITATION_FIRST.md)
+has no behavioral measurements. Infrastructure v2 preserves its 6, 2 and
+80 generation ceilings and 3,600-second limit. No allocation, retry,
+resumption or replacement calls are authorized.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two

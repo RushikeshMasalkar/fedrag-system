@@ -7,6 +7,35 @@ Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot
 remains at 7/20 and 15/20. All seven Architecture B authorizations
 are consumed and the baseline remains unfrozen.
 
+## Citation-first setup stop
+
+28 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**
+
+One separate private synthetic allocation was spent under
+[637013c](https://github.com/RushikeshMasalkar/fedrag-system/commit/637013c2014f6c2ff5d619c896ff2393ae634157).
+The operator reported a Cell 5 resource stop, skipped cells 6–8, used
+cell 9 to download the partial archive and terminated the session.
+The [original production reader](https://github.com/RushikeshMasalkar/fedrag-system/blob/2683178e2c6240207f4585e23d1742809b404a31/tests/behavior/receipt.py)
+independently verified the private 5,343-byte ZIP, its nine members,
+CRCs, checksums, identity and numeric recount. SHA-256 was
+`91be5ac9e3a17920b41dc925e746891feea61e83a9a38955b3019e82804f6d76`.
+
+| Verified item | Observation |
+|---|---|
+| Mode, phase, stop and decision | `synthetic`, `setup`, `resource`, `partial` |
+| Elapsed through snapshot | 193,707 ms, all setup. Shutdown time is outside the receipt. |
+| Preflight, admission and study | 0/6, 0/2 and 0/80 |
+| Reservations, completions, checked, uncertain | 0, 0, 0, 0 |
+| Unused | 88, all expired |
+| Closed pairs, unpaired checks, template and tokenizer requests | 0 each |
+| Binary, libraries and four peak resource observations | All null |
+
+The original worker had yet to enter its weights stage. The failing
+resource predicate is unknown. No efficacy, sampling, admission or
+behavioral failure can be inferred. This is separate from all seven
+Architecture B attempts. The [investigation and prospective repair](TRACK_A_CITATION_BEHAVIOR.md#investigation)
+grant no new execution authority.
+
 ## Why restrict the task to short factual answers?
 
 The previous HotpotQA studies established several distinct bottlenecks.

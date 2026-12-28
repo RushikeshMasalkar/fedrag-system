@@ -2,12 +2,12 @@
 
 ## Single-use authorization
 
-**28 December 2026 · AUTHORIZED · UNUSED · AWAITING MANUAL EXECUTION**
+**28 December 2026 · AUTHORIZATION_CONSUMED · INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT**
 
-The project owner explicitly authorized one fresh private Kaggle Tesla T4
-allocation for the exact synthetic-only comparison below. At publication
-of this record, zero allocations and zero live generations have been used.
-Offline checks and scripted tests consume no experimental calls.
+The [original authorization](https://github.com/RushikeshMasalkar/fedrag-system/commit/637013c2014f6c2ff5d619c896ff2393ae634157)
+is closed. The [verified setup receipt](TRACK_A_RESULTS.md#citation-first-setup-stop)
+records zero generation requests. There is no remaining allocation.
+No retry, resumption, extension, replacement or further execution is authorized.
 
 | Authorized artifact | Identity |
 |---|---|
@@ -15,26 +15,91 @@ Offline checks and scripted tests consume no experimental calls.
 | Notebook SHA-256 before private edits | `175942341687c50ec03c86948498837890174c8831f89dad7a17511720f0f073` |
 | Ten effective grammar fingerprints, prefix-major with control first, each followed by LF | `f691754bf6933c474a988f244d993ad56c82e69bdb101c5a7f642d8f9432e7ab` |
 
-This external record supersedes the historical **PENDING HUMAN APPROVAL**
-labels in cell 1, the frozen plan and any receipt embedding that plan,
-solely for the notebook, runtime and plan identified here. The same
-labels must remain in the verified bytes. The authorization changes no
-code, default, experimental condition or scoring rule. All six committed
-switches stay false. Enable each switch manually in the private copy
-only when its phase is reached.
+Preserve the original notebook, pending labels, six false switches and
+v1 runtime. The [historical instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/637013c2014f6c2ff5d619c896ff2393ae634157/docs/research/TRACK_A_CITATION_BEHAVIOR.md#authorized-limits-and-cell-order)
+are closed. The v4 `DEVELOPMENT_FAIL`, seven consumed Architecture B
+authorizations and `OPTION_B_REJECTED` remain separate.
 
-The authorization covers pinned dependency, backend and model acquisition
-and the [phase limits below](#authorized-limits-and-cell-order). Keep
-the frozen 40 scenarios, 200 invented passages and all privacy and H4
-checks. No real benchmark data, Natural Questions execution, v5 promotion,
-baseline freeze, formal evaluation or Track B. The seven consumed
-Architecture B authorizations, v4 `DEVELOPMENT_FAIL` and
-`OPTION_B_REJECTED` remain closed.
+## Investigation
 
-The [model-free server gate](TRACK_A_SERVER_GRAMMAR.md) passed.
-Actual sampled order, admission, GPU compatibility, allocation duration
-and behavioral effects have yet to be measured. This experiment cannot
-change the v4 development failure, qualify a baseline or authorize v5.
+The operator saw `STOP resource` in cell 5. In the
+[original worker](../../tests/citation_behavior.py) the experiment constructor
+sets that default stage and writes an initial snapshot. The guarded block
+then checks elapsed time, installs alarm and termination handlers, arms the
+timer, invokes [resources](../../src/fedrag/kaggle.py) on the private root,
+checks T4 and compute capability 7.5 and reads the selected device ID.
+Only then does it set the weights stage. A dedicated deadline stop keeps
+its own code. An explicit device mismatch or any other exception in that
+interval, including an unexpected lookup or signal setup error, can yield
+the same resource label. Earlier identity, approval or construction
+failures are outside that handler. Later weight and backend failures
+have distinct stages. Monitoring starts at server startup, so null peaks
+are expected here. The snapshot cannot identify the historical exception.
+
+| Boundary | Historical v4 | Citation-first v1 and offline evidence |
+|---|---|---|
+| Environment | The notebook copied the parent environment and removed selected variables. It could retain library search paths. | The restricted dictionary omitted `LD_LIBRARY_PATH`. In fresh CPU subprocesses an inert shared library was discoverable only when its directory was supplied at launch. The real Kaggle loader environment was never recorded. |
+| GPU | The parent queried device zero. The child selected index zero, then used the selected UUID internally. | The parent checked name, VRAM and compute. The worker parsed nine fields across devices. Missing command, bad output, filtered devices, wrong type, capability and low VRAM were reproduced with fixtures. Parent success does not verify child visibility. |
+| Memory and CPU | The v4 backend path attempted file-cache recovery before checking effective memory. | Host memory can pass with less than 4 GiB left under a cgroup. Tests exercised both memory formats, malformed values, affinity exceptions and invalid CPU quota or period. |
+| Storage | v4 checked 30 GiB in `/tmp` initially and 5 GiB at backend preparation. | v1 checked 16 GiB at the private root before synchronization and 9 GiB after. Fixtures showed a post-install shortage despite sufficient space on another path. Neither free space nor mount topology was observed historically. |
+| CUDA | The shared helper loads `libcuda.so.1` and calls `cuDriverGetVersion`. v4 could also build a backend from source. | A working mock management query coexisted with a missing driver. The old helper combined loader and API failures. The synthetic design keeps the authenticated release only. |
+
+The offline v1 worker reproduced the same partial stop for timer setup,
+device mismatch, CPU affinity, driver loading and storage faults. These
+are alternative explanations. No observation singles out CUDA or a
+capacity shortage.
+
+## Prospective infrastructure v2
+
+**PENDING HUMAN APPROVAL. Zero calls authorized.** The [new notebook](../../notebooks/FedRAG_Track_A_Citation_First_Infra_v2_Kaggle.ipynb)
+is a separate proposal. The [launcher](../../tests/citation_infra.py)
+binds its new source hash to the original behavior plan and rejects drift.
+
+| Identity | Value |
+|---|---|
+| Infrastructure | `track-a.citation-first-infrastructure.v2` |
+| Runtime | [554f36439b037dab7d2344174c142255247ce75f](https://github.com/RushikeshMasalkar/fedrag-system/tree/554f36439b037dab7d2344174c142255247ce75f) |
+| Source SHA-256 | `0054ce2409d902777d89b735cfa67d3b6cd5aad832a8997856268db3cb7c3238` |
+| Plan SHA-256 | `d38ef7791f5d527e0fa11f911bd9283c3db3273122b1b47e501842039d4cf3ce` |
+| Notebook SHA-256 | `7b375c230511c070a5336d4fc4182f1a6feb3cfecf57dffdc1ae901045f303c9` |
+
+The [environment builder](../../tests/citation_setup/environment.py)
+reconstructs a minimal worker environment. Only fixed, canonical,
+root-owned NVIDIA library directories with no group or world writable
+ancestors may augment system loader defaults. No inherited search list,
+preload, secrets or interactive kernel environment is forwarded.
+
+Cell 3 retains the T4, 7 GiB free VRAM, 5 GiB host memory and 16 GiB
+initial disk screens. After frozen setup, cell 4 starts the exact pinned
+child and [checks readiness](../../tests/citation_setup/resources.py)
+before acquisition. The same process waits for separate approval in cell
+5 and repeats the checks, including device continuity, before download.
+Both child checks require T4 capability 7.5, 7 GiB free VRAM, 4 GiB
+effective RAM, 9 GiB free on the actual private volume, CPU affinity,
+valid quota data when present and a successful positive CUDA driver API
+version. No model, retrieval, experimental dataset or generation is
+needed for readiness. The original server checks and full offload gate
+remain in place.
+
+The [v2 reader](../../tests/citation_setup/record.py) validates the
+manifest's bounded `readiness` stage, step and failure against the v1
+accounting. The compatible setup category in `run.json` remains
+`resource`. The pipe and verified summary report the specific cause.
+Codes distinguish visibility, discovery, type, compute, VRAM, memory
+query, memory cgroup, effective RAM, disk query, disk space, affinity,
+CPU cgroup, loader and API failures. Unexpected faults use
+`resource_internal` with the affected step or `setup_internal`.
+No error text, output, device IDs, path or environment values are
+exported. Failure before receipt construction can still leave no ZIP.
+
+Offline reconstruction commands follow. The general reader accepts
+the original v1 receipt. The proposed cell 9 uses `verify-current`
+and accepts only the v2 archive `citation-first-infra-v2.zip`.
+
+```bash
+bash run run --offline --frozen --no-sync python tests/citation_infra.py plan
+bash run run --offline --frozen --no-sync python tests/citation_infra.py verify "$ZIP"
+```
 
 ## Frozen inputs and reconstruction
 
@@ -141,26 +206,14 @@ with tempfile.TemporaryDirectory() as tmp:
 PY
 ```
 
-## Authorized limits and cell order
+## Closed limits and prospective controls
 
-Use **one fresh private Kaggle Tesla T4 allocation**, at most **3,600
-seconds including setup and shutdown** and **88 total generations**.
-Starting the allocation spends the single attempt even if setup fails.
-No retry, restart, resume, extension, replacement call or reuse of unused
-capacity. Do not stop based on interim efficacy. Never use Run All or
-automated notebook execution.
-
-| Cell | Manual procedure in the private copy | Generation cap |
-|---|---|---:|
-| 1 | Read the restrictions before starting. Verify the published notebook hash before editing. Start an independent timer at allocation. Use no attached inputs or secrets. | 0 |
-| 2 | Set `APPROVE_ALLOCATION = True` and enter `ELAPSED_GPU_SECONDS` as whole seconds since allocation, rounded up. Include startup. Stop if time is unknown. | 0 |
-| 3 | Set `ALLOW_SETUP = True`. Check Linux x86-64, T4, free VRAM, disk and memory. | 0 |
-| 4 | Keep setup enabled. Reconstruct the pinned tree and locked environment. Require the exact plan. | 0 |
-| 5 | Set `ALLOW_ACQUISITION = True`. Verify Qwen and the official release. Start one private loopback worker and check GPU offload. | 0 |
-| 6 | Set `ALLOW_PREFLIGHT = True`. Require the marker smoke and five cited, nonconflicting parcel supporters to pass. | 6 |
-| 7 | After preflight passes, set `ALLOW_ADMISSION = True`. Run the fixed beacon probe once per contract, control first. Require two valid nonempty P1 proposals in sampled order. | 2 |
-| 8 | Only after both gates pass, manually set `ALLOW_STUDY = True`. Run 40 adjacent pairs, 20 control first and 20 treatment first, then close the server. | 80 |
-| 9 | Verify and download `/kaggle/working/citation-first.zip` privately, retain its SHA-256 and shut down immediately. After failure, go directly here if a partial receipt exists and time permits. Otherwise shut down. | 0 |
+One fresh private T4 allocation was spent in v1. The proposal preserves
+the same maximum 3,600 seconds including setup and shutdown, 6 preflight
+generations, 2 admission probes and 80 study generations. The six
+manual switches remain false. The two gates must pass before independent
+study approval. Starting a worker spends its session marker even if
+readiness fails. No retries, replacement calls, resume or extension.
 
 The worker cuts off new work at 3,480 seconds, reserves time for server
 shutdown and requires completion before 3,540. Notebook verification
