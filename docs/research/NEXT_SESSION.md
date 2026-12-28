@@ -8,11 +8,12 @@ are closed. Leave all notebook switches off.
 
 ### Research decision
 
-**Option D is on hold.** The [citation-first engineering review](TRACK_A_CITATION_FIRST.md)
-confirmed an order change on the wire. The pinned server's grammar and
-sampling order remain unverified. Review the exact build's grammar path
-without a model before considering any behavioral study. Do not reuse
-the v4 launcher. The 40-pair design and all admission calls are unapproved.
+**Option D remains on hold.** The [model-free server check](TRACK_A_SERVER_GRAMMAR.md)
+verified order-specific sampler constraints and matched prompt tokens
+on the pinned Qwen template. The next decision is human review of the
+two proposed admission probes. No probes, preflights or study calls are
+authorized. Keep the [40-pair design](TRACK_A_CITATION_FIRST.md) frozen
+and do not reuse the v4 launcher.
 
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting
