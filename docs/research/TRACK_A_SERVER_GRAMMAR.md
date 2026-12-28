@@ -2,8 +2,9 @@
 
 28 December 2026 · **MODEL_FREE_SERVER_GATE_PASS** for the pinned native
 text path. The [frozen comparison](TRACK_A_CITATION_FIRST.md) remains
-unapproved. Only request human review of the two separately budgeted
-admission probes. No calls, including preflights, are authorized.
+unapproved. The [behavioral runbook](TRACK_A_CITATION_BEHAVIOR.md)
+adds a separate model-free check of the response formatter and two
+proposed admission probes. No calls, including preflights, are authorized.
 
 ## Evidence
 

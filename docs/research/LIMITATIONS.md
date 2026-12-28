@@ -182,3 +182,10 @@ ordered HTTP bytes, server constraints, emitted tokens and validation.
 The sorted schema fingerprint loses property order. A valid final object
 cannot prove the pinned grammar forced that sequence. Even a forced
 label does not bind later text to a source span or establish the relation.
+
+The [model-free check](TRACK_A_SERVER_GRAMMAR.md) established distinct
+sampler constraints. The [synthetic harness](TRACK_A_CITATION_BEHAVIOR.md)
+can compare the server's accumulated pieces against its parsed message.
+This cannot recover hidden decisions, rejudge arbitrary values from a
+sanitized receipt, or predict multi-site benchmark effects. Live behavior
+remains unmeasured.

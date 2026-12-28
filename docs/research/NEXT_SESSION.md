@@ -8,12 +8,12 @@ are closed. Leave all notebook switches off.
 
 ### Research decision
 
-**Option D remains on hold.** The [model-free server check](TRACK_A_SERVER_GRAMMAR.md)
-verified order-specific sampler constraints and matched prompt tokens
-on the pinned Qwen template. The next decision is human review of the
-two proposed admission probes. No probes, preflights or study calls are
-authorized. Keep the [40-pair design](TRACK_A_CITATION_FIRST.md) frozen
-and do not reuse the v4 launcher.
+**PENDING HUMAN APPROVAL.** Review the [isolated synthetic runbook](TRACK_A_CITATION_BEHAVIOR.md)
+and its pinned notebook together. The [model-free gate](TRACK_A_SERVER_GRAMMAR.md)
+passed. A scripted 6 + 2 + 80 exercise tested accounting and stopping.
+Zero calls are authorized. Keep the [40 pairs](TRACK_A_CITATION_FIRST.md)
+frozen. Admission requires separate approval and cannot enable the study.
+Do not use the v4 launcher, benchmark data or past authorizations.
 
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting

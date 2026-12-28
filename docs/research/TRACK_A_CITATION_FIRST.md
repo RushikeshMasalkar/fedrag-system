@@ -37,7 +37,14 @@ request per arm. Freeze question, ordered texts, passage annotations,
 arm schedule and scoring before any future execution. No inference in
 this investigation.
 
-## Engineering finding
+## Current disposition
+
+The [subsequent model-free check](TRACK_A_SERVER_GRAMMAR.md) passed.
+The [isolated implementation and runbook](TRACK_A_CITATION_BEHAVIOR.md)
+are pending human approval. No sampled emissions or behavioral results
+exist. The original findings below document the earlier client-only review.
+
+## Engineering finding at design time
 
 **CITATION_FIRST_BACKEND_UNVERIFIED.** The client transmits a different
 schema order and can strictly accept the corresponding claim. Whether
@@ -334,5 +341,5 @@ Logical clients share a process, scorer and generator. Timing and
 information access still matter. No process or physical federation,
 privacy guarantee or additional real diagnostic export follows.
 
-**Recommended decision.** Keep the behavioral study on hold and require
+**Decision at design time.** Keep the behavioral study on hold and require
 an exact-build, model-free grammar verification review first.

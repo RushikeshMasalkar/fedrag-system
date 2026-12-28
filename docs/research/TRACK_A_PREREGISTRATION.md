@@ -5,6 +5,11 @@ The [verified result](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) failed both
 primary criteria. All seven Architecture B authorizations are consumed.
 The baseline remains unfrozen. No additional execution is authorized.
 
+The [separate synthetic behavioral proposal](TRACK_A_CITATION_BEHAVIOR.md)
+retains the [frozen 40-pair design](TRACK_A_CITATION_FIRST.md). It adds
+no benchmark budget, treatment or acceptance rule. All execution is
+**PENDING HUMAN APPROVAL**.
+
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two
 Architecture B attempts stopped before measurement and remain closed.

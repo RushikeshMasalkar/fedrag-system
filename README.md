@@ -18,9 +18,10 @@ remained incomplete across all four measured runs. The
 no new diagnostic export. The [synthetic selection study](docs/research/TRACK_A_EVIDENCE_SELECTION.md)
 rejected question-only reordering. Paired semantic support was lost in
 54 of 300 invented pairs despite increasing joint availability.
-The [citation-first prototype](docs/research/TRACK_A_CITATION_FIRST.md)
-changes the order sent by the client. Decoding order remains unverified
-on the pinned backend.
+The [model-free grammar check](docs/research/TRACK_A_SERVER_GRAMMAR.md)
+passed. The isolated [citation-first comparison](docs/research/TRACK_A_CITATION_BEHAVIOR.md)
+is **PENDING HUMAN APPROVAL**. Scripted tests exercised the 88-call
+ceiling. Live sampling and behavioral benefit remain unmeasured.
 No further experiment is authorized. The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 
