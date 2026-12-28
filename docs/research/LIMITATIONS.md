@@ -174,3 +174,11 @@ rankings preclude population estimates. More protected rows can reach
 the shared generator even when release guards are intact. V4 receipt
 visibility checks assume an original ranked prefix, so reordered positions
 cannot be treated as original retrieval ranks.
+
+### Citation order
+
+The [citation-first check](TRACK_A_CITATION_FIRST.md) distinguishes
+ordered HTTP bytes, server constraints, emitted tokens and validation.
+The sorted schema fingerprint loses property order. A valid final object
+cannot prove the pinned grammar forced that sequence. Even a forced
+label does not bind later text to a source span or establish the relation.

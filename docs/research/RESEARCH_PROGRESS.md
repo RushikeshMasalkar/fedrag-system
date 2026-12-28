@@ -252,3 +252,11 @@ families lost semantic support under every seed. In 45 of 54 lost
 pairs lexical eligibility increased. Keep v4 unchanged. These are
 availability counts with a mock tokenizer. No new release, runtime,
 budget or authorization.
+
+### 2026-12-28 · Citation-first engineering review
+
+The [Option D design](TRACK_A_CITATION_FIRST.md) changes only claim
+property order. The client preserved the contrast and equivalent scripted
+outputs kept the same decisions. Sampling order remains unverified.
+Review the exact pinned grammar before considering the frozen 40-pair
+synthetic design. There is no new execution authority.

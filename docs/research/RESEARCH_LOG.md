@@ -1184,3 +1184,18 @@ not reopened. Ruff and mypy passed, including a separate check of
 untyped function bodies in the four new test files. The v4 plan and
 both v3 and v4 notebook reconstructions matched the recorded identities.
 No change to the seven consumed approvals, controls or acceptance gates.
+
+### 2026-12-28 · Citation-first contract
+
+The [offline prototype](TRACK_A_CITATION_FIRST.md) moved sources ahead
+of the value only in the model-facing claim properties. The 36 scripted
+route pairs agreed after strict order validation and lossless conversion.
+The order-sensitive schema digests differ. The sorted v4 seal is identical
+and cannot authenticate this contrast. No matched backend grammar was
+available to verify decoding order.
+
+The frozen suite passed 57 new tests, 206 focused checks in total and
+696 full-suite tests. One private receipt recount was skipped. Ruff,
+mypy and the unchanged v4 plan passed. The fixed 40-pair behavioral
+design remains unexecuted and unapproved. No change to the rejection
+of Option B, the v4 failure or the seven consumed authorizations.

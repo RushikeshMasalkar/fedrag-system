@@ -8,6 +8,12 @@ are closed. Leave all notebook switches off.
 
 ### Research decision
 
+**Option D is on hold.** The [citation-first engineering review](TRACK_A_CITATION_FIRST.md)
+confirmed an order change on the wire. The pinned server's grammar and
+sampling order remain unverified. Review the exact build's grammar path
+without a model before considering any behavioral study. Do not reuse
+the v4 launcher. The 40-pair design and all admission calls are unapproved.
+
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting
 and before scoring. V4 lacks an enforced boundary between client memory
