@@ -4,16 +4,18 @@
 All seven Architecture B authorizations are consumed. Keep the four
 measured receipts and earlier interrupted attempts private and separate.
 The [historical execution instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/72075a29951dd99555fbf4e9b4c04074f8be6f49/docs/research/NEXT_SESSION.md#authorized-notebook-and-order)
-are closed. Leave all notebook switches off.
+are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**PENDING HUMAN APPROVAL.** Review the [isolated synthetic runbook](TRACK_A_CITATION_BEHAVIOR.md)
-and its pinned notebook together. The [model-free gate](TRACK_A_SERVER_GRAMMAR.md)
-passed. A scripted 6 + 2 + 80 exercise tested accounting and stopping.
-Zero calls are authorized. Keep the [40 pairs](TRACK_A_CITATION_FIRST.md)
-frozen. Admission requires separate approval and cannot enable the study.
-Do not use the v4 launcher, benchmark data or past authorizations.
+**One synthetic-only authorization is unused and awaiting manual execution.**
+Follow the [external authorization and cell order](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
+for the pinned citation-first notebook. The historical pending labels
+remain in its bytes and plan. Use one fresh private Kaggle Tesla T4,
+at most 3,600 seconds including setup and shutdown, and at most 88
+generations. Preflight (6) and admission (2) must both pass before
+manual study approval (80). Never retry, resume, extend or replace calls.
+Keep any receipt private. Do not use the v4 launcher or benchmark data.
 
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting
@@ -26,8 +28,8 @@ found systematic displacement across all seeds in five families. Both
 owners had eligible, sufficient fitted evidence in 49 control and 162
 reordered cases out of 300. Yet 54 pairs lost semantic support, including
 45 that gained lexical coverage. Do not advance this ordering to a pilot.
-No real inspection, collection, model calls, new pilot, retry, resumption,
-lock, freeze, formal evaluation or Track B work is authorized.
+The `OPTION_B_REJECTED` decision stands. The citation-first authorization
+does not reopen Option B or the failed v4 development pilot.
 
 ### Historical closeout
 

@@ -1,9 +1,36 @@
 # Track A · Citation-first synthetic comparison
 
-28 December 2026 · **PENDING HUMAN APPROVAL** · Zero live calls authorized.
+## Single-use authorization
 
-Review the [private-session notebook](../../notebooks/FedRAG_Track_A_Citation_First_Kaggle.ipynb)
-and [standalone harness](../../tests/citation_behavior.py) together.
+**28 December 2026 · AUTHORIZED · UNUSED · AWAITING MANUAL EXECUTION**
+
+The project owner explicitly authorized one fresh private Kaggle Tesla T4
+allocation for the exact synthetic-only comparison below. At publication
+of this record, zero allocations and zero live generations have been used.
+Offline checks and scripted tests consume no experimental calls.
+
+| Authorized artifact | Identity |
+|---|---|
+| [Notebook at the authorized publication](https://github.com/RushikeshMasalkar/fedrag-system/blob/e04fc397136dee843d665d094e9fdb5e1c0d6c8d/notebooks/FedRAG_Track_A_Citation_First_Kaggle.ipynb) | `e04fc397136dee843d665d094e9fdb5e1c0d6c8d` |
+| Notebook SHA-256 before private edits | `175942341687c50ec03c86948498837890174c8831f89dad7a17511720f0f073` |
+| Ten effective grammar fingerprints, prefix-major with control first, each followed by LF | `f691754bf6933c474a988f244d993ad56c82e69bdb101c5a7f642d8f9432e7ab` |
+
+This external record supersedes the historical **PENDING HUMAN APPROVAL**
+labels in cell 1, the frozen plan and any receipt embedding that plan,
+solely for the notebook, runtime and plan identified here. The same
+labels must remain in the verified bytes. The authorization changes no
+code, default, experimental condition or scoring rule. All six committed
+switches stay false. Enable each switch manually in the private copy
+only when its phase is reached.
+
+The authorization covers pinned dependency, backend and model acquisition
+and the [phase limits below](#authorized-limits-and-cell-order). Keep
+the frozen 40 scenarios, 200 invented passages and all privacy and H4
+checks. No real benchmark data, Natural Questions execution, v5 promotion,
+baseline freeze, formal evaluation or Track B. The seven consumed
+Architecture B authorizations, v4 `DEVELOPMENT_FAIL` and
+`OPTION_B_REJECTED` remain closed.
+
 The [model-free server gate](TRACK_A_SERVER_GRAMMAR.md) passed.
 Actual sampled order, admission, GPU compatibility, allocation duration
 and behavioral effects have yet to be measured. This experiment cannot
@@ -114,25 +141,26 @@ with tempfile.TemporaryDirectory() as tmp:
 PY
 ```
 
-## Proposed approval boundary and cell order
+## Authorized limits and cell order
 
-Only a new written decision covering the pinned notebook and runtime
-could permit **one fresh private Kaggle T4 allocation, 3,600 seconds
-including setup and shutdown, at most 88 generations**. No retry,
-restart, resume, extension, interim efficacy decision, formal evaluation,
-freeze or new development pilot. All six repository switches stay false.
+Use **one fresh private Kaggle Tesla T4 allocation**, at most **3,600
+seconds including setup and shutdown** and **88 total generations**.
+Starting the allocation spends the single attempt even if setup fails.
+No retry, restart, resume, extension, replacement call or reuse of unused
+capacity. Do not stop based on interim efficacy. Never use Run All or
+automated notebook execution.
 
-| Cell | Procedure only after approval | Generation cap |
+| Cell | Manual procedure in the private copy | Generation cap |
 |---|---|---:|
-| 1 | Read restrictions. Start an external timer at allocation. Use a private interactive copy without attached inputs, secrets or automated execution. | 0 |
-| 2 | Set the allocation switch and enter elapsed GPU seconds rounded up, including startup. A unique directory and monotonic start bind the session. If time is unknown, stop. | 0 |
-| 3 | Approve setup. Check Linux x86-64, T4, free VRAM, disk and memory. | 0 |
-| 4 | Fetch only the pinned tree, install the locked CPU client environment and verify the offline plan. | 0 |
-| 5 | Separately approve acquisition. Verify Qwen and the official release. Start one private loopback worker and check GPU offload. | 0 |
-| 6 | Approve preflight. One fresh marker smoke and the five original single-document parcel sites must pass. Supply each sole row directly and check five cited supporters without a conflict. | 6 |
-| 7 | Approve admission. Use the existing invented lunar beacon question and its single P1 row, control then treatment. Both must be valid nonempty P1 proposals in sampled order. No favorable answer selection. | 2 |
-| 8 | Separately approve study only after both gates pass. Run adjacent pairs in frozen order, 20 control first and 20 treatment first, then shut down the server. | 80 |
-| 9 | Verify the ZIP, compare SHA-256 after private download and shut down the allocation immediately. On failure go here directly if a receipt exists. | 0 |
+| 1 | Read the restrictions before starting. Verify the published notebook hash before editing. Start an independent timer at allocation. Use no attached inputs or secrets. | 0 |
+| 2 | Set `APPROVE_ALLOCATION = True` and enter `ELAPSED_GPU_SECONDS` as whole seconds since allocation, rounded up. Include startup. Stop if time is unknown. | 0 |
+| 3 | Set `ALLOW_SETUP = True`. Check Linux x86-64, T4, free VRAM, disk and memory. | 0 |
+| 4 | Keep setup enabled. Reconstruct the pinned tree and locked environment. Require the exact plan. | 0 |
+| 5 | Set `ALLOW_ACQUISITION = True`. Verify Qwen and the official release. Start one private loopback worker and check GPU offload. | 0 |
+| 6 | Set `ALLOW_PREFLIGHT = True`. Require the marker smoke and five cited, nonconflicting parcel supporters to pass. | 6 |
+| 7 | After preflight passes, set `ALLOW_ADMISSION = True`. Run the fixed beacon probe once per contract, control first. Require two valid nonempty P1 proposals in sampled order. | 2 |
+| 8 | Only after both gates pass, manually set `ALLOW_STUDY = True`. Run 40 adjacent pairs, 20 control first and 20 treatment first, then close the server. | 80 |
+| 9 | Verify and download `/kaggle/working/citation-first.zip` privately, retain its SHA-256 and shut down immediately. After failure, go directly here if a partial receipt exists and time permits. Otherwise shut down. | 0 |
 
 The worker cuts off new work at 3,480 seconds, reserves time for server
 shutdown and requires completion before 3,540. Notebook verification

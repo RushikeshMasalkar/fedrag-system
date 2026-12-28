@@ -2,8 +2,9 @@
 
 **28 December 2026 · Freeze blocked.** The [verified v4 P2 failure](TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
 consumed the seventh authorization. Strict A2 reached 8/20 EM and 16/20
-completion. Both fall below the unchanged thresholds. No budget remains
-for a further study. No retry, resumption, promotion, lock, formal
+completion. Both fall below the unchanged thresholds. The
+[unused synthetic-only authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
+adds no benchmark budget. No retry, resumption, promotion, lock, formal
 evaluation or baseline freeze is authorized.
 
 **27 December 2026 · Track A baseline unfrozen.** The
