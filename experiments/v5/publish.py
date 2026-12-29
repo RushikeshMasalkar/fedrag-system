@@ -10,7 +10,7 @@ from pathlib import Path
 
 import build
 
-RUNTIME = "fea91f19c7fc516b1729dec22637e733ea243754"
+RUNTIME = "8222533b0a857936572ac9afa2546dc83850ba76"
 BOOK = build.ROOT / "notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb"
 SWITCHES = {
     "APPROVE_ADDITIONAL_BUDGET",
