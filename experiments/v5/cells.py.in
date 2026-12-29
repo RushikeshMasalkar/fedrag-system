@@ -1,0 +1,213 @@
+# Final Track A development candidate · Architecture B V5
+
+**PENDING. No allocation authorized by this notebook.** Use only with a separate
+written approval matching the exact published download, runtime, plan and budget.
+Verify the downloaded SHA-256 externally before importing. One fresh private
+Kaggle T4 with Internet, no attached inputs. Never Run All or publish outputs.
+Use cells in order once. Stop on any fault. If interrupted, use only cell 8 to
+recover an existing receipt within budget. No retry, replacement or resume.
+The 3,600 seconds include time before cell 2, approvals, setup and shutdown.
+Keep the kernel private and shut down before the deadline even on failure.
+# %%
+# 2 · Identity and allocation. Enter elapsed seconds rounded UP since allocation.
+import base64
+import hashlib
+import json
+import os
+import runpy
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import zlib
+from pathlib import Path
+
+import psutil
+from IPython.display import FileLink, display
+
+APPROVE_ADDITIONAL_BUDGET = False
+APPROVE_DIAGNOSTICS = False
+ALLOCATION_SECONDS_BEFORE_CELL_2 = None
+RUNTIME = "@RUNTIME@"
+REF = "@REF@"
+PLAN_BYTES = @PLAN@
+PATCH_SHA = "@PATCH_SHA@"
+PATCH_B64 = "@PATCH@"
+PROBE_SHA = "@PROBE_SHA@"
+PROBE_B64 = "@PROBE@"
+OUT = "FedRAG_Track_A_Arch_B_v5_results.zip"
+WORK = Path("/kaggle/working")
+
+
+def require(ok):
+    if not ok:
+        raise RuntimeError("V5 blocked. Stop and retain any private receipt.")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def unpack(data, checksum):
+    value = zlib.decompress(base64.b64decode(data, validate=True))
+    require(digest(value) == checksum)
+    return value
+
+
+require("V5_STARTED" not in globals() and WORK.is_dir() and Path.cwd() == WORK)
+require(APPROVE_ADDITIONAL_BUDGET is True and APPROVE_DIAGNOSTICS is True)
+require(type(ALLOCATION_SECONDS_BEFORE_CELL_2) is int and 0 <= ALLOCATION_SECONDS_BEFORE_CELL_2 < 3510)
+V5_STARTED = time.monotonic() - ALLOCATION_SECONDS_BEFORE_CELL_2
+PLAN = json.loads(PLAN_BYTES)
+require(PLAN["version"] == "track-a.arch-b.v5" and PLAN["authorization"] == "PENDING")
+require(not (WORK / OUT).exists() and not any(Path("/tmp").glob("fedrag-track-a-v5-*")))
+ROOT = Path(tempfile.mkdtemp(dir="/tmp", prefix="fedrag-track-a-v5-"))
+REPO = ROOT / "repo"
+PYTHON = ROOT / "runtime/venv/bin/python"
+PATCH = unpack(PATCH_B64, PATCH_SHA)
+CFG = dict(mode="development", distribution="both", seeds=[42], max_calls=200,
+           source=PLAN["source"], fingerprint=PLAN["fingerprint"], started=V5_STARTED,
+           additional_budget_approved=APPROVE_ADDITIONAL_BUDGET,
+           approve_diagnostics=APPROVE_DIAGNOSTICS)
+
+
+def remaining(reserve=60):
+    seconds = 3600 - (time.monotonic() - V5_STARTED) - reserve
+    require(0 < seconds <= 3600 - reserve)
+    return seconds
+
+
+def child(args, cwd, env, *, acquire=False, reserve=60):
+    # Only private pipes. Kill the whole process group on timeout or interruption.
+    remaining(reserve)
+    proc = subprocess.Popen(args, cwd=cwd, env=env, start_new_session=True,
+                            stdin=subprocess.PIPE if acquire else subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        if acquire:
+            require(select.select([proc.stdout], [], [], min(120, remaining()))[0])
+            require(proc.stdout.readline(64) == b"V5_READY\n")
+        data, _ = proc.communicate(b"ACQUIRE\n" if acquire else None,
+                                   timeout=remaining(reserve))
+        require(proc.returncode == 0)
+        return data
+    except BaseException:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait(timeout=5)
+        raise RuntimeError("V5 child stopped. Do not retry.") from None
+
+
+print(RUNTIME, PLAN, PATCH_SHA)
+# %%
+# 3 · Identity, driver, effective memory and disk. No installation or acquisition.
+require(remaining(90) and shutil.disk_usage(ROOT).free >= 30 * 2**30)
+free = psutil.virtual_memory().available
+cg = Path("/sys/fs/cgroup")
+for cap, used in (("memory.max", "memory.current"),
+                  ("memory/memory.limit_in_bytes", "memory/memory.usage_in_bytes")):
+    if (cg / cap).exists():
+        limit = (cg / cap).read_text().strip()
+        if limit != "max":
+            free = min(free, int(limit) - int((cg / used).read_text()))
+require(free >= 5 * 2**30)
+probe = ROOT / "device.py"
+with probe.open("xb") as stream:
+    stream.write(unpack(PROBE_B64, PROBE_SHA))
+device = runpy.run_path(str(probe))
+private_id = device["host_identity"](min(25, remaining()))
+trusted = device["system_paths"]()
+driver = """import ctypes as c
+v = c.c_int()
+rc = c.CDLL("libcuda.so.1").cuDriverGetVersion(c.byref(v))
+raise SystemExit(int(rc != 0 or v.value <= 0))
+"""
+child([sys.executable, "-I", "-c", driver], ROOT, trusted)
+print("T4 device and initial resources verified")
+# %%
+# 4 · Setup only. Confirm external authorization and the identities printed above.
+ALLOW_SETUP = False
+require(ALLOW_SETUP is True and APPROVE_ADDITIONAL_BUDGET is True and APPROVE_DIAGNOSTICS is True)
+require(remaining(90) and not REPO.exists())
+CFG.update(setup_ok=ALLOW_SETUP)
+git_env = trusted | dict(HOME=str(ROOT), GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1")
+child(["git", "clone", "--no-checkout", "https://github.com/RushikeshMasalkar/fedrag-system.git", REPO], ROOT, git_env)
+child(["git", "checkout", "--detach", REF], REPO, git_env)
+require(child(["git", "rev-parse", "HEAD"], REPO, git_env).decode().strip() == REF)
+require(child(["git", "rev-parse", RUNTIME + "^{commit}"], REPO, git_env).decode().strip() == RUNTIME)
+bundle = ROOT / "release.patch"
+bundle.write_bytes(PATCH)
+require(digest(bundle.read_bytes()) == PATCH_SHA)
+for extra in (["--check"], []):
+    child(["git", "apply", "--index", "--whitespace=error", *extra, bundle], REPO, git_env)
+require((REPO / "V5-PLAN.json").read_bytes() == PLAN_BYTES)
+require(digest((REPO / "tests/citation_device.py").read_bytes()) == PROBE_SHA)
+require(digest((REPO / "docs/research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md").read_bytes()) == PLAN["development_protocol"])
+env = device["worker_env"](ROOT)
+cuda_bin = Path("/usr/local/cuda/bin").resolve()
+if str(cuda_bin).startswith("/usr/local/cuda") and device["trusted"](str(cuda_bin)):
+    env["PATH"] += ":" + str(cuda_bin)
+env.update(USE_HUB_KERNELS="0", HF_HOME=str(ROOT / "hf"), HF_HUB_CACHE=str(ROOT / "hf/hub"),
+           HF_HUB_DISABLE_XET="1", HF_HUB_DOWNLOAD_TIMEOUT="180", HF_HUB_ETAG_TIMEOUT="30",
+           TRANSFORMERS_OFFLINE="1", V5_GPU_UUID=private_id)
+child([sys.executable, "scripts/setup_kaggle.py", ROOT / "runtime", "cuda"], REPO, env)
+
+
+def phase(action):
+    verify = action == "verify"
+    reserve = 25 if verify else 60
+    if not verify:
+        require(remaining(90) and APPROVE_ADDITIONAL_BUDGET is True and APPROVE_DIAGNOSTICS is True and ALLOW_SETUP is True)
+        if action != "ready":
+            require(APPROVE_DEVELOPMENT is True and APPROVE_PUBLIC_DATA is True and APPROVE_PINNED_MODELS is True)
+        if action == "study":
+            require(RUN_DEVELOPMENT is True)
+    require(child([PYTHON, "scripts/track_a.py", "plan", "--arch-b"], REPO, env, reserve=reserve) == PLAN_BYTES)
+    (ROOT / "request.json").write_text(json.dumps(CFG))
+    acquire = action == "acquire"
+    process_env = env | (dict(HF_HUB_OFFLINE="0", TRANSFORMERS_OFFLINE="0") if acquire else {})
+    output = child([PYTHON, "scripts/v5.py", action, ROOT], REPO, process_env, acquire=acquire, reserve=reserve)
+    try:
+        result = json.loads(output.splitlines()[-1])
+    except Exception:
+        raise RuntimeError("Invalid phase status. Stop.") from None
+    if verify:
+        return result
+    require(result == {"phase": action})
+    print(action, "complete", int(remaining(0)), "seconds left including shutdown")
+
+
+phase("ready")
+# %%
+# 5 · One acquisition. The same restricted process must signal readiness first.
+APPROVE_DEVELOPMENT = False
+APPROVE_PUBLIC_DATA = False
+APPROVE_PINNED_MODELS = False
+CFG.update(development_ok=APPROVE_DEVELOPMENT, data_ok=APPROVE_PUBLIC_DATA, models_ok=APPROVE_PINNED_MODELS)
+phase("acquire")
+# %%
+# 6 · Prepare and probe the pinned CUDA backend. No generation.
+phase("backend")
+# %%
+# 7 · Six preflight checks then one bounded development pass. Never rerun.
+RUN_DEVELOPMENT = False
+CFG.update(run_ok=RUN_DEVELOPMENT)
+phase("study")
+# %%
+# 8 · Verify final or partial receipt. Download privately and shut down immediately.
+archive = ROOT / "private" / OUT
+require(archive.is_file() and not (WORK / OUT).exists())
+verified = phase("verify")
+require(verified["sha256"] == digest(archive.read_bytes()))
+require(type(verified["final"]) is bool and verified["status"] in ("PENDING", "DEVELOPMENT_PASS", "DEVELOPMENT_FAIL"))
+with (WORK / OUT).open("xb") as stream:
+    stream.write(archive.read_bytes())
+require(digest((WORK / OUT).read_bytes()) == verified["sha256"])
+print(verified["sha256"], verified["status"], "final" if verified["final"] else "partial")
+display(FileLink(OUT))
+print("Download now and shut down.", int(remaining(0)), "seconds left.")

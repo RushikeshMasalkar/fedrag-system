@@ -113,7 +113,7 @@ def test_phase_gates(tmp_path, monkeypatch):
         approve_diagnostics=True,
         setup_ok=True,
     )
-    denied = [
+    denied: list[dict] = [
         {"started": time.monotonic() - 3601},
         {"mode": "evaluation"},
         {"max_calls": 201},
