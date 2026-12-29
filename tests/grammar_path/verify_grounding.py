@@ -20,6 +20,7 @@ from behavior.design import GRAMMARS  # noqa: E402
 from grammar_path import verify  # noqa: E402
 
 ORDERED = "e964bcaada5642b63d0b229a7e3ba6166b38e9c8dd188a4cba07bdbca79b8c7d"
+EFFECTIVE = "fc7f23971585e7a4671d96a9dfcbc2a0aafe62c8937c7a2d125e4c707557a35c"
 FIELDS = ("key", "passage", "literal_span")
 
 
@@ -93,7 +94,10 @@ def verify_digests(stdout: bytes) -> str:
         or set(digests[1::2]).intersection(previous)
     ):
         raise ValueError("control drift or unexpected grammar reuse")
-    return hashlib.sha256(stdout).hexdigest()
+    digest = hashlib.sha256(stdout).hexdigest()
+    if digest != EFFECTIVE:
+        raise ValueError("effective source-bound grammar drift")
+    return digest
 
 
 def run(source: Path, gguf: Path) -> str:
