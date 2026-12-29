@@ -14,6 +14,12 @@ All 88 calls were checked. H4 rejected every annotated paraphrase in
 offline probes while admitting wrong relations. Keep the historical
 decision and verifier unchanged. No retry, new allocation or V5.
 
+**Hold the [test-only prototype](TRACK_A_VERIFIER_RESULTS.md).** It
+blocked the tested negatives but rejected 37.5% of positives in panel B
+against a 20% ceiling. The next decision is whether to design a separate
+offline clause-level test with independently authored phrasing and
+benign corroboration. No execution or deployment approval is implied.
+
 The [V2 setup stop](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
 consumed its allocation in cell 4. All 88 slots expired.
 

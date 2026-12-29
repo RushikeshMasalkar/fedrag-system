@@ -16,6 +16,13 @@ rose 18 → 21 and unsupported proposals fell 6 → 3. Missing stayed 1 → 1
 on mandatory abstention ID 33. Correct releases rose 16 → 18, unsupported
 releases fell 5 → 2 and H4 failures rose 3 → 4. No calls remain.
 
+### Separate offline verifier screen
+
+The [predeclared screen](TRACK_A_VERIFIER_PROTOCOL.md) used new invented
+evidence only. The [relation prototype](TRACK_A_VERIFIER_RESULTS.md)
+blocked all 200 semantic negatives, yet missed 15/40 positives in the
+second panel. **HOLD**. This does not rescore V3 or change V4.
+
 ## Citation-first V2 GPU discovery
 
 29 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**

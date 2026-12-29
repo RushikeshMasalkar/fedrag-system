@@ -309,3 +309,12 @@ recounts all 40 pairs. Three supported gains occurred in control-first
 pairs. The unchanged missing event in both arms at ID 33 leaves the
 official decision inconclusive. Frozen H4 rejected five of 35 annotated
 spans, all paraphrases. No benchmark claim or execution authority follows.
+
+### 2026-12-29 · Verifier feasibility held
+
+The [protocol](TRACK_A_VERIFIER_PROTOCOL.md) preceded implementation and
+the [comparison](TRACK_A_VERIFIER_RESULTS.md) used 440 new challenges.
+H4, literal span and relation checks accepted 129, 160 and zero of 200
+semantic negatives. They rejected 33, zero and 15 of 80 positives.
+All 160 mandatory denials held in every arm. The relation prototype
+failed the panel B false rejection limit. Production checks stay fixed.
