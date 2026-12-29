@@ -121,3 +121,9 @@ development receipts passed their compatibility checks. Reconstructing
 the V4 notebook reproduced specification
 `295a94007865b68520f2a13a7c574d69e23e435f8eb3564d060100536adf004c`.
 Its measured strict A2 result remains 8/20 EM and 16/20 complete.
+
+## Subsequent investigation
+
+The separate [clause-level evaluation](TRACK_A_CLAUSE_RESULTS.md) used
+A and B for development only. The prior relation arm and this HOLD
+decision are unchanged. The new candidate also failed external review.

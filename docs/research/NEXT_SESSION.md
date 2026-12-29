@@ -16,9 +16,15 @@ decision and verifier unchanged. No retry, new allocation or V5.
 
 **Hold the [test-only prototype](TRACK_A_VERIFIER_RESULTS.md).** It
 blocked the tested negatives but rejected 37.5% of positives in panel B
-against a 20% ceiling. The next decision is whether to design a separate
-offline clause-level test with independently authored phrasing and
-benign corroboration. No execution or deployment approval is implied.
+against a 20% ceiling.
+
+**Hold the [clause-level candidate](TRACK_A_CLAUSE_RESULTS.md).**
+Both external panels failed. Of 40 valid proposals per panel, 12 were
+missed on C and 17 on D. Five conflicting attributions passed on D.
+C and D are now spent for blind evaluation. Keep production H4 and the
+earlier relation prototype unchanged. The next decision is whether to
+commission an offline study of competing claims using independently
+authored new material. No allocation or deployment is authorized.
 
 The [V2 setup stop](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
 consumed its allocation in cell 4. All 88 slots expired.

@@ -23,6 +23,14 @@ evidence only. The [relation prototype](TRACK_A_VERIFIER_RESULTS.md)
 blocked all 200 semantic negatives, yet missed 15/40 positives in the
 second panel. **HOLD**. This does not rescore V3 or change V4.
 
+### Clause-level external evaluation
+
+The [preregistered comparison](TRACK_A_CLAUSE_PROTOCOL.md) passed both
+development screens and failed both [external panels](TRACK_A_CLAUSE_RESULTS.md).
+Clause false accepts and rejects were 0/100 and 12/40 on C, 5/100
+and 17/40 on D. All five false accepts were conflicts. Every mandatory
+denial held. **HOLD**. No production change or benchmark inference.
+
 ## Citation-first V2 GPU discovery
 
 29 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**

@@ -318,3 +318,14 @@ H4, literal span and relation checks accepted 129, 160 and zero of 200
 semantic negatives. They rejected 33, zero and 15 of 80 positives.
 All 160 mandatory denials held in every arm. The relation prototype
 failed the panel B false rejection limit. Production checks stay fixed.
+
+### 2026-12-29 · Clause-level verification held
+
+The [protocol](TRACK_A_CLAUSE_PROTOCOL.md) at `cc11ef0` preceded the
+test-only implementation at `cc7400f`. The candidate and adapter were
+committed before archive access. All 440 external predictions were
+recorded and hashed before separate scoring. The [external comparison](TRACK_A_CLAUSE_RESULTS.md)
+found 12 and 17 false rejects on C and D respectively, above the
+eight-miss ceiling. D also admitted five conflicting illustration
+claims. No wrong citation or mandatory denial escaped the new verifier.
+Both prototypes remain on hold. No new execution authority follows.

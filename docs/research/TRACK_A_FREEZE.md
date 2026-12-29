@@ -12,6 +12,11 @@ is complete and inconclusive. Its allocation is consumed. No retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
 baseline freeze or Track B work is authorized.
 
+**29 December 2026 · [Clause verification held](TRACK_A_CLAUSE_RESULTS.md).**
+The frozen test-only candidate failed C and D. Its source pin records the
+evaluation boundary only. H4 remains unchanged, both research prototypes
+remain on hold and the baseline remains unfrozen.
+
 **27 December 2026 · Track A baseline unfrozen.** The
 [completed v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) consumed
 the sixth Architecture B authorization. Strict A2 reached 7/20 EM and

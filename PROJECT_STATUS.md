@@ -29,6 +29,9 @@ but missing values stayed at one per arm. No allocation remains.
 The [offline verifier comparison](docs/research/TRACK_A_VERIFIER_RESULTS.md)
 found that the relation prototype rejected 15 of 40 valid proposals
 on varied wording. It failed its preregistered limit. Keep H4 unchanged.
+The [clause-level follow-up](docs/research/TRACK_A_CLAUSE_RESULTS.md)
+also remains on hold. It rejected 12/40 valid proposals on C and 17/40
+on D and accepted five conflicts on D.
 The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 
