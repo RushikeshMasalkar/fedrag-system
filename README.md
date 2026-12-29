@@ -1,8 +1,8 @@
 # Cross-silo FedRAG
 
 [Clean baseline handoff and architecture diagram](docs/research/FEDRAG_BASELINE_FINAL.md)
-· V4 is implemented and below the development gates. V5 is pending the
-pinned native check. No experimental run is authorized.
+· V4 remains below the development gates. The experimental V5 notebook
+passed offline engineering checks and awaits review. No run is authorized.
 
 [Track A](docs/research/TRACK_A_PREREGISTRATION.md) studies single-hop Natural Questions
 on a bounded corpus. Five logical clients on one host combine dense FAISS

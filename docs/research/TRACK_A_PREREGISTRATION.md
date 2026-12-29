@@ -2,7 +2,9 @@
 
 **29 December 2026 · [Final development amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
 pending only.** V4 is the fixed comparator. The sole remaining
-source-bound candidate is blocked before native verification.
+source-bound candidate passed the native gate. The [release record](FEDRAG_BASELINE_FINAL.md#v5-release)
+supersedes the amendment's historical engineering blocker only. The pinned
+protocol, reporting obligations and stop rules remain unchanged.
 No approval, threshold change or additional architecture cycle.
 
 **28 December 2026 · The [v4 P2 pilot](#authorized-v4-p2-pilot) is closed.**

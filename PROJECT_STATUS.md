@@ -2,10 +2,9 @@
 
 ## Track A · 29 December 2026
 
-**FINAL_V5_BLOCKED** · The [engineering handoff](docs/research/FEDRAG_BASELINE_FINAL.md)
-records the missing llama.cpp source checkout. The GGUF and ordered
-request inputs verified. Native sampler and prompt-token parity are
-unconfirmed. There is no V5 runtime, notebook or execution approval.
+**FINAL_V5_READY_FOR_EXECUTION_REVIEW** · The [engineering handoff](docs/research/FEDRAG_BASELINE_FINAL.md)
+records the pinned native verification and the exact disabled V5 release.
+V5 has no measured result or execution approval. V4 remains the comparator.
 
 Five logical clients use frozen BGE-small with FAISS and BM25 hybrid
 retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.

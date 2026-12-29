@@ -341,5 +341,6 @@ relation. Only changed generations could recover the missing owner pairs.
 
 [Final engineering review](FEDRAG_BASELINE_FINAL.md) verified the
 historical runtime, prototype fault containment and simulated decision
-boundaries. The new sampler constraints and token equality remain
-unverified. The native source prerequisite blocks V5 integration.
+boundaries. The pinned native harness confirmed the sampler constraints and
+prompt-token equality for all five prefix lengths. V5 is packaged for
+review. Its adherence and effect on development performance are unknown.

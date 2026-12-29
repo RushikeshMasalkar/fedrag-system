@@ -12,7 +12,10 @@ are consumed and the baseline remains unfrozen.
 **V5 measured result pending.** The [offline audit](FEDRAG_BASELINE_FINAL.md#engineering-audit)
 reproduced and corrected signed leading-decimal loss in the test adapter.
 Scripted pass, fail and interruption checks add no model measurement.
-The native source prerequisite was unavailable.
+The pinned native gate passed 30/30 handoffs and 2,730/2,730 masks.
+The [isolated V5 release](FEDRAG_BASELINE_FINAL.md#v5-release) reproduced
+the same scripted outcomes. Scoring against V4 awaits separately authorized
+evidence. No additional development calls were made.
 
 ## Citation-first V3 complete
 

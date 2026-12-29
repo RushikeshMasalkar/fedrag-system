@@ -12,10 +12,10 @@ is complete and inconclusive. Its allocation is consumed. No retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
 baseline freeze or Track B work is authorized.
 
-**29 December 2026 · [Final candidate blocked](FEDRAG_BASELINE_FINAL.md).**
-The [passage and literal contract](TRACK_A_GENERATION_GROUNDING.md)
-remains test-only. No candidate lock, V5 runtime identity, allocation
-or freeze. A future development pass would permit manual review only.
+**29 December 2026 · [Final candidate packaged](FEDRAG_BASELINE_FINAL.md#v5-release).**
+The V5 source and notebook pins identify a pending experiment. No V5
+authorization, measured result, candidate lock or freeze exists. A future
+development pass would permit manual review only.
 
 **29 December 2026 · [Clause verification held](TRACK_A_CLAUSE_RESULTS.md).**
 The frozen test-only candidate failed C and D. Its source pin records the

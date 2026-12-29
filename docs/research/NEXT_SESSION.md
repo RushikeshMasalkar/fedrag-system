@@ -8,18 +8,17 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**29 December 2026 · [Final engineering gate blocked](FEDRAG_BASELINE_FINAL.md#native-gate).**
-The local GGUF verified. The remaining input is an existing Git checkout
-of llama.cpp at `0c93da0d76cbbb62489684e048407cfeff73bd31`. Use the
-[offline reproduction commands](FEDRAG_BASELINE_FINAL.md#reproduction)
-only. The [final amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
-is pending. No V5 notebook, allocation, acquisition or live run.
+**29 December 2026 · [V5 ready for execution review](FEDRAG_BASELINE_FINAL.md#v5-release).**
+The native gate passed. The [final amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+remains pending. The only decision is whether to authorize one fresh,
+private V5 development pilot against the published identities and unchanged
+limits. No execution is authorized now. Keep all seven switches off.
 
 **29 December 2026 · V3 complete and consumed.**
 The [synthetic closeout](TRACK_A_CITATION_CLOSEOUT.md) is inconclusive.
 All 88 calls were checked. H4 rejected every annotated paraphrase in
 offline probes while admitting wrong relations. Keep the historical
-decision and verifier unchanged. No retry, new allocation or V5.
+decision and verifier unchanged. That scope permits no retry, new allocation or V5 run.
 
 **Hold the [test-only prototype](TRACK_A_VERIFIER_RESULTS.md).** It
 blocked the tested negatives but rejected 37.5% of positives in panel B

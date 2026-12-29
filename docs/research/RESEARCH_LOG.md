@@ -1308,3 +1308,15 @@ checks ran. Test-only correction `fd78088` followed three failing sign
 regressions. [V4 reconstruction](../../tests/reconstruct_arch_b_v4.py)
 at `f706788` reproduced the original plan without running cells.
 The [final protocol](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) remains pending.
+
+### 2026-12-29 · Final offline release
+
+Recovered the exact b13435 Git checkout. The CPU gate passed twice.
+Commit `c23ba19` pins the ordered effective grammar digest. The isolated
+integration at `fea91f1` and initial packager at `7e9ce9e` passed scripted
+decision and interruption tests. A separate assembled-tree lint check
+prompted an import correction. The final reader also compares direct
+encoder SHA-256 pins when verifying a receipt. Use runtime `8222533`
+and notebook publication `7f4b649` only. See the
+[release identities and limits](FEDRAG_BASELINE_FINAL.md#v5-release).
+The V4 failure stands. No V5 measurement, approval or freeze.
