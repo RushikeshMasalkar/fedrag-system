@@ -336,3 +336,10 @@ The [source-bound prototype](TRACK_A_GENERATION_GROUNDING.md) blocks
 nonliteral copies while preserving downstream checks. Repeated valid
 names can lose packets and matching strings can describe the wrong
 relation. Only changed generations could recover the missing owner pairs.
+
+### 2026-12-29 · Clean baseline handoff
+
+[Final engineering review](FEDRAG_BASELINE_FINAL.md) verified the
+historical runtime, prototype fault containment and simulated decision
+boundaries. The new sampler constraints and token equality remain
+unverified. The native source prerequisite blocks V5 integration.

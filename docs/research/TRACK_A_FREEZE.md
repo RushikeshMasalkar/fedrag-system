@@ -12,9 +12,10 @@ is complete and inconclusive. Its allocation is consumed. No retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
 baseline freeze or Track B work is authorized.
 
-The [passage and literal contract](TRACK_A_GENERATION_GROUNDING.md) is
-test-only. Its engineering review status confers no runtime identity,
-allocation or eligibility for freeze. All historical decisions stand.
+**29 December 2026 · [Final candidate blocked](FEDRAG_BASELINE_FINAL.md).**
+The [passage and literal contract](TRACK_A_GENERATION_GROUNDING.md)
+remains test-only. No candidate lock, V5 runtime identity, allocation
+or freeze. A future development pass would permit manual review only.
 
 **29 December 2026 · [Clause verification held](TRACK_A_CLAUSE_RESULTS.md).**
 The frozen test-only candidate failed C and D. Its source pin records the

@@ -1,5 +1,9 @@
 # Cross-silo FedRAG
 
+[Clean baseline handoff and architecture diagram](docs/research/FEDRAG_BASELINE_FINAL.md)
+· V4 is implemented and below the development gates. V5 is pending the
+pinned native check. No experimental run is authorized.
+
 [Track A](docs/research/TRACK_A_PREREGISTRATION.md) studies single-hop Natural Questions
 on a bounded corpus. Five logical clients on one host combine dense FAISS
 and BM25 retrieval by reciprocal rank fusion. They share a local Qwen3-8B

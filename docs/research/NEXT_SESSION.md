@@ -8,10 +8,12 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**29 December 2026 · [Grounding prototype ready for review](TRACK_A_GENERATION_GROUNDING.md).**
-The next decision is whether to advance the test-only passage and
-literal contract to a model-free native grammar and prompt parity check.
-No live pilot, new verifier rules, production V5 or new export.
+**29 December 2026 · [Final engineering gate blocked](FEDRAG_BASELINE_FINAL.md#native-gate).**
+The local GGUF verified. The remaining input is an existing Git checkout
+of llama.cpp at `0c93da0d76cbbb62489684e048407cfeff73bd31`. Use the
+[offline reproduction commands](FEDRAG_BASELINE_FINAL.md#reproduction)
+only. The [final amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+is pending. No V5 notebook, allocation, acquisition or live run.
 
 **29 December 2026 · V3 complete and consumed.**
 The [synthetic closeout](TRACK_A_CITATION_CLOSEOUT.md) is inconclusive.

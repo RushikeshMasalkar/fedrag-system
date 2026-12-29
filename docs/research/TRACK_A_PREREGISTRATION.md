@@ -1,5 +1,10 @@
 # Track A · single-hop protocol
 
+**29 December 2026 · [Final development amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+pending only.** V4 is the fixed comparator. The sole remaining
+source-bound candidate is blocked before native verification.
+No approval, threshold change or additional architecture cycle.
+
 **28 December 2026 · The [v4 P2 pilot](#authorized-v4-p2-pilot) is closed.**
 The [verified result](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) failed both
 primary criteria. All seven Architecture B authorizations are consumed.

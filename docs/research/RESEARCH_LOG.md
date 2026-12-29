@@ -1298,3 +1298,13 @@ the historical receipts and enumerated all 256 owner recovery patterns.
 The [engineering report](TRACK_A_GENERATION_GROUNDING.md) separates
 structural denials from unchanged semantic errors and records both mock
 receipts. Advance to review only. No benchmark or production change.
+
+### 2026-12-29 · Final source-bound engineering gate
+
+[Native harness](../../tests/grammar_path/verify_grounding.py) at
+`5e2652b` prepared 30 ordered request handoffs. The verified local GGUF
+was available, the pinned source checkout was missing and no native mask
+checks ran. Test-only correction `fd78088` followed three failing sign
+regressions. [V4 reconstruction](../../tests/reconstruct_arch_b_v4.py)
+at `f706788` reproduced the original plan without running cells.
+The [final protocol](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) remains pending.

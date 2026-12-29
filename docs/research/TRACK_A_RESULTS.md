@@ -7,6 +7,13 @@ Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot
 remains at 7/20 and 15/20. All seven Architecture B authorizations
 are consumed and the baseline remains unfrozen.
 
+## Final engineering review
+
+**V5 measured result pending.** The [offline audit](FEDRAG_BASELINE_FINAL.md#engineering-audit)
+reproduced and corrected signed leading-decimal loss in the test adapter.
+Scripted pass, fail and interruption checks add no model measurement.
+The native source prerequisite was unavailable.
+
 ## Citation-first V3 complete
 
 29 December 2026 · **INCONCLUSIVE · AUTHORIZATION_CONSUMED**.
