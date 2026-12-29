@@ -5,7 +5,7 @@ import json
 import unicodedata
 from pathlib import Path
 
-from fedrag.track_a import arch_b
+from fedrag.track_a import CFG, arch_b, receipt, seal
 
 VERSION = "track-a.arch-b.v5"
 TREATMENT = "source-bound-literal.v1"
@@ -166,8 +166,7 @@ def validate_state(state: dict) -> None:
     """Additional closed V5 envelope around the existing trace and row validators."""
     import re
 
-    from fedrag import v5_device
-    from fedrag.track_a import CFG, receipt, seal
+    from fedrag.v5_device import T4
 
     def require(test):
         if not test:
@@ -238,7 +237,7 @@ def validate_state(state: dict) -> None:
         numeric([session["elapsed_s"], session["gpu_elapsed_s"]])
         require(session["gpu_elapsed_s"] <= arch_b.LIMIT)
         if "device" in session or "layers" in session:
-            require(session["device"] in v5_device.T4 and session["layers"] == 37)
+            require(session["device"] in T4 and session["layers"] == 37)
         if "runtime" in session:
             info = session["runtime"]
             fields(
@@ -249,7 +248,7 @@ def validate_state(state: dict) -> None:
 
             require(
                 info["device"] == "cuda"
-                and info["gpu"] in v5_device.T4
+                and info["gpu"] in T4
                 and info["model_hashes"] == c["weights"]
             )
             require(
