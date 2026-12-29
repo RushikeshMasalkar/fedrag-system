@@ -6,8 +6,9 @@ primary criteria. All seven Architecture B authorizations are consumed.
 The baseline remains unfrozen. No further benchmark execution is authorized.
 
 The [v1 synthetic authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-was consumed at setup with zero generations. The separate
-[Infrastructure V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
+and [V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
+were consumed at setup with zero generations. The separate
+[Infrastructure V3 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
 is unused and awaiting manual execution under the unchanged
 [frozen 40-pair design](TRACK_A_CITATION_FIRST.md). One fresh private
 Kaggle T4 session covers setup through shutdown within 3,600 seconds.

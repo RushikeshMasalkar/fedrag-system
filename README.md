@@ -21,9 +21,12 @@ rejected question-only reordering. Paired semantic support was lost in
 The [model-free grammar check](docs/research/TRACK_A_SERVER_GRAMMAR.md)
 passed. The [v1 setup failure](docs/research/TRACK_A_RESULTS.md#citation-first-setup-stop)
 consumed its allocation with zero generations. The [V2 setup stop](docs/research/TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
-also consumed its allocation before generation. The prospective
-[GPU discovery repair](docs/research/TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3)
-has no execution authorization.
+also consumed its allocation before generation.
+
+The separate [Infrastructure V3 authorization](docs/research/TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
+is **unused and awaiting manual execution**. It covers one fresh private
+synthetic-only Kaggle T4 allocation, at most 88 generations and 3,600
+seconds including setup and shutdown. Child readiness precedes acquisition.
 The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 

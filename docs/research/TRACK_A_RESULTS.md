@@ -7,6 +7,10 @@ Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot
 remains at 7/20 and 15/20. All seven Architecture B authorizations
 are consumed and the baseline remains unfrozen.
 
+**29 December 2026 · [Infrastructure V3 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
+unused.** No V3 allocation or generation has occurred. Both earlier
+synthetic attempts closed before measurement.
+
 ## Citation-first V2 GPU discovery
 
 29 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**

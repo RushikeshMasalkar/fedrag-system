@@ -8,13 +8,17 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**29 December 2026 · Stop after [V2 GPU discovery](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery).**
-V2 stopped at Cell 4. No call was reserved. All 88 slots expired.
-The [V3 offline review](TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3)
-passed the locked tests and reconstructed the pinned overlay. Hosted T4
-compatibility remains unverified. No allocation is authorized. This
-closeout supersedes the earlier “unused” V2 status in the preregistration
-and citation-first design. Never run the historical instructions.
+**29 December 2026 · Infrastructure V3 is authorized once and unused.**
+Use only the [authorized notebook and pins](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization).
+Follow the [V3 manual sequence](TRACK_A_CITATION_BEHAVIOR.md#v3-manual-execution)
+in one fresh private synthetic-only Kaggle T4 allocation. Require child
+readiness before acquisition and separate preflight, admission and study
+approvals. The caps are 6 + 2 + 80 generations and 3,600 seconds including
+setup and shutdown. No retry, resume, replacement or benchmark access.
+Hosted T4 compatibility remains unverified.
+
+The [V2 setup stop](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
+consumed its allocation in cell 4. All 88 slots expired.
 
 The [V1 setup stop](TRACK_A_RESULTS.md#citation-first-setup-stop) consumed
 its separate authorization. Keep that partial receipt private. No calls
