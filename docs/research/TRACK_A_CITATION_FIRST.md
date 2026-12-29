@@ -42,10 +42,9 @@ this investigation.
 The [subsequent model-free check](TRACK_A_SERVER_GRAMMAR.md) passed.
 The [v1 authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
 and [V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
-were consumed at setup with zero generations. The separate
-[Infrastructure V3 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
-is unused and awaits manual execution. The original design and review
-below retain their historical approval language and frozen criteria.
+were consumed at setup with zero generations. The [V3 closeout](TRACK_A_CITATION_CLOSEOUT.md)
+consumed the separate synthetic authorization with 40 completed pairs.
+The outcome is inconclusive. The historical criteria below remain fixed.
 
 ## Engineering finding at design time
 

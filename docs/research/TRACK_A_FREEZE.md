@@ -7,8 +7,8 @@ completion. Both fall below the unchanged thresholds.
 The [v1 synthetic attempt](TRACK_A_RESULTS.md#citation-first-setup-stop)
 returned `INFRASTRUCTURE_BLOCKED` with zero generations. Its authorization
 is consumed. The [V2 allocation](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
-was also consumed. The [one-time V3 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
-is unused and applies only to the frozen synthetic experiment. No retry,
+was also consumed. The [V3 synthetic comparison](TRACK_A_CITATION_CLOSEOUT.md)
+is complete and inconclusive. Its allocation is consumed. No retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
 baseline freeze or Track B work is authorized.
 

@@ -1253,7 +1253,7 @@ behavior remains unverified. That review granted no execution authority.
 ### 2026-12-29 · Separate Infrastructure V3 authorization
 
 The [V3 decision](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
-is **unused and awaiting manual execution**. The verified publication
+was unused at publication. The verified publication
 `427957093b3ba3c0655fc110b36fa31f57667d49` covers one fresh private
 synthetic-only Kaggle T4 allocation. The 3,600 seconds include setup
 and shutdown. Require readiness before acquisition and separate gates
@@ -1261,3 +1261,11 @@ for 6 preflight, 2 admission and 80 study generations. No retry, resume
 or replacement. V1 and V2 remain consumed with zero generations. All
 seven Architecture B attempts remain closed. V4 `DEVELOPMENT_FAIL`,
 `OPTION_B_REJECTED` and the freeze block stand.
+
+### 2026-12-29 · Citation-first Infrastructure V3 consumed
+
+The [production-verified closeout](TRACK_A_CITATION_CLOSEOUT.md)
+recounts all 40 pairs. Three supported gains occurred in control-first
+pairs. The unchanged missing event in both arms at ID 33 leaves the
+official decision inconclusive. Frozen H4 rejected five of 35 annotated
+spans, all paraphrases. No benchmark claim or execution authority follows.

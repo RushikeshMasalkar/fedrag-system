@@ -22,10 +22,10 @@ passed. The [v1 setup failure](docs/research/TRACK_A_RESULTS.md#citation-first-s
 consumed its allocation with zero generations. The [V2 setup stop](docs/research/TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
 also consumed its allocation before generation.
 
-The separate [Infrastructure V3 authorization](docs/research/TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
-is **unused and awaiting manual execution**. It covers one fresh private
-synthetic-only Kaggle T4 allocation, at most 88 generations and 3,600
-seconds including setup and shutdown. Child readiness precedes acquisition.
+The [Infrastructure V3 comparison](docs/research/TRACK_A_CITATION_CLOSEOUT.md)
+consumed its allocation with 40 completed synthetic pairs. The outcome
+was **INCONCLUSIVE**. Supported proposals increased from 18 to 21,
+but missing values stayed at one per arm. No allocation remains.
 The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 

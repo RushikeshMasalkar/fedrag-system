@@ -7,14 +7,10 @@ The baseline remains unfrozen. No further benchmark execution is authorized.
 
 The [v1 synthetic authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
 and [V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
-were consumed at setup with zero generations. The separate
-[Infrastructure V3 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
-is unused and awaiting manual execution under the unchanged
-[frozen 40-pair design](TRACK_A_CITATION_FIRST.md). One fresh private
-Kaggle T4 session covers setup through shutdown within 3,600 seconds.
-Child readiness precedes acquisition. Separate manual gates apply to
-6 preflight, 2 admission and 80 study generations, at most 88 total.
-No retry, resume, replacement or benchmark access.
+were consumed at setup with zero generations. The [V3 comparison](TRACK_A_CITATION_CLOSEOUT.md)
+completed the [frozen 40-pair design](TRACK_A_CITATION_FIRST.md) with
+88 checked calls. Its authorization is consumed and its outcome is
+inconclusive. No new allocation, retry, resume or benchmark access.
 
 **Status on 26 December 2026.** The original development authorization
 closed after three receipts, 600 study calls and 18 checks. The first two

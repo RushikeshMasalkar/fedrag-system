@@ -8,21 +8,18 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
-**29 December 2026 · Infrastructure V3 is authorized once and unused.**
-Use only the [authorized notebook and pins](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization).
-Follow the [V3 manual sequence](TRACK_A_CITATION_BEHAVIOR.md#v3-manual-execution)
-in one fresh private synthetic-only Kaggle T4 allocation. Require child
-readiness before acquisition and separate preflight, admission and study
-approvals. The caps are 6 + 2 + 80 generations and 3,600 seconds including
-setup and shutdown. No retry, resume, replacement or benchmark access.
-Hosted T4 compatibility remains unverified.
+**29 December 2026 · V3 complete and consumed.**
+The [synthetic closeout](TRACK_A_CITATION_CLOSEOUT.md) is inconclusive.
+All 88 calls were checked. H4 rejected every annotated paraphrase in
+offline probes while admitting wrong relations. Keep the historical
+decision and verifier unchanged. No retry, new allocation or V5.
 
 The [V2 setup stop](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
 consumed its allocation in cell 4. All 88 slots expired.
 
 The [V1 setup stop](TRACK_A_RESULTS.md#citation-first-setup-stop) consumed
 its separate authorization. Keep that partial receipt private. No calls
-carry forward. No behavioral measurement has been made.
+carry forward. Neither setup stop measured behavior.
 
 The [privacy and feasibility review](TRACK_A_DIAGNOSTIC_REVIEW.md)
 found a safe place to test the logic on invented inputs after voting

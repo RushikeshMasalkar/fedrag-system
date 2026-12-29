@@ -2,75 +2,19 @@
 
 ## Infrastructure V3 authorization
 
-**29 December 2026 · AUTHORIZED ONCE · UNUSED · AWAITING MANUAL EXECUTION**
+**29 December 2026 · AUTHORIZATION_CONSUMED · COMPLETE · INCONCLUSIVE**
 
-The project owner authorizes one fresh private Kaggle Tesla T4 allocation
-for the synthetic-only experiment at [publication `427957093b3ba3c0655fc110b36fa31f57667d49`](https://github.com/RushikeshMasalkar/fedrag-system/tree/427957093b3ba3c0655fc110b36fa31f57667d49).
-[Download the authorized V3 notebook](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/427957093b3ba3c0655fc110b36fa31f57667d49/notebooks/FedRAG_Track_A_Citation_First_Infra_v3_Kaggle.ipynb)
-and compare its SHA-256 with the [identity table](#gpu-discovery-v3)
-before import or edits. Only the listed notebook, embedded files, pinned
-base and plan are covered. This written decision supersedes the historical
-`PENDING HUMAN APPROVAL` and zero-call text in cell 1 and the frozen plan
-for this allocation alone. Leave those artifacts and all six repository
-defaults unchanged.
-
-The allowance starts at allocation and ends within **3,600 seconds**,
-including startup, setup, acquisition, verification and shutdown.
-Starting the allocation consumes it even if setup fails. The maximum
-is **88 generations** across 6 preflight, 2 admission and 80 study calls.
-No retry, restart, resume, extension, replacement or carryover. The
-[V1](TRACK_A_RESULTS.md#citation-first-setup-stop) and
-[V2](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery) allocations
-were both consumed at setup with zero generations. Their budgets expired.
-
-Preserve the [frozen comparison](TRACK_A_CITATION_FIRST.md), all 40 pairs
-and 200 invented passages, arm order, scoring and decision thresholds,
-privacy and H4 checks. Keep all resource checks, the initial NVML fallback,
-UUID binding, monitoring and full offload requirements. No benchmark or
-Natural Questions access, formal evaluation, V5 promotion, baseline
-freeze or Track B. Offline verification reproduced the exact V3 plan
-from the downloaded notebook and the published V2 base. All 102 focused
-tests passed. Hosted T4 compatibility remains unverified.
+The [historical authorization and cell order](https://github.com/RushikeshMasalkar/fedrag-system/blob/59b18fd3b983ecf304db8ca4d8782978a09a35cc/docs/research/TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v3-authorization)
+covered one private T4 allocation, 3,600 seconds including setup and
+shutdown, and 6 + 2 + 80 generations. The [verified closeout](TRACK_A_CITATION_CLOSEOUT.md)
+accounts for all 88 calls. The strict missing-value criterion failed.
+All three synthetic allocations are spent. No retry, resume, replacement
+or new execution is authorized.
 
 ### V3 manual execution
 
-Use a private interactive copy with Internet for pinned setup and
-acquisition only. Attach no datasets, receipts, other inputs or secrets.
-Start an independent timer when allocating the T4. Never use Run All
-or automatic execution. Enable each switch only immediately before its
-cell in the private copy. Run sequentially once and wait for each pass.
-
-| Cell | Action and required output | Maximum generations |
-|---|---|---:|
-| 1 | Read the restrictions and this external decision. Confirm the private session and timer. | 0 |
-| 2 | Set `APPROVE_ALLOCATION = True` and `ELAPSED_GPU_SECONDS` to the actual seconds since allocation rounded up to an integer. Stop if unknown or at least 3,480. Check 6 + 2 + 80, total 88, and remaining time. | 0 |
-| 3 | Set `ALLOW_SETUP = True`. Require `T4, disk and memory gate passed`. | 0 |
-| 4 | Leave setup enabled. Check the reconstructed base and plan against the pins below. Wait for `Child readiness passed. No acquisition or generation.` | 0 |
-| 5 | Only after readiness, set `ALLOW_ACQUISITION = True`. The same worker must recheck the GPU and resources before pinned acquisition and server preparation. Require `acquisition passed`. | 0 |
-| 6 | Set `ALLOW_PREFLIGHT = True`. Require `preflight passed` for one smoke and five parcel checks. | 6 |
-| 7 | Set `ALLOW_ADMISSION = True`. Require `admission passed` for both beacon probes, including nonempty P1 proposals, order, grammar and token parity. | 2 |
-| 8 | Only after both gates pass, separately set `ALLOW_STUDY = True`. Wait for 40 pairs, server shutdown and `study passed`. | 80 |
-| 9 | Verify and privately download `/kaggle/working/citation-first-infra-v3.zip`. Retain the printed SHA-256 separately and immediately stop the allocation. | 0 |
-
-On failure skip all remaining experimental cells. Go directly to cell 9
-once if a receipt exists and time permits. Otherwise shut down immediately.
-A failure before receipt creation can leave no ZIP. Never repeat a cell.
-New work stops at 3,480 seconds. Finish the worker before 3,540 and
-verification before 3,560. Shut down before 3,600 even if export fails.
-
-A complete receipt reports `synthetic`, `complete`, `finished`, 88 checked
-generations, 40 closed pairs and zero uncertain or unused slots. Completion
-does not determine the scientific outcome. Keep all receipts private,
-including partial ones. Compare the downloaded file with the separately
-retained digest and use the V3 reader from the authorized publication
-with `ZIP` pointing to the private file outside Git.
-
-```bash
-sha256sum "$ZIP"
-bash run run --offline --frozen --no-sync python tests/citation_infra_v3.py verify-current "$ZIP"
-```
-
-Quarantine any mismatch. Never publish or resume a partial receipt.
+Historical only. Do not rerun. For private verification use the
+[original reader and receipt procedure](TRACK_A_CITATION_CLOSEOUT.md#receipt-and-scope).
 
 ## GPU discovery V3
 
@@ -79,7 +23,7 @@ records a worker discovery failure. V2 requested all devices and split
 each row into nine fields before filtering. Cell 3 screened only GPU 0.
 No data identifies the precise cause.
 
-The [authorized notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/427957093b3ba3c0655fc110b36fa31f57667d49/notebooks/FedRAG_Track_A_Citation_First_Infra_v3_Kaggle.ipynb)
+The [historical V3 notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/427957093b3ba3c0655fc110b36fa31f57667d49/notebooks/FedRAG_Track_A_Citation_First_Infra_v3_Kaggle.ipynb)
 checks out the original V2 base at `554f36439b037dab7d2344174c142255247ce75f`.
 Cell 3 checks the payload digest and exact two-file list before running
 the device helper in a private subprocess. Cell 4 checks the payload
@@ -419,8 +363,7 @@ unused and unpaired counts separately. An active snapshot after a hard
 stop is partial. Never resume it. Failures before worker creation have
 no generation receipt. Never publish receipts, credentials, private
 paths, text, handles, traces, token IDs or answer hashes. After download
-use the [V3 verification instructions](#v3-manual-execution) for this
-authorization. The following command applies only to the closed V2
+use the [V3 verification instructions](#v3-manual-execution) for V3. The following command applies only to the closed V2
 attempt, from its pinned runtime with the private file outside Git.
 
 ```bash
