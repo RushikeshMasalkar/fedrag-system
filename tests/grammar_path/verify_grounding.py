@@ -16,6 +16,7 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import generation_grounding as grounding  # noqa: E402
 from behavior.design import GRAMMARS  # noqa: E402
+
 from grammar_path import verify  # noqa: E402
 
 ORDERED = "e964bcaada5642b63d0b229a7e3ba6166b38e9c8dd188a4cba07bdbca79b8c7d"
