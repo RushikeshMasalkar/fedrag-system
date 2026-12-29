@@ -37,7 +37,12 @@ def _boundary(text: str, i: int) -> bool:
     # Protect both sides of numeric separators and an attached sign.
     if right.isdecimal() and left in "+-−.,":
         return False
-    if left.isdecimal() and right in ".," and text[i + 1 : i + 2].isdecimal():
+    # A signed decimal may omit the leading zero, as in −.75.
+    if (
+        (left.isdecimal() or left in "+-−")
+        and right in ".,"
+        and text[i + 1 : i + 2].isdecimal()
+    ):
         return False
     return True
 

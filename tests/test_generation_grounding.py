@@ -1,5 +1,8 @@
 """Small paired engineering counterexamples. All passages and proposals are scripted."""
 
+import csv
+import hashlib
+import io
 import json
 import time
 from contextlib import closing, nullcontext
@@ -316,18 +319,33 @@ def test_packing_and_cost(store, n):
         assert encode(output()) == encode(output(control=True))
 
 
-@pytest.mark.parametrize("interrupt", [False, True])
-def test_mock_study(tmp_path, monkeypatch, interrupt):
+@pytest.mark.parametrize("scenario", ["fail", "pass", "interrupted"])
+def test_mock_study(tmp_path, monkeypatch, scenario):
     """Only synthetic cohort pins, tiny hashing retrieval and in-process HTTP."""
     monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
     import track_a as runner
+
+    interrupt = scenario == "interrupted"
+    threshold = scenario == "pass"
+    failures = {1: "schema_invalid"}
+    if not threshold:
+        failures.update(
+            {
+                2: "schema_invalid",
+                3: "h4_rejected",
+                4: "guard_rejected",
+                13: "schema_invalid",
+                14: "schema_invalid",
+            }
+        )
 
     docs = {
         str(i): Document(
             id=str(i),
             title="Faron" if i == 4 else f"Record {i}",
             metadata={"sensitive": i == 4},
-            text=f"Archive entry{i} was filed by Mira Venn at Faron during the winter.",
+            text=f"Archive entry{i} was filed by Mira Venn at Faron during the winter."
+            + (" Mira Venn returned." if i == 13 else ""),
         )
         for i in range(200)
     }
@@ -407,18 +425,24 @@ def test_mock_study(tmp_path, monkeypatch, interrupt):
         site = routes[-1][2]
         if marker == "entry1" and site == 0:
             return response("{")
-        if marker == "entry3" and site == 0:
+        if threshold and int(marker.removeprefix("entry")) > 12:
+            return response(encode(output()))
+        if not threshold and marker == "entry3" and site == 0:
             other = next(p for p in evidence if marker not in p["text"].split())
             return response(encode(output("Mira Venn", other["handle"])))
         for p in evidence:
             if marker in p["text"].split() and marker != "entry0":
                 value = "Mira Venn"
-                if marker == "entry2":
+                if not threshold and marker == "entry2":
                     value = "Mira Winter"
-                if marker == "entry4":
+                if not threshold and marker == "entry4":
                     value = "Faron"
                 if marker == "entry6" or (marker == "entry5" and site % 2):
                     value = "winter"
+                if marker == "entry13":
+                    assert p["text"].count(value) == 2
+                if marker == "entry14":
+                    return response(encode(output(value, "P6")))
                 return response(encode(output(value, p["handle"])))
         return response(encode(output()))
 
@@ -517,6 +541,26 @@ def test_mock_study(tmp_path, monkeypatch, interrupt):
         assert z.testzip() is None
         assert json.loads(z.read("manifest.json"))["final"] is not interrupt
         summary = json.loads(z.read("summary.json"))
+        members = [k for k in z.namelist() if k != "SHA256SUMS"]
+        assert len(set(members)) == len(members) == (4 if interrupt else 20)
+        expected = "".join(
+            f"{hashlib.sha256(z.read(k)).hexdigest()}  {k}\n" for k in sorted(members)
+        )
+        assert z.read("SHA256SUMS") == expected.encode()
+        if not interrupt:
+            scores = list(csv.DictReader(io.StringIO(z.read("policies.csv").decode())))
+            strict = [
+                r for r in scores if r["job"] == "A2-42" and r["policy"] == "strict"
+            ]
+            assert len(strict) == len({r["question"] for r in strict}) == 20
+            counts = tuple(
+                sum(int(r[field]) for r in strict) for field in ("em", "complete")
+            )
+            assert counts == ((9, 19) if threshold else (11, 14))
+            assert summary["decision"]["status"] == (
+                "DEVELOPMENT_PASS" if threshold else "DEVELOPMENT_FAIL"
+            )
+
         payload = b"\n".join(z.read(k) for k in z.namelist())
         assert not any(
             t in payload
@@ -556,13 +600,12 @@ def test_mock_study(tmp_path, monkeypatch, interrupt):
                 assignment[str(j)]
             )
             assert all(r["calls"] == 1 for r in row["routes"])
-            assert row["policies"]["strict"]["complete"] == int(j not in (1, 2, 3, 4))
+            assert row["policies"]["strict"]["complete"] == int(j not in failures)
         assert rows[0]["policies"]["strict"]["reason"] == "empty"
-        for j, status in enumerate(
-            ["schema_invalid", "schema_invalid", "h4_rejected", "guard_rejected"], 1
-        ):
+        for j, status in failures.items():
             failed = [r for r in rows[j]["routes"] if r["status"] == status]
-            assert failed and all(
+            assert len(failed) == (1 if j in (1, 3) else len(assignment[str(j)]))
+            assert all(
                 not r["response_bytes"] and not r["explicit_empty"] for r in failed
             )
         assert rows[7]["policies"]["strict"]["em"] == int(key == "A2-42")
@@ -577,3 +620,74 @@ def test_mock_study(tmp_path, monkeypatch, interrupt):
         and wrong["support"] == 2
         and wrong["unique_sources"] == 1
     )
+
+
+@pytest.mark.parametrize("sign", ["-", "−", "+"])
+def test_leading_decimal_sign_is_part_of_measurement(store, sign):
+    full = sign + ".75 kg"
+    rows = records(store, f"The Ryn mass change was {full}.")
+    query = "What was the Ryn mass change?"
+    check(store, rows, query, full, "answer")
+    check(store, rows, query, ".75 kg", "answer", blocked=True)
+    assert gg.witnessed("Mass change was .75 kg.", ".75 kg")
+
+
+@pytest.mark.parametrize(
+    "prompt,generated,finish,truncated,accepted",
+    [
+        (1760, 256, "stop", False, True),
+        (1761, 256, "stop", False, False),
+        (1760, 257, "stop", False, False),
+        (1760, 256, "length", False, False),
+        (1760, 256, "stop", True, False),
+    ],
+)
+def test_completion_limits(store, prompt, generated, finish, truncated, accepted):
+    calls = []
+
+    def reply(req):
+        if req.url.path.endswith("/apply-template"):
+            return httpx.Response(200, json=dict(prompt="mock"))
+        if req.url.path.endswith("/tokenize"):
+            return httpx.Response(200, json=dict(tokens=[1] * 1760))
+        assert req.url.path.endswith("/chat/completions")
+        calls.append(1)
+        body = response(encode(output("Nia"))).json()
+        body.update(
+            usage=dict(prompt_tokens=prompt, completion_tokens=generated),
+            truncated=truncated,
+        )
+        body["choices"][0]["finish_reason"] = finish
+        return httpx.Response(200, json=body)
+
+    with httpx.Client(
+        transport=httpx.MockTransport(reply), base_url="http://mock/v1"
+    ) as api:
+        result = gg.infer(
+            api,
+            Query(id="trial", query="Who led Kavi?"),
+            store,
+            0,
+            records(store, "Nia led Kavi at the games."),
+            local.context(store),
+            arch_b=True,
+            aliases=True,
+        )
+    assert len(calls) == 1 and bool(result.wire) == accepted
+    assert result.stats["status"] == ("answer" if accepted else "schema_invalid")
+    assert not result.stats["explicit_empty"]
+
+
+def test_foreign_site_and_repeated_value(store):
+    rows = records(store, "Nia led Kavi at the games.")
+    other = Memory(store.c)
+    with closing(other.db):
+        foreign = records(other, rows[0]["text"])
+        assert foreign[0]["handle"] != rows[0]["handle"]
+        for sent in (gg.snapshot(rows), gg.snapshot(foreign)):
+            with pytest.raises(ValueError):
+                gg.adapt(encode(output("Nia")), store, foreign, sent)
+    # An adjacent unit, surname or date component can still be omitted.
+    assert gg.witnessed("Recorded 2026-05-12.", "2026")
+    assert gg.witnessed("Nia-Vale led Kavi.", "Nia")
+    assert gg.witnessed("Change was 12.5 metres.", "12.5")

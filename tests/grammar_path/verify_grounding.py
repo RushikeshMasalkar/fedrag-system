@@ -60,7 +60,7 @@ def inputs() -> bytes:
         if hashlib.sha256(raw).hexdigest() != pin:
             raise ValueError("ordered schema mismatch")
     stream = iter(verify.bodies())
-    lines = []
+    lines: list[bytes] = []
     for n in range(1, 6):
         for arm in (0, 1, 0, 1, 0, 1):
             request, checks = next(stream), next(stream)
