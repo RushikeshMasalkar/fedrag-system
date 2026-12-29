@@ -321,6 +321,10 @@ def test_packing_and_cost(store, n):
 
 @pytest.mark.parametrize("scenario", ["fail", "pass", "interrupted"])
 def test_mock_study(tmp_path, monkeypatch, scenario):
+    mock_study(tmp_path, monkeypatch, scenario)
+
+
+def mock_study(tmp_path, monkeypatch, scenario, *, candidate=False):
     """Only synthetic cohort pins, tiny hashing retrieval and in-process HTTP."""
     monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
     import track_a as runner
@@ -372,14 +376,29 @@ def test_mock_study(tmp_path, monkeypatch, scenario):
     )
     monkeypatch.setattr(study, "settings", lambda _: config)
     monkeypatch.setattr(runner, "CheckedEncoder", Encoder)
-    monkeypatch.setattr(runner.phase3k, "check", lambda _: {})
+    weights = dict.fromkeys(runner.bge.FILES, "0" * 64)
+    runtime = dict(
+        free_disk_gib=30,
+        available_ram_gib=8,
+        device="cuda",
+        torch="2.15.0",
+        cuda_build="12.8",
+        gpu="Tesla T4",
+        free_vram_gib=10,
+        vram_gib=15,
+        model_hashes=weights,
+        pooling="normalized CLS",
+        width=384,
+        query_prefix=runner.phase3k.BGE_QUERY_PREFIX,
+    )
+    monkeypatch.setattr(runner.phase3k, "check", lambda _: runtime)
     monkeypatch.setattr(
         runner.kg,
         "backend",
         lambda *_: (None, dict(binary_sha256="0" * 64, library_sha256={})),
     )
     monkeypatch.setattr(runner, "qwen", lambda *_: None)
-    monkeypatch.setattr(runner.bge, "prepare_files", lambda _: {})
+    monkeypatch.setattr(runner.bge, "prepare_files", lambda _: weights)
     monkeypatch.setattr(runner.kg, "monitor", lambda *_: nullcontext())
 
     def serve(*args):
@@ -456,7 +475,7 @@ def test_mock_study(tmp_path, monkeypatch, scenario):
             for site in range(n):
                 memory = Memory(config)
                 with closing(memory.db):
-                    result = gg.infer(
+                    result = (local.infer if candidate else gg.infer)(
                         api,
                         Query(id="check", query="Who led Kavi?"),
                         memory,
@@ -465,6 +484,7 @@ def test_mock_study(tmp_path, monkeypatch, scenario):
                         local.context(memory),
                         arch_b=True,
                         aliases=True,
+                        **({"source_bound": True} if candidate else {}),
                     )
                     assert result.wire and result.stats["status"] == "answer"
         return n
@@ -489,7 +509,11 @@ def test_mock_study(tmp_path, monkeypatch, scenario):
         assert type(q) is Query
         routes.append((layout, q.id, site))
         handles.update(r["handle"].encode() for r in ranked)
-        result = gg.infer(api, q, store, site, ranked, policy, **options)
+        if candidate:
+            assert options["source_bound"] is True
+        result = (local.infer if candidate else gg.infer)(
+            api, q, store, site, ranked, policy, **options
+        )
         if result.wire:
             packet = Envelope.model_validate_json(result.wire, strict=True).packet
             assert packet.client_id == site and packet.query_id == q.id
@@ -533,10 +557,18 @@ def test_mock_study(tmp_path, monkeypatch, scenario):
             settings,
             spec,
             [],
-            {"gpu": {"uuid": "fixture", "name": "mock"}},
+            {"gpu": {"uuid": "fixture", "name": "Tesla T4"}},
         )
     archive = out / arch_b.OUT
-    state = receipt.read(archive, checksum(archive))
+    state = receipt.read(
+        archive, checksum(archive), **({"expected": spec} if candidate else {})
+    )
+    if candidate:
+        runner.check_identity(state, spec)
+        with pytest.raises(ValueError, match="reuse"):
+            runner.run(tmp_path, out, settings, spec, [], {})
+        with pytest.raises(ValueError, match="merge"):
+            receipt.merge([state, state])
     with ZipFile(archive) as z:
         assert z.testzip() is None
         assert json.loads(z.read("manifest.json"))["final"] is not interrupt

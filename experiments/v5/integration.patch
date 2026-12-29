@@ -1,0 +1,248 @@
+diff --git a/scripts/track_a.py b/scripts/track_a.py
+index 5cbad78..52324f8 100644
+--- a/scripts/track_a.py
++++ b/scripts/track_a.py
+@@ -24 +24 @@ import yaml
+-from fedrag import kaggle as kg
++from fedrag import v5_kaggle as kg
+@@ -42,0 +43,2 @@ from fedrag.track_a import candidate_b as b
++from fedrag.track_a.literal import PINS
++from fedrag.track_a.literal import specification as final_spec
+@@ -68,0 +71,7 @@ def specification(*, candidate_b=False, arch_b=False):
++    if arch_b:
++        paths += [
++            Path("docs/research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md"),
++            Path("tests/citation_setup/environment.py"),
++            Path("tests/citation_device.py"),
++            Path("run"),
++        ]
+@@ -115 +124 @@ def specification(*, candidate_b=False, arch_b=False):
+-    return arch.specification(spec) if arch_b else spec
++    return final_spec(arch.specification(spec)) if arch_b else spec
+@@ -197 +206 @@ def candidate(config, spec, split, backend, weights):
+-        if spec.get("version") == arch.VERSION:
++        if spec.get("version") == arch.FINAL:
+@@ -365 +374,2 @@ def run_job(state, key, split, root, encoder, api, save, archive=None):
+-                        "aliases": arch.version(state) == arch.VERSION,
++                        "aliases": arch.version(state) == arch.FINAL,
++                        "source_bound": arch.version(state) == arch.FINAL,
+@@ -407,0 +418,6 @@ def run(root, out, config, spec, states, info):
++    if prospective_arch:
++        if states or (root / "checks.json").exists() or (out / arch.OUT).exists():
++            raise ValueError("no V5 checkpoint reuse")
++        if spec != specification(arch_b=True):
++            raise ValueError("V5 source drift")
++        (root / "v5.run").touch(exist_ok=False)
+@@ -461 +477 @@ def run(root, out, config, spec, states, info):
+-    if archive.exists():
++    if archive.exists() and not prospective_arch:
+@@ -511,0 +528 @@ def run(root, out, config, spec, states, info):
++        kg.check_telemetry()
+@@ -541,0 +559,3 @@ def run(root, out, config, spec, states, info):
++        if prospective_arch:
++            kg.check_telemetry()
++            arch.remaining(config, spec)
+@@ -551 +571 @@ def run(root, out, config, spec, states, info):
+-        if prospective_b or prospective_arch:
++        if prospective_b:
+@@ -577,0 +598,2 @@ def main():
++    if args.action != "plan" or not args.arch_b:
++        raise ValueError("V5 requires the dedicated worker")
+@@ -597 +619 @@ def main():
+-                contract=arch.CONTRACT,
++                **PINS,
+@@ -599,2 +621 @@ def main():
+-                treatment=arch.TREATMENT,
+-                comparator=arch.CONTROL_SPEC,
++                authorization="PENDING",
+diff --git a/src/fedrag/track_a/arch_b.py b/src/fedrag/track_a/arch_b.py
+index b7eff50..b648ab2 100644
+--- a/src/fedrag/track_a/arch_b.py
++++ b/src/fedrag/track_a/arch_b.py
+@@ -22 +22,2 @@ CITATIONS = "passage-position.v1"
+-TRACE_V2 = (MEASURED, CONTROL, VERSION)
++FINAL = "track-a.arch-b.v5"
++TRACE_V2 = (MEASURED, CONTROL, VERSION, FINAL)
+@@ -27 +28 @@ CONTRACT = "direct-answer.v4"
+-OUT = "FedRAG_Track_A_Arch_B_results.zip"
++OUT = "FedRAG_Track_A_Arch_B_v5_results.zip"
+@@ -185,0 +187,2 @@ def approved(config: dict, spec: dict) -> None:
++    from . import literal
++
+@@ -187 +190 @@ def approved(config: dict, spec: dict) -> None:
+-        not matches_treatment(spec)
++        not literal.matches(spec)
+@@ -190 +193 @@ def approved(config: dict, spec: dict) -> None:
+-        or type(config.get("approve_diagnostics")) is not bool
++        or config.get("approve_diagnostics") is not True
+@@ -195,0 +199 @@ def approved(config: dict, spec: dict) -> None:
++        or type(config["seeds"][0]) is not int
+diff --git a/src/fedrag/track_a/local.py b/src/fedrag/track_a/local.py
+index a8b8f2d..3fe06f6 100644
+--- a/src/fedrag/track_a/local.py
++++ b/src/fedrag/track_a/local.py
+@@ -211,0 +212 @@ def infer(
++    source_bound=False,
+@@ -212,0 +214,5 @@ def infer(
++    if source_bound:
++        from . import literal
++
++        if not (arch_b and aliases):
++            raise ValueError("invalid V5 route")
+@@ -262,0 +269,2 @@ def infer(
++        if source_bound:
++            binding = literal.snapshot(rows)
+@@ -269 +277,6 @@ def infer(
+-        if aliases:
++        if source_bound:
++            from ..v5_kaggle import check_telemetry
++
++            check_telemetry()
++            contract = literal.schema(len(packed))
++        elif aliases:
+@@ -349 +362,5 @@ def infer(
+-        if arch_b:
++        if source_bound:
++            literal.judge(
++                store, site, q, result, content, policy, sent=binding[: len(packed)]
++            )
++        elif arch_b:
+diff --git a/src/fedrag/track_a/receipt.py b/src/fedrag/track_a/receipt.py
+index 34154ed..9b63bda 100644
+--- a/src/fedrag/track_a/receipt.py
++++ b/src/fedrag/track_a/receipt.py
+@@ -47,0 +48,5 @@ def diagnostic_metadata(state):
++    if spec["version"] == arch.FINAL:
++        from . import literal
++
++        if mode is not True or not literal.matches(spec):
++            raise ValueError("invalid V5 identity")
+@@ -58,0 +64,4 @@ def validate(state):
++    if arch.version(state) == arch.FINAL:
++        from . import literal
++
++        literal.validate_state(state)
+@@ -154,0 +164,3 @@ def export(path, state, final=True):
++    if final and arch.version(state) == arch.FINAL:
++        if not all(state["jobs"].get(k, {}).get("finished") for k in ASSIGNMENTS):
++            raise ValueError("unfinished V5 study")
+@@ -219 +231 @@ def recount(payload, summary):
+-def read(path, digest):
++def read(path, digest, *, expected=None):
+@@ -304,0 +317,9 @@ def read(path, digest):
++    if version == arch.FINAL:
++        if state["candidate"]["spec"] != expected:
++            raise ValueError("V5 planner mismatch")
++        if payload["checkpoint.json"] != encode(state) or payload.keys() != required:
++            raise ValueError("noncanonical V5 receipt")
++        if manifest["final"] and not all(
++            state["jobs"].get(k, {}).get("finished") for k in ASSIGNMENTS
++        ):
++            raise ValueError("unfinished V5 study")
+@@ -313 +334 @@ def read(path, digest):
+-            rebuilt = render(state, summary, include_figures=False)
++            rebuilt = render(state, summary, include_figures=version == arch.FINAL)
+@@ -335,0 +357,4 @@ def merge(states):
++    if any(arch.version(s) == arch.FINAL for s in states) and (
++        len(states) > 1 or states[0]["sessions"] or states[0]["jobs"]
++    ):
++        raise ValueError("V5 merge forbidden")
+diff --git a/src/fedrag/track_a/report.py b/src/fedrag/track_a/report.py
+index cd7e3c3..c73d4bd 100644
+--- a/src/fedrag/track_a/report.py
++++ b/src/fedrag/track_a/report.py
+@@ -122,0 +123,2 @@ def figures(state, summary):
++        if arch.version(state) == arch.FINAL:
++            continue
+diff --git a/src/fedrag/track_a/study.py b/src/fedrag/track_a/study.py
+index 471c517..6c3eeae 100644
+--- a/src/fedrag/track_a/study.py
++++ b/src/fedrag/track_a/study.py
+@@ -350,0 +351 @@ def question(
++    source_bound=False,
+@@ -367,0 +369 @@ def question(
++            source_bound=source_bound,
+diff --git a/src/fedrag/v5_kaggle.py b/src/fedrag/v5_kaggle.py
+index ef2406c..9f7c750 100644
+--- a/src/fedrag/v5_kaggle.py
++++ b/src/fedrag/v5_kaggle.py
+@@ -54,0 +55,18 @@ def available(root: Path = Path("/sys/fs/cgroup")) -> int:
++_telemetry = None
++_telemetry_failed = threading.Event()
++
++
++def bind_device(expected: str) -> None:
++    from .v5_device import UUID, Device
++
++    global _telemetry
++    if _telemetry is not None or not UUID.fullmatch(expected):
++        raise Blocked("GPU identity")
++    _telemetry = Device(expected)
++
++
++def check_telemetry() -> None:
++    if _telemetry_failed.is_set():
++        raise Blocked("GPU continuity lost")
++
++
+@@ -55,0 +74,3 @@ def gpu(device: str = "") -> dict:
++    check_telemetry()
++    if _telemetry is None:
++        raise Blocked("GPU identity")
+@@ -57,39 +78,4 @@ def gpu(device: str = "") -> dict:
+-        output = subprocess.check_output(
+-            [
+-                "nvidia-smi",
+-                "--query-gpu=index,uuid,name,compute_cap,driver_version,memory.total,memory.free,memory.used,utilization.gpu",
+-                "--format=csv,noheader,nounits",
+-            ],
+-            text=True,
+-            stderr=subprocess.DEVNULL,
+-            timeout=8,
+-        )
+-        visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+-        cards = []
+-        for line in output.splitlines():
+-            index, uid, name, cc, driver, total, free, used, util = map(
+-                str.strip, line.split(",")
+-            )
+-            if device and device != uid:
+-                continue
+-            if visible is not None and not {index, uid}.intersection(
+-                visible.split(",")
+-            ):
+-                continue
+-            cards.append(
+-                dict(
+-                    uuid=uid,
+-                    name=name,
+-                    compute=cc,
+-                    driver=driver,
+-                    total_mib=int(total),
+-                    free_mib=int(free),
+-                    used_mib=int(used),
+-                    utilization_pct=int(util) if util.isdigit() else None,
+-                )
+-            )
+-        return max(cards, key=lambda c: c["free_mib"])
+-    except (OSError, ValueError, subprocess.SubprocessError):
+-        raise Blocked(
+-            "Select an available NVIDIA GPU accelerator and restart the session."
+-        ) from None
++        return _telemetry.read(device)
++    except Exception:
++        _telemetry_failed.set()
++        raise Blocked("GPU discovery or identity") from None
+@@ -102 +88,2 @@ def driver_version() -> int:
+-            return version.value
++            if version.value > 0:
++                return version.value
+@@ -125,0 +113,2 @@ def resources(root: Path, disk_gib: int = 1, device: str = "") -> dict:
++        if int(period) <= 0:
++            raise Blocked("CPU quota")
+@@ -127,0 +117,2 @@ def resources(root: Path, disk_gib: int = 1, device: str = "") -> dict:
++    if cpus <= 0:
++        raise Blocked("CPU quota")
+@@ -539,0 +531,2 @@ def monitor(device: str, report: dict) -> Iterator[None]:
++        if thread.is_alive():
++            _telemetry_failed.set()
