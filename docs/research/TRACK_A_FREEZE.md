@@ -12,6 +12,10 @@ is complete and inconclusive. Its allocation is consumed. No retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
 baseline freeze or Track B work is authorized.
 
+The [passage and literal contract](TRACK_A_GENERATION_GROUNDING.md) is
+test-only. Its engineering review status confers no runtime identity,
+allocation or eligibility for freeze. All historical decisions stand.
+
 **29 December 2026 · [Clause verification held](TRACK_A_CLAUSE_RESULTS.md).**
 The frozen test-only candidate failed C and D. Its source pin records the
 evaluation boundary only. H4 remains unchanged, both research prototypes

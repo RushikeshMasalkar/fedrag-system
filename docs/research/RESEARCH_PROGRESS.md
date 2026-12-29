@@ -329,3 +329,10 @@ found 12 and 17 false rejects on C and D respectively, above the
 eight-miss ceiling. D also admitted five conflicting illustration
 claims. No wrong citation or mandatory denial escaped the new verifier.
 Both prototypes remain on hold. No new execution authority follows.
+
+### 2026-12-29 · Generation grounding
+
+The [source-bound prototype](TRACK_A_GENERATION_GROUNDING.md) blocks
+nonliteral copies while preserving downstream checks. Repeated valid
+names can lose packets and matching strings can describe the wrong
+relation. Only changed generations could recover the missing owner pairs.

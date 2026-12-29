@@ -31,6 +31,12 @@ Clause false accepts and rejects were 0/100 and 12/40 on C, 5/100
 and 17/40 on D. All five false accepts were conflicts. Every mandatory
 denial held. **HOLD**. No production change or benchmark inference.
 
+### Offline generation contract
+
+The [V4 failure matrix and recovery bounds](TRACK_A_GENERATION_GROUNDING.md)
+show why fixing Q11 alone cannot clear completion. A passage and literal
+claim passed scripted engineering checks. No new model outcome was measured.
+
 ## Citation-first V2 GPU discovery
 
 29 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**

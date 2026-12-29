@@ -8,6 +8,11 @@ are closed. Leave historical notebooks and repository switches off.
 
 ### Research decision
 
+**29 December 2026 · [Grounding prototype ready for review](TRACK_A_GENERATION_GROUNDING.md).**
+The next decision is whether to advance the test-only passage and
+literal contract to a model-free native grammar and prompt parity check.
+No live pilot, new verifier rules, production V5 or new export.
+
 **29 December 2026 · V3 complete and consumed.**
 The [synthetic closeout](TRACK_A_CITATION_CLOSEOUT.md) is inconclusive.
 All 88 calls were checked. H4 rejected every annotated paraphrase in
@@ -21,10 +26,8 @@ against a 20% ceiling.
 **Hold the [clause-level candidate](TRACK_A_CLAUSE_RESULTS.md).**
 Both external panels failed. Of 40 valid proposals per panel, 12 were
 missed on C and 17 on D. Five conflicting attributions passed on D.
-C and D are now spent for blind evaluation. Keep production H4 and the
-earlier relation prototype unchanged. The next decision is whether to
-commission an offline study of competing claims using independently
-authored new material. No allocation or deployment is authorized.
+Treat A–D as development evidence only. Keep production H4 and the
+earlier relation prototype unchanged. No allocation or deployment is authorized.
 
 The [V2 setup stop](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
 consumed its allocation in cell 4. All 88 slots expired.

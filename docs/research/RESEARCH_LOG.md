@@ -1289,3 +1289,12 @@ found 12 and 17 false rejects on C and D respectively, above the
 eight-miss ceiling. D also admitted five conflicting illustration
 claims. No wrong citation or mandatory denial escaped the new verifier.
 Both prototypes remain on hold. No new execution authority follows.
+
+### 2026-12-29 · Passage and literal feasibility
+
+[Preregistration](TRACK_A_GENERATION_GROUNDING_PROTOCOL.md) at `9ca496c`
+fixed the interface and engineering gates before implementation. Rechecked
+the historical receipts and enumerated all 256 owner recovery patterns.
+The [engineering report](TRACK_A_GENERATION_GROUNDING.md) separates
+structural denials from unchanged semantic errors and records both mock
+receipts. Advance to review only. No benchmark or production change.

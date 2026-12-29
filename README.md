@@ -33,6 +33,8 @@ on varied wording. It failed its preregistered limit. Keep H4 unchanged.
 The [clause-level follow-up](docs/research/TRACK_A_CLAUSE_RESULTS.md)
 also remains on hold. It rejected 12/40 valid proposals on C and 17/40
 on D and accepted five conflicts on D.
+The [passage and literal prototype](docs/research/TRACK_A_GENERATION_GROUNDING.md)
+passed offline engineering checks. Model behavior remains unknown.
 The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 

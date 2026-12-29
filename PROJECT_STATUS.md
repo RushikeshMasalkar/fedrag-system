@@ -1,6 +1,6 @@
 # FedRAG implementation status
 
-## Track A · 28 December 2026
+## Track A · 29 December 2026
 
 Five logical clients use frozen BGE-small with FAISS and BM25 hybrid
 retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.
@@ -32,6 +32,9 @@ on varied wording. It failed its preregistered limit. Keep H4 unchanged.
 The [clause-level follow-up](docs/research/TRACK_A_CLAUSE_RESULTS.md)
 also remains on hold. It rejected 12/40 valid proposals on C and 17/40
 on D and accepted five conflicts on D.
+The [test-only generation contract](docs/research/TRACK_A_GENERATION_GROUNDING.md)
+verified source binding and interruption accounting. It still admits
+wrong relations and can reject repeated correct names.
 The [baseline](docs/research/TRACK_A_FREEZE.md)
 remains unfrozen and formal evaluation is blocked.
 
