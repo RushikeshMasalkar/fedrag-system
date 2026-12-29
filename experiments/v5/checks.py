@@ -32,6 +32,11 @@ def test_integrated(tmp_path, monkeypatch, scenario):
         next(iter(bad[field].values()))["raw"] = "fixture"
         with pytest.raises(ValueError):
             receipt.validate(bad)
+    bad = deepcopy(state)
+    bad["candidate"]["weights"]["model.safetensors"] = "f" * 64
+    bad["identity"] = seal(bad["candidate"])
+    with pytest.raises(ValueError):
+        receipt.validate(bad)
     for k in literal.PINS:
         bad = deepcopy(state)
         bad["candidate"]["spec"]["amendment"][k] = "changed"

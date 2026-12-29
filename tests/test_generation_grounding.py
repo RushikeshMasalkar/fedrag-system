@@ -376,7 +376,10 @@ def mock_study(tmp_path, monkeypatch, scenario, *, candidate=False):
     )
     monkeypatch.setattr(study, "settings", lambda _: config)
     monkeypatch.setattr(runner, "CheckedEncoder", Encoder)
-    weights = dict.fromkeys(runner.bge.FILES, "0" * 64)
+    weights = {
+        name: pin if len(pin) == 64 else "0" * 64
+        for name, (_, pin) in runner.bge.FILES.items()
+    }
     runtime = dict(
         free_disk_gib=30,
         available_ram_gib=8,

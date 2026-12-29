@@ -166,8 +166,7 @@ def validate_state(state: dict) -> None:
     """Additional closed V5 envelope around the existing trace and row validators."""
     import re
 
-    from fedrag.v5_device import T4
-
+    from fedrag import v5_device
     from fedrag.track_a import CFG, receipt, seal
 
     def require(test):
@@ -196,6 +195,10 @@ def validate_state(state: dict) -> None:
         and spec["amendment"]["assignments"] == receipt.ASSIGNMENTS
     )
     require(set(c["weights"]) == set(spec["bge_files"]))
+    # Large files have a direct SHA-256 pin. Git blob IDs are checked at acquisition.
+    for name, (_, pin) in spec["bge_files"].items():
+        if len(pin) == 64:
+            require(c["weights"][name] == pin)
     require(
         all(re.fullmatch(r"lib[\w.-]+\.so(?:\.\d+)*", key) for key in c["libraries"])
     )
@@ -235,7 +238,7 @@ def validate_state(state: dict) -> None:
         numeric([session["elapsed_s"], session["gpu_elapsed_s"]])
         require(session["gpu_elapsed_s"] <= arch_b.LIMIT)
         if "device" in session or "layers" in session:
-            require(session["device"] in T4 and session["layers"] == 37)
+            require(session["device"] in v5_device.T4 and session["layers"] == 37)
         if "runtime" in session:
             info = session["runtime"]
             fields(
@@ -246,7 +249,7 @@ def validate_state(state: dict) -> None:
 
             require(
                 info["device"] == "cuda"
-                and info["gpu"] in T4
+                and info["gpu"] in v5_device.T4
                 and info["model_hashes"] == c["weights"]
             )
             require(
