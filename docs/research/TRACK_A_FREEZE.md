@@ -6,9 +6,9 @@ completion. Both fall below the unchanged thresholds.
 
 The [v1 synthetic attempt](TRACK_A_RESULTS.md#citation-first-setup-stop)
 returned `INFRASTRUCTURE_BLOCKED` with zero generations. Its authorization
-is consumed. The separate [unused Infrastructure V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
-adds no benchmark budget. No retry, resume, promotion, formal evaluation,
-baseline freeze or Track B work is authorized.
+is consumed. The [V2 allocation](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
+was also consumed. No V3 allocation, retry, resume, promotion, formal
+evaluation, baseline freeze or Track B work is authorized.
 
 **27 December 2026 · Track A baseline unfrozen.** The
 [completed v3 P0 pilot](TRACK_A_RESULTS.md#v3-p0-pilot-closeout) consumed

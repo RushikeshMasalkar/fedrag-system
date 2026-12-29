@@ -1,7 +1,86 @@
 # Track A · Citation-first synthetic comparison
 
-**Current status** — [Infrastructure V2 is authorized once](#infrastructure-v2-authorization)
-and awaits manual execution. The earlier v1 attempt remains closed.
+**29 December 2026 · V1 and V2 are closed. No execution is authorized.**
+
+## GPU discovery V3
+
+The [partial V2 receipt](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
+records a worker discovery failure. V2 requested all devices and split
+each row into nine fields before filtering. Cell 3 screened only GPU 0.
+No data identifies the precise cause.
+
+The [prospective notebook](../../notebooks/FedRAG_Track_A_Citation_First_Infra_v3_Kaggle.ipynb)
+checks out the original V2 base at `554f36439b037dab7d2344174c142255247ce75f`.
+Cell 3 checks the payload digest and exact two-file list before running
+the device helper in a private subprocess. Cell 4 checks the payload
+again, creates both files under `tests/` without overwriting anything
+and checks the plan before starting the worker. The plan binds both
+sources and the complete V2 plan. These reviewed pins replace the
+external repair package's proposed pins.
+
+| Identity | SHA-256 |
+|---|---|
+| addon | `f5254301a5e8f935ec9e12f22b9bea2213b0a223cb60a34254e5f9ba95085001` |
+| notebook | `5fe7b00fdad376ea5b11ecc9b3067922d5c1d13d072344ff8040b7fb6361629c` |
+| plan | `149e29e0cc8725b75c874ff8319b1c37308bdb2091cc49858ef6c3d5c986211a` |
+| source | `8f9452d0d0998bfb2dba41eeb0b53213d8a5a954d4a31f21e2e78a9333b59c57` |
+
+The [GPU reader](../../tests/citation_device.py) queries only GPU 0.
+The early check and worker independently select an initial telemetry
+source. Each can use NVIDIA's native management library if the first
+command is unavailable or unreadable. Both use a restricted search path
+and trusted system mounts. Both require a T4, capability 7.5 and at
+least 7,168 MiB free before load. A readable denial or conflicting
+UUID remains terminal even if a trailing counter is malformed.
+The worker binds the host UUID and holds its source fixed through
+acquisition, offload measurement and monitoring. A failed monitoring
+sample blocks the next guard and completion. The server retains its
+original offload and VRAM-growth checks. No probe can generate text.
+An unavailable command and failed native library load give
+`smi_missing_nvml_load`. The worker keeps raw IDs, paths and errors
+out of reports. The [V3 CLI](../../tests/citation_infra_v3.py) uses
+process-local bindings for the immutable V2 modules. Run it in its own
+process. Do not share that process with other experiments.
+
+Offline checks in the complete repository use
+
+```bash
+bash run run --offline --frozen --no-sync python tests/citation_infra_v3.py plan
+bash run run --offline --frozen --no-sync pytest -q tests/test_citation_gpu_v3.py tests/test_citation_infra.py tests/test_track_a_behavior.py
+```
+
+### Locked offline validation · 29 December 2026
+
+- Verified the repair ZIP `ef3aec02e2e5f59ff8f8fb4b738f1719d7ff3e045ceb6f4b232748cfce9811c9`,
+  its six checksums and the original plan before revision. The supplied
+  Cell 3 still required the command. New regressions also exposed
+  permissive counter parsing, hidden denials and lost monitor failures.
+- Seven isolated host checks and four sampling processes used invented
+  telemetry. All 300 native samples and 100 command samples passed.
+  A restricted PATH reproduced the V2 stop. With substitute NVML and
+  CUDA libraries, the reconstructed V3 worker passed both gates. Removing
+  native access as well produced `smi_missing_nvml_load`. This controlled
+  reproduction cannot identify the cause of the historical failure.
+- The frozen Python 3.11 runner passed 102 focused and 801 total tests
+  with 15 passing subtests and three suite deprecation warnings.
+  The scripted run closed 40 pairs in 88 mocked calls. The interrupted
+  study retained one uncertain call and 78 unused slots. No live calls.
+  Mypy passed on 143 files. Ruff passed on the changed files and all
+  files except the immutable V1 notebook, whose seven findings match
+  the original checkout. Git whitespace checks passed.
+- Rebuilt the notebook overlay from the published V2 base. The V2 and
+  V3 plans differ only in version, source, parent pin and stop codes.
+  Fixtures, order, ten grammar fingerprints and resource limits match.
+  V1 and V2 synthetic readers, the four final Architecture B development
+  receipts and V4 notebook reconstruction passed. No live driver,
+  environment installation, server load or hosted T4 was tested.
+
+**Offline validation complete. Execution remains unauthorized.**
+Any allocation requires a new written decision. The V2 closeout
+supersedes earlier unused-status text in the preregistration and
+citation-first design. All six switches default to false. V1 and V2
+receipts remain private. The study design, 6 + 2 + 80 caps, timing,
+privacy, source checks, packet decisions and historical V4 remain fixed.
 
 ## Single-use authorization
 
@@ -54,7 +133,9 @@ capacity shortage.
 
 ## Infrastructure V2 authorization
 
-**28 December 2026 · AUTHORIZED · UNUSED · AWAITING MANUAL EXECUTION**
+**Closed 29 December 2026 · AUTHORIZATION_CONSUMED · ZERO_GENERATION**
+
+Historical authorization follows. The V2 instructions below have expired.
 
 The project owner authorized **one fresh private Kaggle T4 session** for
 the exact synthetic-only V2 artifacts below. At this documentation
@@ -228,6 +309,8 @@ PY
 ```
 
 ## V2 manual execution
+
+**Historical procedure only. The allocation is consumed.**
 
 Use the [pinned V2 notebook](#infrastructure-v2-authorization) in a private
 interactive copy. Enable Internet for pinned setup and acquisition.

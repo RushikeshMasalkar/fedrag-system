@@ -7,6 +7,28 @@ Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot
 remains at 7/20 and 15/20. All seven Architecture B authorizations
 are consumed and the baseline remains unfrozen.
 
+## Citation-first V2 GPU discovery
+
+29 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**
+
+The [V2 allocation](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
+stopped at worker readiness in Cell 4 after 70.405 seconds through the
+snapshot. The manifest records discovery and `gpu_discovery`. The
+underlying setup category remains `resource`. No weights stage was
+reached. No request was reserved, completed, checked or uncertain.
+All 88 slots expired and zero pairs closed. V1 and V2 remain separate.
+
+The original V2 reader at `554f36439b037dab7d2344174c142255247ce75f`
+verified the 5,744-byte private ZIP with the full frozen environment.
+All nine members, CRCs, eight SHA-256 entries and the numeric recount
+passed. V3's historical reader reproduced the same result. The outer
+digest was computed locally. No independent Cell 9 digest was available
+to authenticate the delivered file.
+
+The evidence cannot distinguish command resolution, command exit,
+timeout, parsing, visibility or missing identity. No new behavioral
+measurement or baseline change follows from this setup failure.
+
 ## Citation-first setup stop
 
 28 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**

@@ -1238,3 +1238,14 @@ allocation. All six repository switches remain false. No live readiness,
 acquisition or generation took place at this documentation checkpoint.
 The V1 setup failure and seven consumed Architecture B attempts remain
 separate. The baseline is unfrozen and benchmark access remains blocked.
+
+### 2026-12-29 · Infrastructure V2 closed before acquisition
+
+The [V2 receipt](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery) records
+zero generations. No budget remains. The [V3 repair](TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3)
+passed 801 locked tests, including the scripted 40-pair run and interrupted
+accounting. The reconstructed worker passed synthetic resource checks
+with the command unavailable and a compiled NVML stand-in. Historical
+readers and V4 reconstruction passed. The only repository Ruff findings
+were seven pre-existing issues in the frozen V1 notebook. Hosted T4
+behavior remains unverified. No execution is authorized.

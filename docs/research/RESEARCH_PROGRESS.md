@@ -276,6 +276,16 @@ That closeout granted no new allocation. V4 remains
 ### 2026-12-28 · Separate Infrastructure V2 authorization
 
 The [one-time V2 decision](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
-is unused and awaiting manual execution. Only the frozen synthetic pairs
-are in scope. The same child must pass readiness before acquisition.
-No V2 results exist. V1 remains closed and its unused calls expired.
+covered only the frozen synthetic pairs. It required readiness in
+the same child before acquisition. V1 remained closed.
+
+### 2026-12-29 · Infrastructure V2 closed before acquisition
+
+The [V2 receipt](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery) records
+zero generations. No budget remains. The [V3 repair](TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3)
+passed 801 locked tests, including the scripted 40-pair run and interrupted
+accounting. The reconstructed worker passed synthetic resource checks
+with the command unavailable and a compiled NVML stand-in. Historical
+readers and V4 reconstruction passed. The only repository Ruff findings
+were seven pre-existing issues in the frozen V1 notebook. Hosted T4
+behavior remains unverified. No execution is authorized.
