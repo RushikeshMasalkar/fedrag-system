@@ -29,6 +29,11 @@ with fixtures. They cannot independently confirm the recorded model scores.
 
 ### Additional repository checks
 
+The [contributor checks](../CONTRIBUTING.md#work-locally) compare protected
+files with the [pre-refactor checkpoint](https://github.com/RushikeshMasalkar/fedrag-system/commit/864a8f1a5b89f3805c07c4b1efeccffaabb60642).
+They also check local paths, heading fragments and linked Git revisions.
+For the full static checks, include the V5 sources under `experiments`.
+
 ```bash
 bash run run --offline --frozen --no-sync pytest -q tests/test_track_a*.py tests/test_generation_grounding.py tests/test_grounding_native_inputs.py tests/test_v5_release.py
 bash run run --offline --frozen --no-sync mypy src scripts tests experiments

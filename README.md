@@ -180,6 +180,7 @@ Neither system met either numerical gate. Acceptance also required [integrity, p
 
 ```text
 fedrag-system/
+├── .github/         Lightweight repository checks
 ├── configs/         Study settings, public fixtures and model pins
 ├── docs/            Guides and historical research records
 ├── experiments/     V5 assembly and release checks
@@ -210,7 +211,7 @@ One small, reused development sample cannot establish generalization. Selective 
 | Trace the implementation | [Architecture](docs/system-architecture.md) · [Source map](docs/system-architecture.md#implementation-map) |
 | Check a result | [Evaluation](docs/evaluation.md) · [Engineering decision](docs/research/FEDRAG_BASELINE_FINAL.md) |
 | Audit history | [Research index](docs/research/README.md) · [Notebook archive](notebooks/README.md) |
-| Work locally | [Setup](docs/setup.md) · [Reproducibility](docs/reproducibility.md) |
+| Work locally | [Setup](docs/setup.md) · [Reproducibility](docs/reproducibility.md) · [Contributing](CONTRIBUTING.md) |
 
 ## Citation and licensing
 

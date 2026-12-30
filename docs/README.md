@@ -1,6 +1,6 @@
 # FedRAG documentation
 
-[Project overview](../README.md) · [Project status](../PROJECT_STATUS.md) · [Notebook archive](../notebooks/README.md)
+[Project overview](../README.md) · [Project status](../PROJECT_STATUS.md) · [Notebook archive](../notebooks/README.md) · [Contributing](../CONTRIBUTING.md)
 
 ## Track A reference
 
