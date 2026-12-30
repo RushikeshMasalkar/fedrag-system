@@ -1,135 +1,193 @@
 # FedRAG: A Cross-Silo Retrieval-Augmented Generation System
 
-A reproducible experimental framework for cross-silo retrieval-augmented generation using client-local retrieval, shared language model inference, evidence verification, controlled disclosure and deterministic aggregation.
+FedRAG simulates five clients that search their own documents, share a local language model and send short, verified claims to a coordinator.
 
-FedRAG studies what happens between finding a relevant page and delivering a correct answer. In the final development comparison, both systems retrieved the reference page on every owner route, yet the stronger system answered only 8 of 20 questions correctly.
+![Python 3.11](https://img.shields.io/badge/Python-3.11-285780)
+![Retrieval with FAISS and BM25](https://img.shields.io/badge/Retrieval-FAISS%20%2B%20BM25-16624B)
+![Qwen3-8B](https://img.shields.io/badge/Qwen3-8B-644498)
 
-[Architecture](#system-architecture) · [Quickstart](#quickstart) · [Experimental setup](#experimental-setup) · [Results](#experimental-results) · [Reproducibility](#reproducibility) · [Limitations](#limitations) · [Documentation](#documentation)
+[Architecture](#system-architecture) · [Quickstart](#quickstart) · [Results](#experimental-results) · [Reproducibility](#reproducibility) · [Documentation](docs/README.md)
 
 ## Overview
 
-When documents are split across silos, one site may hold the only useful evidence. Another may have a copy of the same page. FedRAG asks whether a coordinator can answer a question from short, cited claims without collecting the underlying documents.
+**Can a coordinator answer factual questions without collecting the source documents?** Track A tests where useful evidence is lost between retrieval, generation and the final vote. Both final systems found the reference page on every owner route. The stronger system answered just 8 of 20 development questions correctly.
 
-The implementation simulates five logical clients on one host. Each searches its own store and uses a shared local inference service. The coordinator receives only approved packets. Track A studies federated retrieval with fixed model weights. The repository's separate federated training experiments have their own protocols.
+[Implementation is complete](PROJECT_STATUS.md). Architecture optimization is closed. Both candidates failed development acceptance. No further experiments are authorized.
 
-**Engineering is complete and architecture optimization is closed for this cycle.** Both final candidates failed development acceptance. No further execution is authorized.
+## Key capabilities
 
-## Key Features
+- Search separate SQLite stores using dense and lexical rankings with fixed model weights.
+- Fit whole passages and bind each citation to evidence held by the responding client.
+- Screen disclosure locally and distinguish an explicit abstention from a failed route.
+- Replay voting policies on the same packets and verify historical builds offline.
 
-- Five client-specific document stores with independent dense and sparse indexes.
-- Hybrid retrieval with reciprocal rank fusion and prompt fitting by whole passage.
-- Shared language model inference with client-local citation and ownership checks.
-- Controlled disclosure and lexical evidence verification before release.
-- Deterministic aggregation with explicit abstentions and missing-packet accounting.
-- Versioned configurations, reconstructable notebooks and sanitized experimental receipts.
+## System architecture
 
-## System Architecture
-
-Each client follows the same path in sequence. The shared inference service sees the question and one client's fitted passages per request. The coordinator never needs those passages.
+### From question to proposal
 
 ```mermaid
-flowchart TD
-    Q[User query] --> C[Coordinator]
-    C -->|Route to all five| R
-    subgraph S["Logical client × 5 · separate stores on one host"]
-        R[Search local document store] --> D[Dense retrieval]
-        R --> B[Sparse retrieval]
-        D --> F[Reciprocal rank fusion]
-        B --> F
-        F --> P[Fit ranked passages]
-        V[Validate citation and provenance] --> G[Disclosure guard]
-        G -->|Eligible claim| H[H4 verification]
-        H -->|Pass| A[Approved answer packet]
-        G -->|Valid empty| E[Abstention packet]
+---
+config:
+  flowchart:
+    wrappingWidth: 380
+    rankSpacing: 46
+    nodeSpacing: 28
+    padding: 10
+---
+flowchart TB
+    subgraph Input["Query routing"]
+        direction LR
+        Q([User or development question]) --> C["Coordinator · five sequential routes"]
     end
-    P -->|One site at a time| L[Shared Qwen3 inference service]
-    L --> V
-    A --> K[Coordinator checks five packets]
-    E --> K
-    K -->|All present| T[Strict aggregation]
-    K -->|Any route failed| I[Incomplete]
-    T --> Y[Answer]
-    T --> N[Abstention]
+    Input --> S
+    subgraph S["Five clients · one host"]
+        direction LR
+        A0[(Client 0)] ~~~ A1[(Client 1)] ~~~ A2[(Client 2)] ~~~ A3[(Client 3)] ~~~ A4[(Client 4)]
+    end
+    S -->|One client at a time| L["Private SQLite · local IDs and chunks<br/>Independent dense and lexical indexes"]
+    L --> D["BAAI/bge-small-en-v1.5<br/>384-D normalized vectors<br/>FAISS inner product"]
+    L --> B["BM25Okapi<br/>Lexical matching<br/>on local chunks"]
+    D -->|Up to 20 dense hits| R["Reciprocal rank fusion · constant 60<br/>Retain up to 10 chunks · take the top 5"]
+    B -->|Up to 20 sparse hits| R
+    R --> P["P1–P5 · fit a whole-passage prefix<br/>2,048 context − 256 completion − 32 margin<br/>Maximum prompt · 1,760 tokens"]
+    P -->|Question and displayed passages| Shared
+    subgraph Shared["Shared local service"]
+        direction LR
+        G["Qwen3-8B Q4_K_M · llama.cpp<br/>One generation per fitted route<br/>Sequential requests"] --> J["JSON to requesting client<br/>Answer with one citation<br/>or explicit abstention"]
+    end
+    style Input fill:transparent,stroke:#35659a
+    style Shared fill:transparent,stroke:#7751af
+    classDef route fill:#e3efff,stroke:#35659a,color:#132e50
+    classDef local fill:#e3f5ea,stroke:#36805a,color:#103c2a
+    classDef model fill:#f1eaff,stroke:#7751af,color:#39205c
+    class Q,C route
+    class A0,A1,A2,A3,A4,L,D,B,R,P local
+    class G,J model
+    style S fill:transparent,stroke:#729787
 ```
 
-## How It Works
+The harness prepares the rankings in advance. Only the executing client's fitted passages enter a generation request. The shared service sees those passages. The coordinator receives no passage text. The 256-token completion reserve and 32-token safety margin leave 1,760 prompt tokens. A route that cannot fit one passage fails before generation.
 
-1. The coordinator routes the question to all five clients.
-2. Each client combines its dense and sparse rankings and fits up to five passages into the prompt.
-3. The shared service proposes a cited answer or explicitly abstains.
-4. The client resolves the citation against its own displayed passages and checks disclosure limits.
-5. Historical H4 checks lexical support for a proposed claim. A rejected route supplies no packet. A genuine abstention supplies an empty one.
-6. With all five packets present, strict aggregation requires two agreeing sites and vetoes any competing value. Missing packets make the question incomplete.
-7. The trusted evaluator reads reference labels after decisions and records scores and accounting.
+### From local checks to a scored decision
 
-See the [query sequence](docs/system-architecture.md#query-lifecycle) for the packet and scoring boundaries.
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 380
+    rankSpacing: 46
+    nodeSpacing: 28
+    padding: 10
+---
+flowchart TB
+    subgraph Client["Local release checks"]
+        V["Validate JSON · resolve any citation<br/>Verify immutable binding and client ownership"]
+        V --> E["EgressGuard · length and disclosure limits<br/>Protect source text and titles<br/>H4 lexical support for claims"]
+        E -->|Supported claim| A["Approved answer<br/>packet"]
+        E -->|Explicit abstention| B["Empty packet"]
+        E -->|Failed checks| X["Rejected route<br/>No packet"]
+    end
+    A --> C["Coordinator · require all five packets"]
+    B --> C
+    X -. Missing .-> C
+    C -->|Five present| T["Group normalized answers<br/>Require two distinct clients<br/>Veto competing values"]
+    C -->|Any missing| I["Incomplete execution"]
+    T -->|Quorum, no veto| Y["Final answer<br/>Deterministic spelling"]
+    T -->|No quorum or conflict| N["Abstention"]
+    Y --> F["Fixed outcome"]
+    N --> F
+    I --> F
+    F --> M["Trusted scoring · EM, F1 and coverage<br/>Technical completion and selective accuracy"]
+    R["Reference labels"] -->|After decision| M
+    M --> D["Provenance and privacy diagnostics<br/>Resources and call counts"]
+    D --> Z([Sanitized receipt])
+    classDef check fill:#fff2d5,stroke:#ad7515,color:#543600
+    classDef packet fill:#d9f5f1,stroke:#20776c,color:#093e3a
+    classDef route fill:#e3efff,stroke:#35659a,color:#132e50
+    classDef fail fill:#ffe7e7,stroke:#b54949,color:#641d24
+    classDef audit fill:#edf0f4,stroke:#687484,color:#202c3b
+    class V,E check
+    class A,B,Y,N packet
+    class C,T,F route
+    class X,I fail
+    class R,M,D,Z audit
+    style Client fill:transparent,stroke:#ad7515
+```
 
-## Technology Stack
+Only approved answers and valid empties cross the packet boundary. The dashed line marks an absence. Any failure, including invalid JSON, leaves the coordinator one packet short. Historical H4 checks lexical support. [V4](src/fedrag/track_a/arch_b.py) resolves a cited value, while [V5](experiments/v5/literal.py) first requires a unique eligible literal in the chosen passage.
 
-| Component | Technology or model | Purpose |
-|---|---|---|
-| Runtime | Python 3.11, uv | Locked environment and offline checks |
-| Storage | SQLite | Site-local text and provenance |
-| Dense retrieval | BAAI/bge-small-en-v1.5, FAISS | Search normalized 384-dimensional vectors |
-| Sparse retrieval | BM25Okapi via `rank_bm25` | Rank lexical matches |
-| Generation | Qwen3-8B Q4_K_M, llama.cpp | Serve structured responses sequentially |
-| Verification | EgressGuard, H4 | Screen disclosure and cited word overlap |
+## Query workflow
+
+1. Each site searches locally. If the prompt is too long, the client drops the last passage and checks the budget again.
+2. The client resolves the model's passage position against that exact prefix. A proposal cannot borrow support from another site.
+3. With five packets, strict voting returns the most frequent approved spelling of the winning value. The lowest supporting client ID breaks a spelling tie.
+4. The evaluator looks up references only after all policy decisions are fixed.
+
+See the [query sequence](docs/system-architecture.md#query-lifecycle) and [worked voting examples](docs/system-architecture.md#aggregation).
+
+## Experimental layouts
+
+Both layouts use the same 20 Natural Questions training-split questions, 200 pages and five clients. Allocation seed 42 fixes each page's first owner.
+
+| Layout | Page ownership | Pages per client |
+|---|---|---:|
+| A1 | One client | 40 |
+| A2 · primary | First owner and next client on a ring | 80 |
+
+An [example assignment](docs/evaluation.md#ownership-example) shows why two votes can come from a single page.
+
+## Technology stack
+
+| Layer | Implementation |
+|---|---|
+| Environment | Python 3.11, uv, PyTorch |
+| Indexing and ranking | SQLite, BGE-small, FAISS, BM25Okapi, reciprocal rank fusion |
+| Generation | Qwen3-8B Q4_K_M served by llama.cpp |
+| Release and scoring | Pydantic, EgressGuard, lexical H4 and deterministic voting |
+
+[Flower training](docs/federated-training.md) belongs to a separate research path. Track A keeps model weights fixed.
 
 ## Quickstart
 
-Use Linux or WSL2 with Bash, Git, Python 3.11 and uv. Clone the full history for notebook reconstruction.
+On Linux or WSL2, follow the [locked installation steps](docs/setup.md#install-the-locked-environment) for a full Git clone, Python 3.11 and uv. From the repository root, verify the historical V4 plan without downloading models or data.
 
 ```bash
-git clone https://github.com/RushikeshMasalkar/fedrag-system.git
-cd fedrag-system
-export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
-bash run sync --locked --python 3.11 --extra cpu --extra models --extra evaluation --group dev
 bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-b
 ```
 
-Installation may fetch Python packages. The offline planner needs no model weights, dataset, GPU or credentials. It prints JSON with `"version": "track-a.arch-b.v4"`, `"approval_required": true` and a fingerprint beginning `295a9400`. See [setup](docs/setup.md) for environment details. The historical GPU runs used separately provisioned assets.
+Look for `track-a.arch-b.v4`, `"approval_required": true` and a fingerprint beginning `295a9400`. The planner needs no credentials or GPU.
 
-## Experimental Setup
+## Experimental results
 
-Track A used 20 development questions and 200 pages from the Natural Questions training split. Allocation seed 42 fixed page ownership across five clients.
+**Strict A2 development cohort** · 20 questions, 100 client routes, 40 owner routes.
 
-| Layout | Ownership | Pages per client |
-|---|---|---:|
-| A1 | One owner per page | 40 |
-| A2, primary | The same owner plus the next client on a ring | 80 |
+| Measure | Architecture B V4 | Architecture B V5 | Acceptance gate |
+|---|---:|---:|---:|
+| Exact match | **8/20 (40%)** | **3/20 (15%)** | ≥9/20 (45%) |
+| Technical completion | **16/20 (80%)** | **13/20 (65%)** | ≥19/20 (95%) |
+| Coverage | 11/20 (55%) | 8/20 (40%) | — |
+| Selective exact match | 8/11 (72.73%) | 3/8 (37.50%) | — |
+| Mean token F1 | 0.4667 | 0.2167 | — |
+| Owner page Recall@5 | 40/40 (100%) | 40/40 (100%) | — |
 
-Both runs used the stack above, reciprocal rank fusion, historical H4 and strict aggregation. V4 emitted an answer and a citation. V5 selected a displayed passage before copying a literal that had to occur uniquely in that passage. The [evaluation guide](docs/evaluation.md) defines the denominators and acceptance gates.
+Neither system met either numerical gate. Acceptance also required [integrity, privacy and operational checks](docs/evaluation.md#decision-and-paired-comparison). V4 remains the historical comparator. V5 was the final candidate.
 
-## Experimental Results
+**Why perfect page recall was insufficient.** Only 36 of 40 owner routes displayed a reference span. Even with the right page, a client could select the wrong value or fail verification. V5 lost four correct decisions to missing packets and one to wrong agreement. It gained none. On question 11, two replicas supported the same incorrect answer.
 
-**Strict A2 development results** use all 20 questions unless the denominator is shown separately.
+[Paired analysis](docs/research/results/track-a-v5-closeout.md) · [Earlier candidates](docs/research/FEDRAG_BASELINE_FINAL.md#historical-development-evidence) · [Metric definitions](docs/evaluation.md#scoring)
 
-| Metric | Architecture B V4 | Architecture B V5 |
-|---|---:|---:|
-| Exact match (EM) | 8/20 | 3/20 |
-| Accuracy | 40% | 15% |
-| Technical completion | 16/20 | 13/20 |
-| Coverage | 11/20 | 8/20 |
-| Selective EM | 8/11 | 3/8 |
-| Mean token F1 | 0.4667 | 0.2167 |
-| Owner Recall@5 | 40/40 | 40/40 |
-
-Acceptance required at least **9/20 exact matches and 19/20 complete questions**, plus all integrity, privacy and operational checks. Neither candidate met the criteria. **V4 remains the strongest measured historical comparator.** V5 lost four correct answers to incomplete delivery and one to incorrect agreement. It gained no correct answers.
-
-[Paired analysis](docs/research/results/track-a-v5-closeout.md) · [Historical comparisons](docs/research/FEDRAG_BASELINE_FINAL.md#historical-development-evidence)
-
-## Repository Structure
+## Repository structure
 
 ```text
 fedrag-system/
-├── configs/         Study configurations and model pins
-├── docs/            Guides, research records and historical reports
-├── experiments/     V5 assembly and independent release checks
-├── notebooks/       24 preserved experimental notebooks
+├── configs/         Study settings, public fixtures and model pins
+├── docs/            Guides and historical research records
+├── experiments/     V5 assembly and release checks
+├── notebooks/       Index and 24 historical notebooks
 ├── prompts/         Versioned generation templates
 ├── scripts/         Planners, evaluation and audit tools
-├── src/fedrag/      Retrieval, generation, verification and coordination
-├── tests/           Regressions, synthetic fixtures and reconstruction
+├── src/fedrag/      Client, coordinator and evaluation code
+├── tests/           Regressions, fixtures and reconstruction
 ├── pyproject.toml   Project metadata
 ├── run              Bash wrapper for uv
 └── uv.lock          Locked dependencies
@@ -137,23 +195,23 @@ fedrag-system/
 
 ## Reproducibility
 
-The [reproducibility guide](docs/reproducibility.md) lists the full source and specification fingerprints for [V4](https://github.com/RushikeshMasalkar/fedrag-system/commit/4cacb553cae7da943c6453c2423a2e17022443ee) and [V5](https://github.com/RushikeshMasalkar/fedrag-system/commit/8222533b0a857936572ac9afa2546dc83850ba76). Offline checks reconstruct embedded patches from pinned Git commits and compare planner output and notebook bytes without running cells. A measured recount also requires private receipts. Raw data, model weights and result archives are excluded from Git.
+The [offline checks](docs/reproducibility.md) reconstruct [V4](https://github.com/RushikeshMasalkar/fedrag-system/commit/4cacb553cae7da943c6453c2423a2e17022443ee) and [V5](https://github.com/RushikeshMasalkar/fedrag-system/commit/8222533b0a857936572ac9afa2546dc83850ba76) from pinned Git trees and compare complete planner output and notebook bytes. No cells run. Recounting measured scores requires private receipts. Raw data, model weights and result archives stay outside Git.
 
 ## Limitations
 
-The small development cohort was reused. Low coverage and incomplete technical delivery limit the interpretation of selective EM. Logical silos share a host and an inference service, so the experiment establishes no formal privacy guarantee. H4 cannot establish semantic entailment, and two votes can repeat an error from one page. These results do not establish benchmark generalization or production readiness.
+One small, reused development sample cannot establish generalization. Selective accuracy omits unanswered questions. The shared host and generator limit isolation, and lexical support cannot prove entailment. The study establishes no formal privacy guarantee.
 
-**Scientific baseline freeze is not approved. Formal evaluation remains outstanding.**
+**Scientific baseline freeze was not approved. Formal evaluation remains outstanding.**
 
 ## Documentation
 
-| Topic | Reference |
+| Goal | Start here |
 |---|---|
-| Navigation and status | [Documentation index](docs/README.md) · [Project status](PROJECT_STATUS.md) |
-| Design and methods | [Architecture](docs/system-architecture.md) · [Evaluation](docs/evaluation.md) |
-| Engineering checks | [Setup](docs/setup.md) · [Reproducibility](docs/reproducibility.md) |
-| Research evidence | [Final decision](docs/research/FEDRAG_BASELINE_FINAL.md) · [Study history](docs/research/README.md) |
+| Trace the implementation | [Architecture](docs/system-architecture.md) · [Source map](docs/system-architecture.md#implementation-map) |
+| Check a result | [Evaluation](docs/evaluation.md) · [Engineering decision](docs/research/FEDRAG_BASELINE_FINAL.md) |
+| Audit history | [Research index](docs/research/README.md) · [Notebook archive](notebooks/README.md) |
+| Work locally | [Setup](docs/setup.md) · [Reproducibility](docs/reproducibility.md) |
 
-## Citation and License
+## Citation and licensing
 
-For a reproducible reference, identify the repository and exact Git commit used. See the [repository license notice](LICENSE). Third-party software, datasets and model weights retain their respective licenses.
+Cite this repository by title, URL and exact Git revision. Identify the study and layout when quoting a result. The [license notice](LICENSE) grants no redistribution license. Third-party software, datasets and model weights retain their respective licenses.

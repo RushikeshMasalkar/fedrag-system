@@ -16,40 +16,52 @@ The coordinator and client roles are function calls in this simulation.
 The backend is a shared local service.
 
 ```mermaid
+---
+config:
+  sequence:
+    width: 126
+    actorMargin: 28
+    mirrorActors: false
+---
 sequenceDiagram
-    actor U as User
+    actor U as Query source
     participant C as Coordinator
-    participant S as Logical clients
-    participant G as Shared Qwen service
+    participant S as Logical client
+    participant G as Shared Qwen
     participant E as Trusted evaluator
     U->>C: Question
-    loop Each of five clients in sequence
-        C->>S: Query and routing ID
-        S->>S: Fit local ranked passages
-        opt Request fits
-            S->>G: Question and this client's prefix
-            G-->>S: Structured response
-            S->>S: Check binding, disclosure and eligible claims
+    loop Clients 0 through 4 in order
+        C->>S: Question and query ID
+        S->>S: Fit local prefix
+        opt Prefix fits
+            S->>G: Question and prefix
+            G-->>S: JSON claim or empty
+            S->>S: Validate JSON and any citation
+            S->>S: Screen disclosure
+            opt Claim
+                S->>S: Apply lexical H4
+            end
         end
-        alt Claim passes H4
-            S-->>C: Approved claim and opaque citation
-        else Valid explicit abstention
+        alt Approved answer
+            S-->>C: Claim and handle
+        else Explicit abstention
             S-->>C: Empty packet
-        else Failed route
-            Note over S,C: No packet for this client
+        else Route failed
+            Note over C,S: No packet for this route
         end
     end
-    alt All five packets present
-        C->>C: Apply strict quorum and conflict veto
+    alt All five
+        C->>C: Check quorum and veto
+        Note over C: Answer or abstain
     else Missing packet
-        C->>C: Mark incomplete
+        Note over C: Incomplete
     end
-    C-->>U: Answer, abstention or incomplete
-    C->>E: Fixed decisions
-    E->>E: Read reference labels and score
+    C->>E: Fixed outcomes
+    E->>E: Read labels and score
+    Note over E: Sanitized receipt
 ```
 
-The user represents the question source. The study records outcomes offline.
+The query source represents the development question list. The study records outcomes offline.
 In [`question`](../src/fedrag/track_a/study.py), `decide_all` runs before
 `label(j)`. This order separates scoring from prediction inside trusted
 code. It does not isolate memory from an untrusted host.
@@ -68,7 +80,7 @@ encoder's 512-token limit. Frozen BAAI/bge-small-en-v1.5 at
 normalized CLS vectors. [Retrieval](../src/fedrag/retrieval.py)
 combines up to 20 FAISS inner-product and 20 BM25 results by reciprocal
 rank fusion. Each list contributes 1 / (60 + one-based rank) for a
-retrieved chunk. The client retains ten for audit and takes the top five,
+retrieved chunk. The client retains up to ten for audit and takes the top five,
 removing whole trailing chunks until the rendered prompt fits 1,760 tokens.
 
 ## Generation, verification and release
@@ -110,10 +122,22 @@ Any failed route leaves the question incomplete. [Strict aggregation](../src/fed
 requires two distinct agreeing sites and vetoes any competing normalized
 value. The coordinator selects the most frequent approved spelling, breaking ties by lowest site ID.
 Majority and supermajority are secondary replays of the same packets.
-For example, two agreeing sites and three valid empties can yield an
-answer. Replacing one empty with a missing packet makes the entire question
-incomplete. Replacing it with a different approved value triggers the
-strict conflict veto and yields a complete abstention.
+
+The following invented responses use one column per client. An empty
+packet is an explicit abstention. A missing packet prevents every policy
+from deciding, even when two sites already agree.
+
+| Client 0 | Client 1 | Client 2 | Client 3 | Client 4 | Strict outcome |
+|---|---|---|---|---|---|
+| Oslo | Oslo | Empty | Empty | Empty | Answer **Oslo** |
+| Oslo | Empty | Empty | Empty | Empty | Abstain · insufficient support |
+| Oslo | Oslo | Lima | Empty | Empty | Abstain · conflict veto |
+| Empty | Empty | Empty | Empty | Empty | Abstain · no votes |
+| Oslo | Oslo | Empty | Empty | Missing | Incomplete · no decision |
+
+For a spelling tie between `Oslo` at site 0 and `OSLO` at site 1,
+[the study harness](../src/fedrag/track_a/study.py) returns `Oslo`.
+Both support the same normalized answer.
 
 ## Other execution paths
 

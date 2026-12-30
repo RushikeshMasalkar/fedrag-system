@@ -25,6 +25,20 @@ the question's reference page. That designation is used in analysis.
 The predictor sees no reference label. A2 changes both index size and
 evidence availability. Two owners can vote from one underlying page.
 
+### Ownership example
+
+Suppose the first owners of two invented pages are clients 1 and 4.
+The A2 ring goes from 0 to 4 and wraps back to 0.
+
+| Layout | Client 0 | Client 1 | Client 2 | Client 3 | Client 4 |
+|---|---|---|---|---|---|
+| A1 | — | Atlas | — | — | Cedar |
+| A2 | Cedar | Atlas | Atlas | — | Cedar |
+
+If Atlas names Oslo, clients 1 and 2 can each cite their local copy.
+With three valid empty packets, that yields [two agreeing votes](system-architecture.md#aggregation)
+from one underlying source. An error in Atlas can therefore survive the vote.
+
 ## Scoring
 
 The [study harness](../src/fedrag/track_a/study.py) decides every policy
