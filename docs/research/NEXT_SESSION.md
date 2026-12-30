@@ -1,14 +1,18 @@
-# Track A · final V5 development pilot
+# Track A · final engineering handoff
 
-**30 December 2026 · [Authorized once and unused](TRACK_A_V5_AUTHORIZATION.md).**
-Verify the pinned download and follow the [eight manual steps](FEDRAG_BASELINE_FINAL.md#conditional-notebook-instructions)
-in one fresh private T4 allocation. Keep all seven repository switches
-off. Starting the allocation consumes the authorization. Stop on failure
-or interruption. No retry or resume.
+**30 December 2026 · Implementation complete. Architecture optimization
+permanently closed for this cycle.** [Final baseline](FEDRAG_BASELINE_FINAL.md) ·
+[Paired closeout](TRACK_A_V5_CLOSEOUT.md) · [Consumed authorization](TRACK_A_V5_AUTHORIZATION.md)
 
-Preserve any receipt privately. Verify it against the authorized release,
-report the frozen V4 comparison and close architecture optimization after
-the measured outcome. Keep formal evaluation and freeze blocked.
+V5 finished with `DEVELOPMENT_FAIL` at 3/20 strict A2 EM and 13/20
+complete. V4 remains the strongest historical experimental comparator
+at 8/20 and 16/20. Both fell below 9/20 and 19/20. No scientific freeze
+was approved. Formal evaluation remains outstanding and unauthorized.
+
+All eight Architecture B authorizations are consumed. Keep the receipts
+private and historical defaults disabled. No live action, retry, resume,
+further architecture optimization or Track B work is authorized. The
+handoffs and commands below are historical records only.
 
 ## Historical decisions
 

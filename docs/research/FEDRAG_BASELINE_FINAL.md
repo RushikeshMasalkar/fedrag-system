@@ -1,13 +1,22 @@
-# FedRAG clean baseline handoff
+# FedRAG · final baseline engineering closeout
 
-30 December 2026 · [V5 authorized once · unused](TRACK_A_V5_AUTHORIZATION.md) · [Final development amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+30 December 2026 · [Verified V5 comparison](TRACK_A_V5_CLOSEOUT.md) · [Consumed authorization](TRACK_A_V5_AUTHORIZATION.md) · [Frozen criteria](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
 
-| Question | Evidence |
+| Track A decision | Final status |
 |---|---|
-| Is the five-client system implemented? | Yes. Architecture B V4 completed a measured development schedule and has a reproducible runtime. |
-| Did it meet development acceptance? | No. Strict A2 reached 8/20 EM and 16/20 completion. The minima are 9 and 19. |
-| Has the final candidate run? | **V5 measured result pending.** The isolated runtime and disabled notebook passed offline checks. Manual execution is pending. |
-| Is there a validated baseline? | No. No Track A freeze, formal evaluation or Track B. |
+| Implementation | **COMPLETE** |
+| Architecture optimization | **CLOSED** permanently for this cycle |
+| Experimental comparator | **Architecture B V4** |
+| Development acceptance | **FAILED** |
+| Scientific baseline freeze | **NOT APPROVED** |
+| Formal evaluation | **OUTSTANDING** |
+
+The implemented system ran both layouts to the end. The final candidate
+returned enough packets to complete only 13 of 20 strict A2 questions,
+and answered three correctly. Architecture B V4 remains the strongest
+measured comparator at 8 correct and 16 complete. Neither reached the
+unchanged gates of 9 correct and 19 complete. No execution authority
+remains. The result closes optimization regardless of the shortfall.
 
 ## Research objective and architecture
 
@@ -51,11 +60,14 @@ flowchart TD
 
 The [bounded Natural Questions protocol](TRACK_A_PREREGISTRATION.md#population-and-selection)
 selects eligible English single-page short answers from pinned Parquet
-shards. Development uses 20 training questions and 200 distinct pages.
-Selection seed 42731 is separate from allocation seed 42. The ring gives
-each page one owner in A1 and two in A2, respectively 40 and 80 pages per
-site. Two agreeing owners can represent a single page. A1 exposes the
-consequence of sparse evidence under a two-vote rule. This experiment
+shards of `google-research-datasets/natural_questions` at
+`e8103d566bef4154c2c12b17c6095ec5275840cc`. The [machine configuration](../../configs/track_a.json)
+fixes 20 development questions from the training split and 200 distinct pages.
+Selection seed 42731 is separate from allocation seed 42. [Allocation](../../src/fedrag/track_a/data.py)
+sorts pages by a seeded digest and assigns successive positions around
+a ring of five sites. A1 assigns one owner and A2 adds the next site.
+That gives each site 40 pages in A1 and 80 in A2. Two agreeing owners
+can represent a single page. A1 exposes the consequence of sparse evidence under a two-vote rule. This experiment
 does not estimate full-Wikipedia or official NQ performance.
 
 [Local indexing](../../src/fedrag/track_a/study.py) uses random per-site
@@ -64,7 +76,8 @@ encoder's 512-token limit. Frozen BAAI/bge-small-en-v1.5 at
 `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` yields 384-dimensional
 normalized CLS vectors. [Retrieval](../../src/fedrag/retrieval.py)
 combines up to 20 FAISS inner-product and 20 BM25 results by reciprocal
-rank fusion. Keep ten for audit. Use the original top five for generation,
+rank fusion. Each list contributes 1 / (60 + one-based rank) for a
+retrieved chunk. The client retains ten for audit and takes the top five,
 removing whole trailing chunks until the rendered prompt fits 1,760 tokens.
 
 ### Generation, verification and release
@@ -105,36 +118,76 @@ distinct pages, title, H4 and citation observations separately.
 
 ## Historical development evidence
 
-[Full result ledger](TRACK_A_RESULTS.md) · Strict A2 counts out of 20.
-The original and corrected historical decisions remain separate from
-the Architecture B screen. Interrupted attempts do not supply final rows.
+[Full result ledger](TRACK_A_RESULTS.md) · Strict outcomes over 20
+questions per layout. Every row had owner page Recall@5 of 40/40 in A2
+and 20/20 in A1. All A1 runs had zero strict answers, EM and F1, so A1
+selective EM is undefined. A2 selective EM is conditional on answering.
 
-| Development run | EM | Complete | Answered |
-|---|---:|---:|---:|
-| Original | 7 | 11 | 8 |
-| Corrected | 0 | 2 | 0 |
-| Candidate B | 2 | 4 | 2 |
-| Architecture B v1 | 7 | 14 | 8 |
-| Architecture B v2.1 | 6 | 13 | 7 |
-| Architecture B v3 | 7 | 15 | 9 |
-| Architecture B V4 | 8 | 16 | 11 |
-| Experimental V5 | Pending | Pending | Pending |
+| Development run | A2 EM | A2 complete | A2 answered | A2 selective EM | A2 mean F1 | A1 complete |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 7 | 11 | 8 | 7/8 | 0.3500 | 11 |
+| Corrected | 0 | 2 | 0 | Undefined | 0 | 3 |
+| Candidate B | 2 | 4 | 2 | 2/2 | 0.1000 | 4 |
+| Architecture B v1 | 7 | 14 | 8 | 7/8 | 0.3833 | 13 |
+| Architecture B v2.1 | 6 | 13 | 7 | 6/7 | 0.3333 | 15 |
+| Architecture B v3 | 7 | 15 | 9 | 7/9 | 0.3833 | 16 |
+| **Architecture B V4** | **8** | **16** | **11** | **8/11** | **0.4667** | **17** |
+| Architecture B V5 | 3 | 13 | 8 | 3/8 | 0.2167 | 14 |
 
-V4 delivered 8/11 selective EM and 40/40 owner page Recall@5. A1 had
-17/20 complete and zero answered. [Q6, Q7, Q8 and Q11](TRACK_A_GENERATION_GROUNDING.md#verified-failure-matrix)
-lost both owner packets. Title replay, missing identifiers, overlap,
-privacy and missing value words were distinct obstacles. Recovering
-three full rows and one net hit is necessary. Eligibility of alternative
-citations cannot be determined from sanitized receipts.
+**Why retain V4?** It led unconditional strict A2 EM and completion,
+the two development decision measures, as well as coverage and mean F1.
+It was also the fixed comparator before V5 ran. Candidate B's 2/2
+selective EM covered only two questions. V4's better coverage came with
+three answered misses and four incomplete questions. Retaining it for
+historical comparison confers no scientific acceptance.
+
+Original, Corrected and Candidate B remain distinct from Architecture B.
+The corrected extractive check rejected every one of the 50 proposals
+that reached it across the two layouts. Candidate B restored historical
+H4 but still completed only four A2 questions. The [first three Architecture B
+attempts](TRACK_A_RESULTS.md#interrupted-architecture-b-pilot) were two
+setup blocks and a live interruption. They supply no completed score.
+All eight Architecture B allocations, including five final schedules,
+are consumed. The historical decisions stand under their original rules.
+
+## What changed in V5
+
+V5 required a passage position followed by a unique literal span.
+The same 200 routes retained page rank, displayed reference visibility,
+prefix length and prompt token count. All 200 calls returned normally.
+A complete decision still required a packet from every site.
+
+- **Four lost completions.** Seven A2 routes that formerly released
+  correct votes stopped at the schema stage on Q9, Q10, Q15 and Q17.
+  Q15 retained one correct vote. No rejection was converted to an empty.
+- **One lost hit with full participation.** Both Q4 voters cited P2 in
+  both runs, yet their V5 answers missed EM. Q2, Q14 and Q19 were the
+  only retained hits. V5 gained no correct question.
+- **One recovered completion.** Q11 changed from two H4 missing-value
+  failures to two agreeing EM misses. The two votes came from replicas
+  of one page. Q6, Q7 and Q8 remained incomplete. The net change was
+  −5 hits and −3 complete questions.
+- **The checked population changed.** Missing normalized spans fell
+  from 3/30 to 0/23 checked A2 proposals. Seven earlier proposals were
+  no longer observable. The receipt cannot distinguish an absent or
+  ambiguous witness from other early failures. The span result cannot
+  demonstrate an improvement in semantic support.
+
+See the [question and site comparison](TRACK_A_V5_CLOSEOUT.md#matched-question-and-site-outcomes)
+for both layouts, all stage denominators, paired uncertainty, privacy,
+bytes, timings and call accounting.
+
+### Other interventions and limits
 
 - [Question-only reordering](TRACK_A_EVIDENCE_SELECTION.md) was rejected
-  after 54/300 invented pairs lost semantic availability.
+  after 54/300 invented pairs lost semantic availability. The
+  `OPTION_B_REJECTED` decision stands.
 - [Citation first](TRACK_A_CITATION_CLOSEOUT.md) was inconclusive.
   Synthetic support rose from 18 to 21 of 40 while missing stayed 1 to 1.
-  All three synthetic authorizations and seven Architecture B authorizations
-  are consumed. Previous infrastructure stops remain separate.
+  All three citation-first authorizations are consumed. The two infrastructure
+  stops remain separate from the completed comparison.
 - The [relation](TRACK_A_VERIFIER_RESULTS.md) and [clause](TRACK_A_CLAUSE_RESULTS.md)
-  prototypes remain on hold. On C/D, clause rules reduced false accepts
+  prototypes stayed test-only. On C/D, clause rules reduced false accepts
   from 117 to 5 of 200 but increased false rejects from 18 to 29 of 80.
   Five conflicts escaped. A–D are development evidence only.
 
@@ -168,11 +221,10 @@ literal. Local occurrence checking remains necessary.
 
 ## V5 release
 
-The [frozen amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) preserves
-the earlier blocked state. The native gate passed. The [external authorization](TRACK_A_V5_AUTHORIZATION.md)
-covers one manual pilot with the exact release below. Keep the embedded
-`PENDING` label and all frozen criteria unchanged. Verify the
-[download](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb) against the notebook SHA-256 before import.
+The [preregistration](TRACK_A_PREREGISTRATION.md), [frozen amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+and notebook retain their historical pending labels. The [external authorization](TRACK_A_V5_AUTHORIZATION.md)
+was used once and is now consumed. The [pinned notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb)
+is preserved for offline audit. Its seven approval switches remain false.
 
 | V5 identity | Git commit or SHA-256 |
 |---|---|
@@ -237,7 +289,7 @@ ambiguous literals, invalid P6, H4 and privacy failures. No refusal gained
 an empty packet. Interrupting call 13 left ten recorded and five reserved
 with a nonfinal PENDING receipt. These fixtures supply no measured model result.
 
-### Validation at handoff
+### Historical offline validation before the pilot
 
 The frozen runner passed 75 focused tests and the full suite of 925
 tests plus 15 subtests, with three dependency warnings. The focused
@@ -252,8 +304,19 @@ checks passed. All 23 historical notebooks were byte-identical.
 The original and assembled readers independently verified the four
 final Architecture B receipts privately. V4 reconstructed with its
 original planner bytes. The only upstream dependency obtained was the
-pinned public llama.cpp source. No experimental assets, benchmark data,
-model inference, GPU execution, Kaggle allocation or authorization.
+pinned public llama.cpp source. That engineering check used no experimental assets, benchmark data,
+model inference or GPU allocation. The subsequent authorized pilot is
+reported separately above.
+
+### Final closeout checks
+
+The full offline suite passed 925 tests and 15 subtests with three
+dependency warnings. Mypy passed 162 source files. Ruff reproduced only
+the seven historical V1 notebook findings. Both notebook reconstructions,
+both final production readers and the independent paired recount passed.
+The earlier v1, v2.1 and v3 final receipts were also checked against the
+historical reader. The closeout changed documentation only. All 24
+notebooks, approval defaults, protocol bytes and runtime pins were preserved.
 
 ## Reproduction
 
@@ -294,45 +357,49 @@ L="$HOME/fedrag-dependencies/llama.cpp-b13435"
 bash run run --offline --frozen --no-sync python tests/grammar_path/verify_grounding.py "$L" "$M"
 ```
 
-## Conditional notebook instructions
+### Recounting private receipts
 
-These steps apply only while the [authorization](TRACK_A_V5_AUTHORIZATION.md)
-is unused. Use one fresh private Kaggle T4
-with Internet and no attached inputs. Never Run All. The maximum is
-3,600 seconds including manual pauses, setup, verification and shutdown.
-No retry, resume, replacement calls, extra allocation or extension.
+The [verification record](TRACK_A_V5_CLOSEOUT.md#receipt-verification)
+lists both external ZIP digests. The archives are private. Reproduction
+of the measured totals requires those original inputs. Reconstruct each
+notebook patch in a separate temporary checkout as above. From the
+respective root use the frozen runner with `scripts` on the Python import
+path. Compute `track_a.specification(arch_b=True)` and verify its seal
+against the release before reading any state.
 
-| Cell | Action in a private copy only after approval |
-|---|---|
-| 1 | Read the scope and stop conditions. |
-| 2 | Set `APPROVE_ADDITIONAL_BUDGET` and `APPROVE_DIAGNOSTICS` true. Enter `ALLOCATION_SECONDS_BEFORE_CELL_2` rounded up since allocation. Compare the printed runtime, plan and patch with the approval. |
-| 3 | Check T4 identity, driver, 7 GiB free VRAM, 5 GiB effective host and cgroup headroom, and 30 GiB temporary disk. |
-| 4 | Set `ALLOW_SETUP` true. Reconstruct the pinned base and patch, check the embedded plan, install locked dependencies, compare the live planner and wait for restricted child readiness. |
-| 5 | Set `APPROVE_DEVELOPMENT`, `APPROVE_PUBLIC_DATA` and `APPROVE_PINNED_MODELS` true. The acquisition process must report readiness and recheck resources before pinned downloads. |
-| 6 | Prepare and probe the pinned CUDA backend and bind the binary and library metadata. No generation. |
-| 7 | Set `RUN_DEVELOPMENT` true. Require server health and 37 layers offloaded, then six successful preflight generations before up to 200 study generations. Run A1 and A2 at seed 42 once. |
-| 8 | Verify and download `FedRAG_Track_A_Arch_B_v5_results.zip` privately, record its SHA-256 and final flag, and shut down immediately. A partial archive is never a pass. |
+For V4 use `track_a.receipt.read(path, digest)` and
+`track_a.check_identity(state, spec)`. For V5 use
+`track_a.receipt.read(path, digest, expected=spec)` and the same identity
+check, then `v5.verify(path, spec)`. Require final manifests, compare
+assignments and the development manifest, and join the two sanitized
+tables by layout, seed, question and site. Sum each policy separately.
+Never pool or resume checkpoints. No live notebook is required.
 
-The [V3 probe](TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3) uses trusted
-system paths, GPU UUID continuity, T4 capability 7.5 and NVML fallback
-for discovery failures. A known denial cannot be overridden. The child
-checks effective memory, CPU capacity and free disk including acquisition
-size. The worker reserves 90 seconds for cleanup and verification.
-On any failure stop all model phases. Use cell 8 only if a checkpoint
-exists and time remains. Shut down before the cap even if verification
-cannot finish. Keep every receipt private. Driver compatibility, actual
-memory headroom, download time and live completion remain unmeasured.
+## Engineering achievements and scientific limits
+
+The verified system implements all five client paths, local ownership
+checks, bounded generation, private release, strict voting and separate
+post-decision scoring. The [GPU safeguards](TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3)
+recheck device identity and resources in a restricted worker. The run
+reached 37-layer offload and completed six checks and 200 study calls
+without uncertain reservations. Atomic checkpoints and independently
+recountable final receipts preserve accounting even when a route fails.
+
+The shared host and generator limit isolation. Zero recorded disclosure
+violations do not prove formal privacy. Literal occurrence and lexical
+H4 can miss relations or block reference-matching proposals. Two clients
+can agree on an incorrect answer from one replicated page. Twenty reused
+development questions and one seed cannot establish performance on fresh
+questions, unseen distributions or independent hardware. Sanitized
+records preclude reconstructing model text or adjudicating entailment.
 
 ## Remaining evaluation
 
-A passing development result would permit manual review only. Formal
-evaluation still requires a locked candidate, 100 fresh questions, 1,000
-pages, both layouts and seeds 42, 137 and 2026, with question-clustered
-uncertainty. The original strict A2 requirements include mean EM ≥45%,
-each seed ≥40%, each seed completion ≥95%, and all integrity and privacy
-gates. No threshold change or further architecture optimization follows
-the final decision. Failure leaves an implemented baseline with disclosed
-limitations and no scientific acceptance.
-
-**After the measured outcome**, close architecture optimization and report
-the verified result and limitations here, regardless of the decision.
+Development acceptance failed. No candidate was locked or scientifically
+frozen. Formal evaluation remains outstanding and unauthorized. The
+original design specifies 100 fresh questions, 1,000 pages, both layouts,
+seeds 42, 137 and 2026, question-clustered uncertainty and strict A2
+mean EM ≥45%, each seed ≥40% and each seed completion ≥95%, with all
+integrity and privacy gates. No formal result can be inferred from the
+development runs. This cycle is closed with no further optimization,
+allocation, retry, resume or Track B work.

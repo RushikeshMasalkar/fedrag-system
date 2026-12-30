@@ -1,21 +1,36 @@
 # Track A · evidence and results
 
-**Three earlier development receipts verified · [offline audit](#final-offline-architecture-audit) · freeze blocked.** [Protocol](TRACK_A_PREREGISTRATION.md) · [Decision record](TRACK_A_FREEZE.md) · [Original notebook](../../notebooks/FedRAG_Track_A_Kaggle.ipynb) · [Corrected notebook](../../notebooks/FedRAG_Track_A_Corrected_Kaggle.ipynb)
+## Final V5 closeout
+
+**30 December 2026 · DEVELOPMENT_FAIL · AUTHORIZATION_CONSUMED.**
+Architecture optimization is permanently closed for this cycle.
+[Full paired analysis](TRACK_A_V5_CLOSEOUT.md) · [Final baseline](FEDRAG_BASELINE_FINAL.md) ·
+[Freeze record](TRACK_A_FREEZE.md) · [Authorization](TRACK_A_V5_AUTHORIZATION.md)
+
+| Strict A2 | EM | Complete | Coverage | Selective EM | F1 | Owner Recall@5 |
+|---|---:|---:|---:|---:|---:|---:|
+| V4 comparator | 8/20 | 16/20 | 11/20 | 8/11 | 0.4667 | 40/40 |
+| V5 final | 3/20 | 13/20 | 8/20 | 3/8 | 0.2167 | 40/40 |
+
+The exact production readers verified both private archives. V5 recorded
+six preflight and 200 study calls with zero uncertainty. Q9, Q10, Q15
+and Q17 lost completion after seven schema-stage rejections. Q4 changed
+from correct to incorrect agreement. Q11 regained completion without EM.
+Q2, Q14 and Q19 stayed correct. A1 completion fell from 17/20 to 14/20
+with no answers in either run. The diagnostic target was met, but both
+primary gates failed. V4 remains the historical comparator only.
+
+## Earlier development decisions
 
 **28 December 2026 · [V4 P2 pilot DEVELOPMENT_FAIL](#v4-p2-pilot-closeout).**
 Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot-closeout)
 remains at 7/20 and 15/20. All seven pre-V5 Architecture B authorizations
 are consumed and the baseline remains unfrozen.
 
-## Final engineering review
-
-**V5 measured result pending.** The [offline audit](FEDRAG_BASELINE_FINAL.md#engineering-audit)
-reproduced and corrected signed leading-decimal loss in the test adapter.
-Scripted pass, fail and interruption checks add no model measurement.
-The pinned native gate passed 30/30 handoffs and 2,730/2,730 masks.
-The [isolated V5 release](FEDRAG_BASELINE_FINAL.md#v5-release) reproduced
-the same scripted outcomes. The [30 December V5 authorization](TRACK_A_V5_AUTHORIZATION.md)
-is unused. No V5 development calls or measured outcomes are recorded.
+The [pre-pilot engineering audit](FEDRAG_BASELINE_FINAL.md#engineering-audit)
+covered signed decimals, simulated decisions and interruption. The
+native gate passed 30/30 handoffs and 2,730/2,730 mask checks. Those
+engineering results are separate from the final measured result above.
 
 ## Citation-first V3 complete
 
@@ -45,7 +60,7 @@ denial held. **HOLD**. No production change or benchmark inference.
 
 The [V4 failure matrix and recovery bounds](TRACK_A_GENERATION_GROUNDING.md)
 show why fixing Q11 alone cannot clear completion. A passage and literal
-claim passed scripted engineering checks. No new model outcome was measured.
+claim passed scripted engineering checks. That study measured no model outcome.
 
 ## Citation-first V2 GPU discovery
 

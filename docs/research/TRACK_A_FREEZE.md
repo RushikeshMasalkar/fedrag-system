@@ -1,5 +1,15 @@
 # Track A · candidate and freeze record
 
+**30 December 2026 · SCIENTIFIC BASELINE FREEZE NOT APPROVED.**
+The [final V5 pilot](TRACK_A_V5_CLOSEOUT.md) consumed the eighth
+Architecture B authorization. V5 scored 3/20 EM and 13/20 complete
+on strict A2. Neither reached the frozen gates of 9/20 and 19/20.
+Development acceptance failed. V4 remains the historical experimental
+comparator. No candidate lock or scientific freeze was granted.
+Architecture optimization is permanently closed for this cycle.
+Formal evaluation is outstanding and unauthorized. Earlier decisions
+and conditional procedures below are historical only.
+
 **28 December 2026 · Freeze blocked.** The [verified v4 P2 failure](TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
 consumed the seventh authorization. Strict A2 reached 8/20 EM and 16/20
 completion. Both fall below the unchanged thresholds.
@@ -11,10 +21,6 @@ was also consumed. The [V3 synthetic comparison](TRACK_A_CITATION_CLOSEOUT.md)
 is complete and inconclusive. Its allocation is consumed. That scope permits no retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
 baseline freeze or Track B work.
-
-**30 December 2026 · [V5 development authorized once](TRACK_A_V5_AUTHORIZATION.md).**
-The authorization is unused. No V5 result, candidate lock or freeze
-exists. A development pass would permit manual review only.
 
 **29 December 2026 · [Clause verification held](TRACK_A_CLAUSE_RESULTS.md).**
 The frozen test-only candidate failed C and D. Its source pin records the

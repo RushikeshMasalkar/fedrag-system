@@ -1328,3 +1328,23 @@ unused. The GitHub download matched the notebook digest. Offline
 reconstruction verified the runtime, plan and seven disabled switches. V4 remains the comparator.
 Close architecture optimization after the measured outcome. No freeze
 or formal evaluation is authorized.
+
+### 2026-12-30 · Final V5 result and optimization closure
+
+Reconstructed the authorized V5 reader and the historical V4 reader
+from separate pinned notebooks. Both verified the original private
+receipts. The [independent paired recount](TRACK_A_V5_CLOSEOUT.md)
+confirmed V5 `DEVELOPMENT_FAIL`, six preflight and 200 study generations,
+zero uncertainty and the consumed eighth Architecture B authorization.
+No live work accompanied this analysis.
+
+V5 lost five strict A2 hits, gained none, lost four complete questions
+and regained one. Seven schema-stage rejections removed previously
+correct votes. Their precise causes are unobservable. The surviving
+checked citations all had normalized spans, yet two additional questions
+ended in incorrect agreement. No evidence changed the frozen criteria.
+
+Implementation is complete. Optimization is permanently closed for
+this cycle. [V4 remains the historical comparator](FEDRAG_BASELINE_FINAL.md#historical-development-evidence).
+Development acceptance failed, scientific freeze was not approved and
+formal evaluation is outstanding. No allocation remains.

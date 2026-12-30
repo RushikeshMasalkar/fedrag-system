@@ -1,10 +1,15 @@
 # Architecture B V5 · final development authorization
 
-**30 December 2026 · AUTHORIZED · UNUSED · awaiting manual execution**
+**30 December 2026 · AUTHORIZATION_CONSUMED · DEVELOPMENT_FAIL**
+
+The [original authorization](https://github.com/RushikeshMasalkar/fedrag-system/blob/b03b7f4741039268bd1076c2ecdc8ccda83db203/docs/research/TRACK_A_V5_AUTHORIZATION.md)
+was used once. The [verified closeout](TRACK_A_V5_CLOSEOUT.md) records
+one final session, six preflight generations, 200 study generations and
+zero uncertain calls. No allocation or calls remain. No retry or resume.
 
 The project owner explicitly authorized one final development pilot of
 `track-a.arch-b.v5` with `source-bound-literal.v1`. This authorization
-is separate from the seven consumed Architecture B authorizations and
+was separate from the seven previously consumed Architecture B authorizations and
 all synthetic allocations. No previous allocation or calls carry forward.
 
 ## Authorized release
@@ -18,18 +23,13 @@ all synthetic allocations. No previous allocation or calls carry forward.
 | Runtime source SHA-256 | `ae3de730ca9678d958aaa65e845fd3cde79438fdbbb8771a0219e0589f752828` |
 | Frozen amendment SHA-256 | `99353c66a21806e77a1e14e4f44c62c334dc82b312850cdd8ad09e1abfee451f` |
 
-[Download the pinned notebook](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb)
-and verify the file digest before import. Follow the
-[cell instructions](FEDRAG_BASELINE_FINAL.md#conditional-notebook-instructions)
-once in a private copy. Keep all seven approval switches false in Git.
+The [pinned notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb)
+and [frozen amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) retain
+their original labels and bytes. The [release record](FEDRAG_BASELINE_FINAL.md#v5-release)
+and this external decision preserve the history. The embedded `PENDING`
+label confers no authority. All seven repository switches remain false.
 
-This external decision supersedes only the historical approval status
-in the [preregistration](TRACK_A_PREREGISTRATION.md), [frozen amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
-and [release artifacts](FEDRAG_BASELINE_FINAL.md#v5-release). The native
-blocker was resolved before approval. Preserve the original labels and
-bytes. Cell 2 requires the embedded plan to say `PENDING`.
-
-## Scope and stopping rule
+## Scope and stopping rule at authorization
 
 - One fresh private Kaggle T4 allocation. Starting it consumes this
   authorization, even if setup fails before generation. The 3,600-second
@@ -47,17 +47,11 @@ bytes. Cell 2 requires the embedded plan to say `PENDING`.
 
 ## Closeout
 
-Keep `FedRAG_Track_A_Arch_B_v5_results.zip` private. Record its digest
-and final flag if available. Record consumption even if no receipt
-survives. A partial or unverifiable result cannot pass.
-
-Independently verify the receipt and follow the frozen paired reporting
-plan against [V4](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) without rerunning
-the control. Strict A2 requires unconditional EM ≥9/20 and technical
-completion ≥19/20 alongside every frozen gate. The nonowner proposal
-target ≤6/60 remains diagnostic.
-
-Close architecture optimization after the measured outcome. Report the
-observed result and limitations in the baseline record. A pass permits
-manual review only. A failure leaves an implemented baseline without
-scientific acceptance. No further optimization cycle is authorized.
+The final private `FedRAG_Track_A_Arch_B_v5_results.zip` was 41,011 bytes.
+Its SHA-256 was `f09ac82231987f969723735787d3c5b79a4b95e8781043ccff161f739e215367`.
+The production reader verified the final flag, diagnostics ON and exact
+authorized identity. Strict A2 reached 3/20 unconditional EM and 13/20
+technical completion, below 9/20 and 19/20. The nonowner diagnostic was
+0/60. The observed result closes architecture optimization permanently for
+this cycle. V4 remains the historical comparator. No freeze or formal
+evaluation is approved.

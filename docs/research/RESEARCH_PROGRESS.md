@@ -1,8 +1,11 @@
 # FedRAG research progress
 
-The immediate question is whether local evidence checks can preserve supported
-claims while enabling safe abstention. The [I6 candidate](BASELINE_CONFIGURATION.md)
-remains frozen after held-out evaluation.
+**Track A closed on 30 December 2026.** Implementation is complete.
+[Final V5 results](TRACK_A_V5_CLOSEOUT.md) failed development acceptance.
+Architecture optimization is closed for this cycle. V4 is the historical
+experimental comparator. Track A has no approved scientific freeze and
+formal evaluation is outstanding. The earlier [I6 candidate](BASELINE_CONFIGURATION.md)
+belongs to a separate study.
 
 | Stage and question | Change and workload | Observation, status and limit |
 |---|---|---|
@@ -342,12 +345,14 @@ relation. Only changed generations could recover the missing owner pairs.
 [Final engineering review](FEDRAG_BASELINE_FINAL.md) verified the
 historical runtime, prototype fault containment and simulated decision
 boundaries. The pinned native harness confirmed the sampler constraints and
-prompt-token equality for all five prefix lengths. V5 is packaged for
-review. Its adherence and effect on development performance are unknown.
+prompt-token equality for all five prefix lengths. V5 was packaged for
+review before the final authorized measurement below.
 
 ### 2026-12-30 · Final Architecture B V5 authorization
 
-The [one-time V5 authorization](TRACK_A_V5_AUTHORIZATION.md) awaits
-manual execution. Compare the final candidate with V4 at 8/20 EM and
-16/20 completion. Keep the 9/20 and 19/20 gates and all safety checks.
-Close architecture optimization after the measured outcome.
+The [one-time V5 authorization](TRACK_A_V5_AUTHORIZATION.md) was
+consumed. The final schedule recorded 200 study calls and six checks.
+Strict A2 EM fell from 8 to 3 of 20 and completion from 16 to 13 of 20
+against V4, despite unchanged owner page Recall@5. The [final record](FEDRAG_BASELINE_FINAL.md)
+preserves the comparison and limitations. No further optimization or
+execution is authorized.

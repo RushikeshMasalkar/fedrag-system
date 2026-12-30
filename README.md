@@ -1,8 +1,8 @@
 # Cross-silo FedRAG
 
-[Clean baseline handoff and architecture diagram](docs/research/FEDRAG_BASELINE_FINAL.md)
-· [One final V5 development pilot](docs/research/TRACK_A_V5_AUTHORIZATION.md)
-is authorized and unused. Manual execution and measurement are pending.
+**Track A implementation complete · architecture optimization closed.**
+[Final architecture and results](docs/research/FEDRAG_BASELINE_FINAL.md) ·
+[Paired V4–V5 analysis](docs/research/TRACK_A_V5_CLOSEOUT.md)
 
 [Track A](docs/research/TRACK_A_PREREGISTRATION.md) studies single-hop Natural Questions
 on a bounded corpus. Five logical clients on one host combine dense FAISS
@@ -10,37 +10,28 @@ and BM25 retrieval by reciprocal rank fusion. They share a local Qwen3-8B
 generator. Each client checks evidence and disclosure before sending a
 vote or abstention to the coordinator. Raw passages stay local.
 
-**Latest development result** · The [Architecture B v4 P2 pilot](docs/research/TRACK_A_RESULTS.md#v4-p2-pilot-closeout)
-returned `DEVELOPMENT_FAIL`. Strict A2 reached 8/20 EM and 16/20
-technical completion against minima of 9/20 and 19/20. Coverage was
-11/20 and selective EM was 8/11. The v3 control remains at 7/20 EM
-and 15/20 completion. All seven earlier Architecture B authorizations are consumed.
+**Final development result** · Architecture B V5 returned
+`DEVELOPMENT_FAIL`. Its [single authorization](docs/research/TRACK_A_V5_AUTHORIZATION.md)
+is consumed. No execution authority remains.
 
-The same [four questions](docs/research/TRACK_A_RESULTS.md#recurring-a2-incompleteness)
-remained incomplete across all four measured runs. The
-[privacy review](docs/research/TRACK_A_DIAGNOSTIC_REVIEW.md) recommends
-no new diagnostic export. The [synthetic selection study](docs/research/TRACK_A_EVIDENCE_SELECTION.md)
-rejected question-only reordering. Paired semantic support was lost in
-54 of 300 invented pairs despite increasing joint availability.
-The [model-free grammar check](docs/research/TRACK_A_SERVER_GRAMMAR.md)
-passed. The [v1 setup failure](docs/research/TRACK_A_RESULTS.md#citation-first-setup-stop)
-consumed its allocation with zero generations. The [V2 setup stop](docs/research/TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
-also consumed its allocation before generation.
+| Strict A2 | EM | Complete | Answered | Selective EM | Owner Recall@5 |
+|---|---:|---:|---:|---:|---:|
+| V4 historical comparator | 8/20 | 16/20 | 11/20 | 8/11 | 40/40 |
+| V5 final candidate | 3/20 | 13/20 | 8/20 | 3/8 | 40/40 |
 
-The [Infrastructure V3 comparison](docs/research/TRACK_A_CITATION_CLOSEOUT.md)
-consumed its allocation with 40 completed synthetic pairs. The outcome
-was **INCONCLUSIVE**. Supported proposals increased from 18 to 21,
-but missing values stayed at one per arm. No synthetic allocation remains.
-The [offline verifier comparison](docs/research/TRACK_A_VERIFIER_RESULTS.md)
-found that the relation prototype rejected 15 of 40 valid proposals
-on varied wording. It failed its preregistered limit. Keep H4 unchanged.
-The [clause-level follow-up](docs/research/TRACK_A_CLAUSE_RESULTS.md)
-also remains on hold. It rejected 12/40 valid proposals on C and 17/40
-on D and accepted five conflicts on D.
-The [passage and literal prototype](docs/research/TRACK_A_GENERATION_GROUNDING.md)
-passed offline engineering checks. Model behavior remains unknown.
-The [baseline](docs/research/TRACK_A_FREEZE.md)
-remains unfrozen and formal evaluation is blocked.
+V4 led both decision measures but missed the required 9/20 EM and
+19/20 completion. V5 lost four hits to incomplete delivery and one to
+incorrect agreement. The one newly complete question also missed EM.
+Development acceptance failed. Scientific freeze was not approved and
+formal evaluation remains outstanding. Architecture optimization is
+permanently closed for this cycle.
+
+The [research ledger](docs/research/TRACK_A_RESULTS.md) preserves earlier
+runs and interruptions. The [synthetic citation comparison](docs/research/TRACK_A_CITATION_CLOSEOUT.md)
+was inconclusive. The [selection](docs/research/TRACK_A_EVIDENCE_SELECTION.md),
+[relation](docs/research/TRACK_A_VERIFIER_RESULTS.md) and
+[clause](docs/research/TRACK_A_CLAUSE_RESULTS.md) studies remain separate
+from measured development results.
 
 ## Earlier studies
 
