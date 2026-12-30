@@ -1,10 +1,11 @@
 # FedRAG implementation status
 
-## Track A · 29 December 2026
+## Track A · 30 December 2026
 
-**FINAL_V5_READY_FOR_EXECUTION_REVIEW** · The [engineering handoff](docs/research/FEDRAG_BASELINE_FINAL.md)
-records the pinned native verification and the exact disabled V5 release.
-V5 has no measured result or execution approval. V4 remains the comparator.
+**V5 authorized · unused.** The [single-use authorization](docs/research/TRACK_A_V5_AUTHORIZATION.md)
+covers one private development pilot. Follow the [manual steps](docs/research/FEDRAG_BASELINE_FINAL.md#conditional-notebook-instructions)
+in a private copy. V4 remains the fixed comparator. Close architecture
+optimization after the measured outcome.
 
 Five logical clients use frozen BGE-small with FAISS and BM25 hybrid
 retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.
@@ -13,7 +14,7 @@ retrieval and share a local Qwen3-8B generator for single-hop Natural Questions.
 returned `DEVELOPMENT_FAIL`. Strict A2 reached 8/20 EM and 16/20
 technical completion against minima of 9/20 and 19/20. Coverage was
 11/20 and selective EM was 8/11. The v3 control remains at 7/20 EM
-and 15/20 completion. All seven Architecture B authorizations are consumed.
+and 15/20 completion. All seven earlier Architecture B authorizations are consumed.
 
 The same [four questions](docs/research/TRACK_A_RESULTS.md#recurring-a2-incompleteness)
 remained incomplete across all four measured runs. The
@@ -29,7 +30,7 @@ also consumed its allocation before generation.
 The [Infrastructure V3 comparison](docs/research/TRACK_A_CITATION_CLOSEOUT.md)
 consumed its allocation with 40 completed synthetic pairs. The outcome
 was **INCONCLUSIVE**. Supported proposals increased from 18 to 21,
-but missing values stayed at one per arm. No allocation remains.
+but missing values stayed at one per arm. No synthetic allocation remains.
 The [offline verifier comparison](docs/research/TRACK_A_VERIFIER_RESULTS.md)
 found that the relation prototype rejected 15 of 40 valid proposals
 on varied wording. It failed its preregistered limit. Keep H4 unchanged.

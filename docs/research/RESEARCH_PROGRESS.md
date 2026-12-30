@@ -344,3 +344,10 @@ historical runtime, prototype fault containment and simulated decision
 boundaries. The pinned native harness confirmed the sampler constraints and
 prompt-token equality for all five prefix lengths. V5 is packaged for
 review. Its adherence and effect on development performance are unknown.
+
+### 2026-12-30 · Final Architecture B V5 authorization
+
+The [one-time V5 authorization](TRACK_A_V5_AUTHORIZATION.md) awaits
+manual execution. Compare the final candidate with V4 at 8/20 EM and
+16/20 completion. Keep the 9/20 and 19/20 gates and all safety checks.
+Close architecture optimization after the measured outcome.

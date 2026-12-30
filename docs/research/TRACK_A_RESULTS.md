@@ -4,7 +4,7 @@
 
 **28 December 2026 · [V4 P2 pilot DEVELOPMENT_FAIL](#v4-p2-pilot-closeout).**
 Strict A2 scored 8/20 EM and 16/20 complete. The [fixed v3 control](#v3-p0-pilot-closeout)
-remains at 7/20 and 15/20. All seven Architecture B authorizations
+remains at 7/20 and 15/20. All seven pre-V5 Architecture B authorizations
 are consumed and the baseline remains unfrozen.
 
 ## Final engineering review
@@ -14,8 +14,8 @@ reproduced and corrected signed leading-decimal loss in the test adapter.
 Scripted pass, fail and interruption checks add no model measurement.
 The pinned native gate passed 30/30 handoffs and 2,730/2,730 masks.
 The [isolated V5 release](FEDRAG_BASELINE_FINAL.md#v5-release) reproduced
-the same scripted outcomes. Scoring against V4 awaits separately authorized
-evidence. No additional development calls were made.
+the same scripted outcomes. The [30 December V5 authorization](TRACK_A_V5_AUTHORIZATION.md)
+is unused. No V5 development calls or measured outcomes are recorded.
 
 ## Citation-first V3 complete
 

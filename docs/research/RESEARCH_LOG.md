@@ -1320,3 +1320,11 @@ encoder SHA-256 pins when verifying a receipt. Use runtime `8222533`
 and notebook publication `7f4b649` only. See the
 [release identities and limits](FEDRAG_BASELINE_FINAL.md#v5-release).
 The V4 failure stands. No V5 measurement, approval or freeze.
+
+### 2026-12-30 · Final Architecture B V5 authorization
+
+[One development pilot](TRACK_A_V5_AUTHORIZATION.md) is authorized and
+unused. The GitHub download matched the notebook digest. Offline
+reconstruction verified the runtime, plan and seven disabled switches. V4 remains the comparator.
+Close architecture optimization after the measured outcome. No freeze
+or formal evaluation is authorized.

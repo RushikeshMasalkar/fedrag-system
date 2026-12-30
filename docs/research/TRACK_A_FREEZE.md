@@ -8,14 +8,13 @@ The [v1 synthetic attempt](TRACK_A_RESULTS.md#citation-first-setup-stop)
 returned `INFRASTRUCTURE_BLOCKED` with zero generations. Its authorization
 is consumed. The [V2 allocation](TRACK_A_RESULTS.md#citation-first-v2-gpu-discovery)
 was also consumed. The [V3 synthetic comparison](TRACK_A_CITATION_CLOSEOUT.md)
-is complete and inconclusive. Its allocation is consumed. No retry,
+is complete and inconclusive. Its allocation is consumed. That scope permits no retry,
 resume, replacement, benchmark access, V5 promotion, formal evaluation,
-baseline freeze or Track B work is authorized.
+baseline freeze or Track B work.
 
-**29 December 2026 · [Final candidate packaged](FEDRAG_BASELINE_FINAL.md#v5-release).**
-The V5 source and notebook pins identify a pending experiment. No V5
-authorization, measured result, candidate lock or freeze exists. A future
-development pass would permit manual review only.
+**30 December 2026 · [V5 development authorized once](TRACK_A_V5_AUTHORIZATION.md).**
+The authorization is unused. No V5 result, candidate lock or freeze
+exists. A development pass would permit manual review only.
 
 **29 December 2026 · [Clause verification held](TRACK_A_CLAUSE_RESULTS.md).**
 The frozen test-only candidate failed C and D. Its source pin records the

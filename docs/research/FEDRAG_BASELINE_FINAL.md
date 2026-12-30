@@ -1,13 +1,13 @@
 # FedRAG clean baseline handoff
 
-29 December 2026 · **FINAL_V5_READY_FOR_EXECUTION_REVIEW** · [Final development amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+30 December 2026 · [V5 authorized once · unused](TRACK_A_V5_AUTHORIZATION.md) · [Final development amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
 
 | Question | Evidence |
 |---|---|
 | Is the five-client system implemented? | Yes. Architecture B V4 completed a measured development schedule and has a reproducible runtime. |
 | Did it meet development acceptance? | No. Strict A2 reached 8/20 EM and 16/20 completion. The minima are 9 and 19. |
-| Has the final candidate run? | **V5 measured result pending.** The isolated runtime and disabled notebook passed offline checks. Execution remains unauthorized. |
-| Is there a validated baseline? | No. No Track A freeze, formal evaluation, experimental authorization or Track B. |
+| Has the final candidate run? | **V5 measured result pending.** The isolated runtime and disabled notebook passed offline checks. Manual execution is pending. |
+| Is there a validated baseline? | No. No Track A freeze, formal evaluation or Track B. |
 
 ## Research objective and architecture
 
@@ -168,11 +168,11 @@ literal. Local occurrence checking remains necessary.
 
 ## V5 release
 
-The [frozen amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) records
-the earlier blocked state. This record supersedes its engineering status
-only. Its exact bytes, comparison plan, limits and stopping rule remain
-binding. **PENDING · no experimental authorization.** The
-[download](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb) is for review only.
+The [frozen amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) preserves
+the earlier blocked state. The native gate passed. The [external authorization](TRACK_A_V5_AUTHORIZATION.md)
+covers one manual pilot with the exact release below. Keep the embedded
+`PENDING` label and all frozen criteria unchanged. Verify the
+[download](https://raw.githubusercontent.com/RushikeshMasalkar/fedrag-system/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb) against the notebook SHA-256 before import.
 
 | V5 identity | Git commit or SHA-256 |
 |---|---|
@@ -296,8 +296,8 @@ bash run run --offline --frozen --no-sync python tests/grammar_path/verify_groun
 
 ## Conditional notebook instructions
 
-Only after separate written approval matching the exact release. Verify
-the downloaded SHA-256 before importing. Use one fresh private Kaggle T4
+These steps apply only while the [authorization](TRACK_A_V5_AUTHORIZATION.md)
+is unused. Use one fresh private Kaggle T4
 with Internet and no attached inputs. Never Run All. The maximum is
 3,600 seconds including manual pauses, setup, verification and shutdown.
 No retry, resume, replacement calls, extra allocation or extension.
@@ -334,5 +334,5 @@ gates. No threshold change or further architecture optimization follows
 the final decision. Failure leaves an implemented baseline with disclosed
 limitations and no scientific acceptance.
 
-**One decision remains.** Whether to authorize the single bounded V5
-development pilot under the pending amendment. No authorization is implied.
+**After the measured outcome**, close architecture optimization and report
+the verified result and limitations here, regardless of the decision.

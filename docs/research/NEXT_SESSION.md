@@ -1,18 +1,22 @@
-# Track A · Architecture B attempt disposition
+# Track A · final V5 development pilot
+
+**30 December 2026 · [Authorized once and unused](TRACK_A_V5_AUTHORIZATION.md).**
+Verify the pinned download and follow the [eight manual steps](FEDRAG_BASELINE_FINAL.md#conditional-notebook-instructions)
+in one fresh private T4 allocation. Keep all seven repository switches
+off. Starting the allocation consumes the authorization. Stop on failure
+or interruption. No retry or resume.
+
+Preserve any receipt privately. Verify it against the authorized release,
+report the frozen V4 comparison and close architecture optimization after
+the measured outcome. Keep formal evaluation and freeze blocked.
+
+## Historical decisions
 
 **28 December 2026 · Stop after the [verified v4 P2 failure](TRACK_A_RESULTS.md#v4-p2-pilot-closeout).**
-All seven Architecture B authorizations are consumed. Keep the four
+All seven pre-V5 Architecture B authorizations are consumed. Keep the four
 measured receipts and earlier interrupted attempts private and separate.
 The [historical execution instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/72075a29951dd99555fbf4e9b4c04074f8be6f49/docs/research/NEXT_SESSION.md#authorized-notebook-and-order)
 are closed. Leave historical notebooks and repository switches off.
-
-### Research decision
-
-**29 December 2026 · [V5 ready for execution review](FEDRAG_BASELINE_FINAL.md#v5-release).**
-The native gate passed. The [final amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
-remains pending. The only decision is whether to authorize one fresh,
-private V5 development pilot against the published identities and unchanged
-limits. No execution is authorized now. Keep all seven switches off.
 
 **29 December 2026 · V3 complete and consumed.**
 The [synthetic closeout](TRACK_A_CITATION_CLOSEOUT.md) is inconclusive.
