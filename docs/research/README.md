@@ -58,6 +58,13 @@ and [I6 freeze](BASELINE_FREEZE.md) apply to synthetic evaluation only.
 | 3P | [Row selection and runbook](PHASE3P_PROTOCOL.md) | [Partial result](PHASE3P_RESULTS.md) |
 | Clean Final | [Protocol and import](CLEAN_FINAL.md) | [Investigator-reported shortfall](TRACK_A_RESULTS.md#why-restrict-the-task-to-short-factual-answers), original receipt unavailable at review |
 
+The original 3M runbook and Clean Final protocol describe measurements
+as pending. The table above distinguishes the registered 3M partial result
+from the unverified Clean Final report. The latter indicated that
+confirmation was skipped. Similarly, the model-free and prototype records
+describe the evidence available before the subsequent citation-order
+comparison and V5 pilot.
+
 ## Registry conventions
 
 The [historical registrar](../../scripts/register_experiment.py) supports

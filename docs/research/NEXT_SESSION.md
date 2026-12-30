@@ -25,18 +25,17 @@ unchanged. No held-out data was accessed.
 
 ### Metadata-only NQ follow-up
 
-The Hugging Face API confirmed repository
+The metadata check found the Hugging Face repository
 `google-research-datasets/natural_questions`, revision
-`e8103d566bef4154c2c12b17c6095ec5275840cc`, is public, ungated and enabled.
+`e8103d566bef4154c2c12b17c6095ec5275840cc`, public, ungated and enabled.
 Its `default/train-00000-of-00287.parquet` entry has the size and LFS SHA-256
 from `configs/track_a.json`. The prior 401 came from a diagnostic URL
 missing the `/datasets/` path segment. The corrected pinned dataset URL
-returns HTTP 200 after one redirect and advertises the expected
+returned HTTP 200 after one redirect and advertised the expected
 `Content-Length: 192114191` on HEAD. The HEAD transferred no body.
 `track_a.py` explicitly supplies `repo_type="dataset"` to
-`hf_hub_download`, so its URL construction is correct. This fixes the
-diagnostic conclusion, not the original cell-5 failure, whose cause remains
-unknown. BGE/Qwen endpoints passed Kaggle HEAD checks.
+`hf_hub_download`, so its URL construction is correct. The check corrected the
+diagnostic conclusion. The original Cell 5 failure remains unexplained. BGE/Qwen endpoints passed Kaggle HEAD checks.
 
 ## 2026-12-26 · Second attempt
 

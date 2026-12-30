@@ -22,6 +22,26 @@ bash run run --offline --frozen --no-sync python experiments/v5/publish.py
 bash run run --offline --frozen --no-sync pytest -q
 ```
 
+The clean-checkout suite skips [one private recount](../tests/test_track_a_audit.py)
+when the two original development receipts are absent. Historical full-suite
+counts below include that check. The public tests exercise receipt logic
+with fixtures. They cannot independently confirm the recorded model scores.
+
+### Additional repository checks
+
+```bash
+bash run run --offline --frozen --no-sync pytest -q tests/test_track_a*.py tests/test_generation_grounding.py tests/test_grounding_native_inputs.py tests/test_v5_release.py
+bash run run --offline --frozen --no-sync mypy src scripts tests experiments
+bash run run --offline --frozen --no-sync ruff check . --output-format concise
+```
+
+The unfiltered Ruff command exits with seven historical findings in the
+[original citation-first notebook](../notebooks/FedRAG_Track_A_Citation_First_Kaggle.ipynb).
+Preserve its bytes. To check the remainder separately, use the same runner
+with `ruff check . --extend-exclude FedRAG_Track_A_Citation_First_Kaggle.ipynb`.
+
+### Notebook reconstruction
+
 [Reconstruction](../tests/reconstruct_arch_b_v4.py) checks the exact
 V4 notebook and seven disabled switches. It verifies the embedded patch,
 checks and applies it to an isolated archive of
@@ -95,7 +115,7 @@ used. No weights or inference context were initialized.
 | Ordered V5 schema array | `e964bcaada5642b63d0b229a7e3ba6166b38e9c8dd188a4cba07bdbca79b8c7d` |
 | Frozen amendment SHA-256 | `99353c66a21806e77a1e14e4f44c62c334dc82b312850cdd8ad09e1abfee451f` |
 
-The [new gate](../tests/grammar_path/verify_grounding.py) reuses the
+The [native gate](../tests/grammar_path/verify_grounding.py) reuses the
 pinned CPU harness. Its input tests verified serialized requests for
 prefixes 1–5, unchanged V4 controls and messages, both switch directions,
 explicit empty, six property permutations, P0–P6, two whitespace layouts
@@ -127,7 +147,7 @@ is preserved for offline audit. Its seven approval switches remain false.
 
 ## Historical validation
 
-### Historical offline validation before the pilot
+### Before the V5 pilot
 
 The frozen runner passed 75 focused tests and the full suite of 925
 tests plus 15 subtests, with three dependency warnings. The focused
@@ -158,9 +178,18 @@ notebooks, approval defaults, protocol bytes and runtime pins were preserved.
 
 ## Earlier framework
 
-The CPU tests use one OpenMP thread. The runner seeds Python, NumPy and PyTorch. Allocation and participation have independent seeded generators. CUDA kernels and inference servers can be nondeterministic. Citation handles, index identifiers, run paths, timings and hardware metadata vary.
+The CPU tests use one OpenMP thread. The runner seeds Python, NumPy and
+PyTorch. Allocation and participation have independent seeded generators.
+CUDA kernels and inference servers can be nondeterministic. Citation
+handles, index identifiers, run paths, timings and hardware metadata vary.
 
-A run records settings, model register, endpoint identifiers, prompt hashes, uv.lock hash, software and host details, assignments and raw file hashes, metrics, event records and checkpoint histories. Preserve the entire private run directory with the exact source revision. Compare the held digest before comparing systems. Replay a report by passing its settings dictionary as JSON via --set. The run command always chooses a fresh output root. Avoid publishing private metadata or absolute paths.
+An earlier framework run recorded settings, a model register, endpoint
+identifiers, prompt and lockfile hashes, software and host details,
+assignments, raw file hashes, metrics, events and checkpoint histories.
+Keep each private run directory with its source revision. Comparisons
+require a matching held digest. The generic CLI accepted report settings
+as JSON via `--set` and selected a fresh output root. Private metadata
+and absolute paths stay outside Git.
 
 The [curated synthetic comparison](synthetic-comparison.json) records
 metrics and digests. Its single trivial held question cannot estimate

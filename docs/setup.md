@@ -32,7 +32,7 @@ bash run run --offline --frozen --no-sync python scripts/track_a.py plan --arch-
 The second `run` invokes uv. A successful command prints JSON with
 `"version": "track-a.arch-b.v4"`, `"approval_required": true` and
 `"max_evaluation": 0`. Compare the entire fingerprint with the
-[release table](reproducibility.md#offline-checks). If a dependency is
+[release table](reproducibility.md#notebook-reconstruction). If a dependency is
 missing, check the active environment and locked sync before testing.
 Keep [uv.lock](../uv.lock) unchanged.
 

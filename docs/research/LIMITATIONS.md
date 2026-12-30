@@ -193,5 +193,6 @@ The [model-free check](TRACK_A_SERVER_GRAMMAR.md) established distinct
 sampler constraints. The [synthetic harness](TRACK_A_CITATION_BEHAVIOR.md)
 can compare the server's accumulated pieces against its parsed message.
 This cannot recover hidden decisions, rejudge arbitrary values from a
-sanitized receipt, or predict multi-site benchmark effects. Live behavior
-remains unmeasured.
+sanitized receipt, or predict multi-site benchmark effects. The later
+[synthetic comparison](TRACK_A_CITATION_CLOSEOUT.md) measured 40 pairs.
+Its inconclusive outcome leaves the benchmark effect unknown.

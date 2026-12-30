@@ -1,6 +1,10 @@
 data/
 local_data/
 results/
+# Keep the published pilot report visible while ignoring other results.
+!/docs/results/
+/docs/results/*
+!/docs/results/KAGGLE_FIVE_CLIENT_PILOT.md
 logs/
 indexes/
 checkpoints/
