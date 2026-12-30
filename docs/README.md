@@ -1,6 +1,6 @@
 # FedRAG documentation
 
-[Project overview](../README.md) · [Project status](../PROJECT_STATUS.md)
+[Project overview](../README.md) · [Project status](../PROJECT_STATUS.md) · [Notebook archive](../notebooks/README.md)
 
 ## Track A reference
 
@@ -12,6 +12,7 @@
 | What passed and what failed? | [Engineering closeout](research/FEDRAG_BASELINE_FINAL.md) |
 | What changed for individual questions? | [V4 and V5 paired analysis](research/results/track-a-v5-closeout.md) |
 | How can I verify the releases without inference? | [Reproducibility guide](reproducibility.md) |
+| Where does a query become a decision? | [Implementation map](system-architecture.md#implementation-map) · [Regression tests](../tests/test_track_a_arch_b.py) |
 | Where are the earlier results and protocols? | [Research index](research/README.md) |
 
 The reference implementation uses five logical clients on one host.
@@ -29,7 +30,7 @@ The public offline checks require none of the external resources below.
 | Topic | Historical documents |
 |---|---|
 | Design | [Initial decisions](design-history.md) · [Locality and privacy](privacy-and-locality.md) · [Federated training](federated-training.md) |
-| Planning | [Datasets](datasets.md) · [Models](models.md) · [Compute](compute-requirements.md) · [Resource checklist](MANUAL_RESOURCES.md) |
+| Planning | [Datasets](datasets.md) · [Models](models.md) · [Compute](compute-requirements.md) · [Resource checklist](compute-requirements.md#historical-resource-checklist) |
 | Integration | [Workstation audit](workstation-audit.md) · [LM Studio and WSL](lm-studio-wsl-integration.md) · [Validation checkpoint](validation-history.md) |
 | Experiments | [CLI profiles](experiments.md) · [Synthetic metrics](METRICS.md) · [Curated comparison](synthetic_comparison.json) |
 | First pilots | [Kaggle setup](KAGGLE_SETUP.md) · [Five-client report](research/results/kaggle-five-client-pilot.md) · [Multi-scenario study](MULTI_SCENARIO_EVALUATION.md) |
@@ -39,19 +40,18 @@ The [pre-consolidation CLI and API examples](https://github.com/RushikeshMasalka
 and [host and pilot snapshots](https://github.com/RushikeshMasalkar/fedrag-system/blob/7633a5380da49c9347361de6f223335673d43981/PROJECT_STATUS.md#historical-implementation-audit)
 remain available at the original engineering checkpoint.
 
-## Maintaining the record
+## Historical filenames
 
-Keep runtime paths stable. The [V4 specification](../scripts/track_a.py)
-includes source, scripts, prompts, configuration and dependency metadata.
-The [V5 assembler](../experiments/v5/build.py) reads a historical Git tree,
-patches and the exact bytes of the [development amendment](research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md).
-The [notebook checker](../experiments/v5/publish.py) verifies that assembly
-independently. All 24 notebook files are historical artifacts. Preserve
-their filenames, bytes and disabled approvals.
+Some filenames are part of published interfaces. The [Track A planner](../scripts/track_a.py)
+hashes paths and bytes. The [V5 assembler](../experiments/v5/build.py) uses the
+[frozen amendment](research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) whose four
+relative links must continue to resolve. The [ordering protocol](research/TRACK_A_EVIDENCE_SELECTION_PROTOCOL.md)
+has its own [digest check](../tests/test_track_a_selection.py).
 
-Uppercase research identifiers remain stable for notebook links, tests,
-registry tools and citations in frozen protocols. The similarly named
-[synthetic configuration](research/baseline/baseline-configuration.md) and
-[phase metrics](research/METRIC_DEFINITIONS.md) describe different studies
-from the Track A guides. Keep receipts, model files, private paths, raw
-text and generated reports outside Git.
+The [report exporter](../src/fedrag/comparison.py) reads the synthetic metrics,
+ablation design, phase metrics and 3I and 3J protocols by filename. The
+[registrar](../scripts/register_experiment.py) addresses the registry directly.
+Original notebooks link to the Kaggle setup, multi-scenario study, ablation
+design and 3K and 3L runbooks. Use the titles in these indexes when citing
+them. The [release checks](reproducibility.md) describe which evidence a
+public checkout can verify.

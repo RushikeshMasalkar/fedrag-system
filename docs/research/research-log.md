@@ -4,6 +4,8 @@ This chronology preserves what was known at each checkpoint. Earlier proposals,
 approval windows and next steps are historical. The [final decision](FEDRAG_BASELINE_FINAL.md)
 closes this cycle. See the [study comparison](research-progress.md) for a shorter overview.
 
+[Synthetic studies](#2026-12-18) · [Held-out registration](#2026-12-21--phase-3j-registration) · [Multi-hop studies](#2026-12-21--phase-3k-offline-validation) · [Clean Final](#23-december-2026--clean-final-workflow) · [V4 validation](#v4-citation-choice-validation) · [V5 closure](#2026-12-30--final-v5-result-and-optimization-closure)
+
 ## 2026-12-18
 
 ### Initial architecture and local constraints

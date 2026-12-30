@@ -130,3 +130,12 @@ process, network and filesystem boundaries, including keeping client
 directories inaccessible to the coordinator. Track A used neither training
 nor synthesis. [Historical variants](research/archive/architecture-history.md) have separate
 contracts and evidence requirements.
+
+## Implementation map
+
+| Follow a question | Source |
+|---|---|
+| Allocate pages and build each local index | [Assignment](../src/fedrag/track_a/data.py) · [Study harness](../src/fedrag/track_a/study.py) · [Store](../src/fedrag/retrieval.py) |
+| Fit passages and decode a response | [Client](../src/fedrag/track_a/local.py) · [V4 contract](../src/fedrag/track_a/arch_b.py) · [V5 adapter](../experiments/v5/literal.py) |
+| Check disclosure and word support | [EgressGuard](../src/fedrag/privacy.py) · [Fitting and H4](../src/fedrag/grounding.py) |
+| Inspect the decision and its record | [Coordinator](../src/fedrag/coordination.py) · [Metrics](../src/fedrag/track_a/metrics.py) · [Receipt verification](../src/fedrag/track_a/receipt.py) |

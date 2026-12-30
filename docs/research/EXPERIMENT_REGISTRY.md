@@ -13,7 +13,7 @@
 
 Archive durations and configuration values above come from their manifests. Phase 3G includes 31 failed client routes; its metrics are incomplete and must not be interpreted as a complete-case success rate. Phase 3F through 3I findings remain limited to synthetic development observations.
 
-Register future experiments with `python3 scripts/register_experiment.py --archive <sanitized.zip> --research-dir docs/research`.
+See [registry conventions](README.md#registry-conventions) for the historical registration procedure and archive checks.
 
 For 3H the completed and failed counts use arm-question observations.
 [The detailed record](results/phase-3h-results.md) includes date, fixed revisions,

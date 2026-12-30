@@ -22,9 +22,9 @@ Audited on 2026-12-15. The existing application, pyproject.toml and uv.lock were
 
 ## Ubuntu and VS Code
 
-Open the project root in Ubuntu WSL with `code .`. For a fresh checkout, use the locked environment commands below.
-
-The project .venv is a WSL symbolic link to `~/.venvs/fedrag311`. No second environment was created for the project. The link is local and ignored. To reproduce it after a fresh checkout, run the locked sync below, then run `ln -s ~/.venvs/fedrag311 .venv` only when the link and directory are absent.
+The audit used `code .` from Ubuntu WSL. A local ignored `.venv`
+symlink pointed to `~/.venvs/fedrag311`. The [original workstation instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/864a8f1a5b89f3805c07c4b1efeccffaabb60642/docs/ENVIRONMENT_SETUP.md#ubuntu-and-vs-code)
+record the link creation and interpreter selection procedure.
 
 The remote logs showed Pylance indexing the project and Ruff 0.17.7 running inside Ubuntu in Restricted Mode. The Python extension was installed, but its activation, Pylance interpreter selection and an interactive integrated terminal could not be confirmed. The workspace settings request the linked Python and Ruff executables, Bash and the project directory. [VS Code applies the default Python path on first selection](https://code.visualstudio.com/docs/python/settings-reference).
 
@@ -36,14 +36,9 @@ Ubuntu already had git, curl, build-essential, libgomp1 and ca-certificates. The
 
 ## Locked environment
 
-Run in Ubuntu from the project root. The wrapper selects the existing Linux environment, sets PYTHONPATH to src and disables Flower and Hugging Face telemetry. The first run in `bash run run` is the filename. The second is the uv action. Bare uv commands in other shells may miss the source path or extras.
-
-```bash
-bash run sync --locked --extra cpu --extra models --extra evaluation --group dev
-bash run lock --check
-bash run pip check --python "$HOME/.venvs/fedrag311/bin/python"
-bash run sync --locked --extra cpu --extra models --extra evaluation --group dev --check
-```
+The [setup guide](setup.md) explains the wrapper and environment selection.
+The [audit commands](https://github.com/RushikeshMasalkar/fedrag-system/blob/864a8f1a5b89f3805c07c4b1efeccffaabb60642/docs/ENVIRONMENT_SETUP.md#locked-environment)
+checked the lock, installed packages and sync state for the linked environment.
 
 The final sync check required no changes. The additions were datasets 5.2.0, pandas 3.1.2, pyarrow 26.0.1, dill 0.4.1, multiprocess 0.70.19, python-dateutil 4.0.0, tzdata 2026.6 and xxhash 4.1.0. No existing package was replaced.
 
@@ -86,7 +81,7 @@ SHA-256 values matched before and after setup.
 * uv.lock — `fc5363f0a55a02795e5ca2db38ae10da2cb98d833ae532b76989251b00810605`
 * pyproject.toml — `43d372e4859f0523f8e214b0f7e2c670bacbe477d4836bc553b4c699acdf4ad6`
 
-See the [separate manual resource checklist](MANUAL_RESOURCES.md) before downloading any weights or data.
+See the [separate manual resource checklist](compute-requirements.md#historical-resource-checklist) before downloading any weights or data.
 
 ## Phase 1 verification after restart
 

@@ -1,6 +1,6 @@
 # Research history and evidence
 
-[Documentation](../README.md) · [Study comparison](research-progress.md) · [Research log](research-log.md) · [Decision log](decision-log.md) · [Findings](results/findings.md) · [Experiment registry](EXPERIMENT_REGISTRY.md)
+[Documentation](../README.md) · [Notebooks](../../notebooks/README.md) · [Study comparison](research-progress.md) · [Research log](research-log.md) · [Decision log](decision-log.md) · [Findings](results/findings.md) · [Experiment registry](EXPERIMENT_REGISTRY.md)
 
 ## Final development decision
 
@@ -21,6 +21,19 @@ The pending and blocked states inside the amendment, earlier protocols
 and notebook plans are historical. The [native check](../reproducibility.md#native-gate)
 later passed. The separate V5 authorization was used once. Original
 attempts and partial receipts remain separate from completed measurements.
+
+## Browse by record type
+
+| Location | Contents |
+|---|---|
+| [Baseline](baseline/) | I6 configuration, freeze decisions and consumed V5 authorization |
+| [Protocols](protocols/) | Earlier development designs, including the HotpotQA series |
+| [Results](results/) | Pilot reports, partial outcomes and the final paired comparison |
+| [Diagnostics](diagnostics/) | Selection, verification, citation and literal grounding studies |
+| [Archive](archive/) | Implementation history, superseded runbooks and interrupted attempts |
+
+Some [historical paths](../README.md#historical-filenames) remain at this level.
+The tables below pair these records with the relevant study.
 
 ## Diagnostic studies
 

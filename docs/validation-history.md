@@ -1,6 +1,8 @@
 # FedRAG validation checkpoint
 
-Historical synthetic study. See the [study timeline](research/research-progress.md) for later measurements and [project status](../PROJECT_STATUS.md) for the final decision.
+This archive covers the synthetic framework through Phase 3G.
+The [registered findings](research/results/findings.md) cover subsequent live observations.
+Current checks are in the [reproducibility guide](reproducibility.md).
 
 ## Phase 3G · Offline validation
 
@@ -37,24 +39,12 @@ The synthetic checks establish integration behavior. Benchmark evaluation, physi
 - BAAI/bge-small-en-v1.5 revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, 384 dimensions, CLS pooling and L2 normalization. Safetensors SHA-256 `3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad`.
 - LM Studio model ID `qwen3-8b`, Q4_K_M GGUF, SHA-256 `a7676d257b10f3ce23aedba45e64ba61a5aa295f0009d87c5627f6c026a8f35f`. The structured contract was `direct-answer.v1` with schema SHA-256 `d2ad15b682eb3dc81ba430cfd495cb533799742384e0d6f4c1ab7181fa6c4ad6`.
 
-## Reproduction
+## Historical verification commands
 
-Use the [locked development environment](workstation-audit.md) from the project root. For offline validation run
-
-```bash
-export UV_OFFLINE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-bash run run --no-sync pytest -q
-bash run run --no-sync ruff check .
-bash run run --no-sync mypy src scripts/check_fedrag.py
-```
-
-For separate real-model checks, first provision the [local weights](MANUAL_RESOURCES.md) and [loopback service](lm-studio-wsl-integration.md). Run each command independently. Confirm desktop privacy settings before using the confirmation flag. Allow the generator to unload before a new cold start. Review the [staged memory and timing requirements](experiments.md#staged-synthetic-inference) before the last command.
-
-```bash
-bash run run --no-sync python scripts/check_bge_small.py
-bash run run --no-sync --env-file .env python scripts/check_qwen.py --confirm-privacy
-bash run run --no-sync --env-file .env python scripts/check_fedrag.py --dry-run
-bash run run --no-sync --env-file .env python scripts/check_fedrag.py --confirm-privacy
-```
-
-The scripts create local reports under the ignored results directory. This checkpoint publishes aggregate measurements only.
+The [original commands](https://github.com/RushikeshMasalkar/fedrag-system/blob/864a8f1a5b89f3805c07c4b1efeccffaabb60642/docs/VALIDATION_STATUS.md#reproduction)
+record the offline settings and separate BGE, Qwen and staged checks.
+The latter required [local weights](compute-requirements.md#historical-resource-checklist),
+a [loopback service](lm-studio-wsl-integration.md), confirmed desktop
+privacy settings and a cold start between checks. The
+[staged limits](experiments.md#staged-synthetic-inference) applied to the
+integrated trial. Only aggregates were published. Reports remain private.

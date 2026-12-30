@@ -2,22 +2,14 @@
 
 The final Track A development decision was recorded on 2026-12-30.
 
-| Scope | Decision |
-|---|---|
-| Implementation | COMPLETE |
-| Architecture optimization | CLOSED permanently for this cycle |
-| Historical experimental comparator | Architecture B V4 |
-| Final experimental candidate | Architecture B V5 |
-| Development acceptance | FAILED |
-| Scientific baseline freeze | NOT APPROVED |
-| Formal evaluation | OUTSTANDING |
-| Further experimental authorization | NONE |
+**Implementation is complete. Architecture optimization is permanently closed.**
+The [engineering decision](docs/research/FEDRAG_BASELINE_FINAL.md) records the full disposition.
+Architecture B V4 remains the historical comparator. V5 was the final candidate.
+Both failed development acceptance. No scientific baseline freeze was approved.
+Formal evaluation is outstanding and there is no authority for further experiments.
 
-V4 led strict A2 exact match and technical completion. V5 lost five
-correct answers and gained none. Both missed both thresholds. The
-[engineering closeout](docs/research/FEDRAG_BASELINE_FINAL.md) explains
-the decision and the [paired comparison](docs/research/results/track-a-v5-closeout.md)
-gives the underlying counts.
+The [paired comparison](docs/research/results/track-a-v5-closeout.md) accounts for
+all five lost hits and the change in technical completion.
 
 ## Reading the historical record
 

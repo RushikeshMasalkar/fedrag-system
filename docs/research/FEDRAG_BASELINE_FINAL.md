@@ -65,29 +65,14 @@ are consumed. The historical decisions stand under their original rules.
 ## What changed in V5
 
 V5 required a passage position followed by a unique literal span.
-The same 200 routes retained page rank, displayed reference visibility,
-prefix length and prompt token count. All 200 calls returned normally.
-A complete decision still required a packet from every site.
+It lost four previously correct questions to missing packets and one
+to incorrect agreement. One question regained completion with a wrong
+answer. No new exact matches offset these losses. The apparent improvement
+in literal support among checked claims excluded seven earlier proposals.
 
-- **Four lost completions.** Seven A2 routes that formerly released
-  correct votes stopped at the schema stage on Q9, Q10, Q15 and Q17.
-  Q15 retained one correct vote. No rejection was converted to an empty.
-- **One lost hit with full participation.** Both Q4 voters cited P2 in
-  both runs, yet their V5 answers missed EM. Q2, Q14 and Q19 were the
-  only retained hits. V5 gained no correct question.
-- **One recovered completion.** Q11 changed from two H4 missing-value
-  failures to two agreeing EM misses. The two votes came from replicas
-  of one page. Q6, Q7 and Q8 remained incomplete. The net change was
-  −5 hits and −3 complete questions.
-- **The checked population changed.** Missing normalized spans fell
-  from 3/30 to 0/23 checked A2 proposals. Seven earlier proposals were
-  no longer observable. The receipt cannot distinguish an absent or
-  ambiguous witness from other early failures. The span result cannot
-  demonstrate an improvement in semantic support.
-
-See the [question and site comparison](results/track-a-v5-closeout.md#matched-question-and-site-outcomes)
-for both layouts, all stage denominators, paired uncertainty, privacy,
-bytes, timings and call accounting.
+The [paired analysis](results/track-a-v5-closeout.md#matched-question-and-site-outcomes)
+identifies the questions, unchanged retrieval conditions and route transitions.
+It also records denominators, uncertainty, privacy, timings and call accounting.
 
 ### Other interventions and limits
 

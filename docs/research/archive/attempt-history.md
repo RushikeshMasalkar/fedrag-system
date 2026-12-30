@@ -1,7 +1,6 @@
 # Archive of Architecture B attempts
 
-This path is cited by the [preregistration](../TRACK_A_PREREGISTRATION.md).
-It preserves the setup failures and interruption that preceded the first
+This companion to the [preregistration](../TRACK_A_PREREGISTRATION.md) preserves the setup failures and interruption that preceded the first
 completed Architecture B pilot. All eight Architecture B authorizations
 were consumed. The [closeout](../FEDRAG_BASELINE_FINAL.md) governs current status.
 

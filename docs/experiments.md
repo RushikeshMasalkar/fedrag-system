@@ -1,4 +1,6 @@
-# Experiment protocol
+# Historical framework experiments
+
+These profiles document earlier work. See [offline verification](reproducibility.md) for current checks. No live execution is authorized.
 
 ## Controlled synthetic evaluation
 
@@ -8,7 +10,7 @@ For a complete pilot, verify 16 recorded and completed instances, 80 primary ret
 
 ## Other repository experiments
 
-Use the fedrag shell function in README. Print configurations without running them with fedrag matrix -c configs/research.yaml > matrix.jsonl. Use one line as a JSON --set argument to fedrag run. Select the appropriate dataset and explicit downloads first. Five seeds are listed. The frozen embedding profile cannot train. FeB4RAG retains official resources and skips QA synthesis. Avoid interpreting repeated equivalent configurations as independent trials.
+In these archived examples, `fedrag` abbreviates `bash run run --no-sync python -m fedrag`. See the [original shell function](https://github.com/RushikeshMasalkar/fedrag-system/blob/7633a5380da49c9347361de6f223335673d43981/README.md#run-in-ubuntu-wsl2). Print configurations without running them with fedrag matrix -c configs/research.yaml > matrix.jsonl. Use one line as a JSON --set argument to fedrag run. Select the appropriate dataset and explicit downloads first. Five seeds are listed. The frozen embedding profile cannot train. FeB4RAG retains official resources and skips QA synthesis. Avoid interpreting repeated equivalent configurations as independent trials.
 
 ```bash
 fedrag run --set '{"clients":20,"algorithm":"frozen","retrieval":"bm25"}'
