@@ -119,7 +119,7 @@ strict conflict veto and yields a complete abstention.
 
 The [earlier framework](design-history.md) also implements separate FastAPI
 client and coordinator applications, optional reranking and synthesis,
-and [Flower training](FEDERATED_TRAINING.md). In that design ingestion and
+and [Flower training](federated-training.md). In that design ingestion and
 citation resolution are local administrative operations. A client owns its
 SQLite store, caches, training examples and references. The coordinator
 sees typed packets with opaque references. Synthesis accepts those packets
@@ -128,5 +128,5 @@ example-weighted updates and rebuilds each local index. Offline evaluation
 can inspect labels and local rankings. A deployment would require independent
 process, network and filesystem boundaries, including keeping client
 directories inaccessible to the coordinator. Track A used neither training
-nor synthesis. [Historical variants](research/ARCHITECTURE.md) have separate
+nor synthesis. [Historical variants](research/archive/architecture-history.md) have separate
 contracts and evidence requirements.

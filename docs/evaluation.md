@@ -1,6 +1,6 @@
 # Track A evaluation
 
-[Preregistration](research/TRACK_A_PREREGISTRATION.md) · [Final amendment](research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) · [Paired results](research/TRACK_A_V5_CLOSEOUT.md)
+[Preregistration](research/TRACK_A_PREREGISTRATION.md) · [Final amendment](research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) · [Paired results](research/results/track-a-v5-closeout.md)
 
 The development question was whether five clients could deliver correct
 short answers under strict disclosure and voting rules. The primary
@@ -58,7 +58,7 @@ diagnostic target of at most 6/60 proposals could not replace either gate.
 
 V5 used a single development allocation with a 3,600-second limit including
 setup and shutdown, six preflight calls and 200 study calls. The control
-was the original V4 receipt. The [paired analysis](research/TRACK_A_V5_CLOSEOUT.md#matched-question-and-site-outcomes)
+was the original V4 receipt. The [paired analysis](research/results/track-a-v5-closeout.md#matched-question-and-site-outcomes)
 matched layout, seed, question and site. Questions are the units for
 paired uncertainty. Site replicas are correlated. A change in the number
 of claims reaching H4 also changes the population checked for missing spans.

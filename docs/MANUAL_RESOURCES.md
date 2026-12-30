@@ -2,9 +2,9 @@
 
 These options belong to the earlier framework. The [offline setup](setup.md) requires none of them. This checklist grants no execution or acquisition authority.
 
-The offline tests and mock demo use local fixtures. The real-model synthetic checks require the corresponding weights. Review [model revisions](MODELS.md), [dataset terms and layouts](DATASETS.md) and [compute estimates](COMPUTE_REQUIREMENTS.md) before selecting any item. Obtain approval for large downloads and long runs. Run only the chosen commands in Ubuntu from the project root.
+The offline tests and mock demo use local fixtures. The real-model synthetic checks require the corresponding weights. Review [model revisions](models.md), [dataset terms and layouts](datasets.md) and [compute estimates](compute-requirements.md) before selecting any item. Obtain approval for large downloads and long runs. Run only the chosen commands in Ubuntu from the project root.
 
-- [ ] Verify local Windows Qwen3-8B using the [LM Studio checks](ENVIRONMENT_SETUP.md). Reuse the existing GGUF if suitable.
+- [ ] Verify local Windows Qwen3-8B using the [LM Studio checks](workstation-audit.md). Reuse the existing GGUF if suitable.
 - [ ] For BGE-small, run `bash run run --no-sync python -m fedrag fetch-model --model small`.
 - [ ] For BGE-base, use the same command with `--model base`.
 - [ ] For frozen Qwen3 embeddings, select `--model embedding`.

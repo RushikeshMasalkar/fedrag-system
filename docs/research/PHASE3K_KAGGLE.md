@@ -24,7 +24,7 @@ compatibility with the locked CUDA build and actual throughput are untested.
 | 6 | Run FedProx and download its verified report immediately. |
 | 7 | Download **FedRAG_Phase3K_combined.zip**. Share that file and its printed SHA-256. |
 
-The [registered protocol](PHASE3K_PROTOCOL.md) defines the counts and
+The [registered protocol](protocols/phase-3k-protocol.md) defines the counts and
 limitations. Expect 10 dev questions × 5 sites × 2 arms, up to 40
 optimizer steps (at most 24 suggested by the source preview), 20 builds
 and zero LLM calls. Runtime `06c2c5a22f094ce2895989950864044a8709fe74`.
@@ -71,4 +71,4 @@ dependencies and BGE. Stop on any integrity failure.
 The maintained launcher sets USE_HUB_KERNELS=0 in the kernel and child
 environment before Transformers loads. This prevents attempts to retrieve
 kernels-community/activation v2 during offline training. The historical
-[results](PHASE3K_RESULTS.md) document the original session sequence.
+[results](results/phase-3k-results.md) document the original session sequence.

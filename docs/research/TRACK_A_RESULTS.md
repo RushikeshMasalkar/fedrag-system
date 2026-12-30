@@ -4,10 +4,10 @@
 
 **30 December 2026 · DEVELOPMENT_FAIL · AUTHORIZATION_CONSUMED.**
 Architecture optimization is permanently closed for this cycle.
-[Full paired analysis](TRACK_A_V5_CLOSEOUT.md) · [Final baseline](FEDRAG_BASELINE_FINAL.md) ·
-[Freeze record](TRACK_A_FREEZE.md) · [Authorization](TRACK_A_V5_AUTHORIZATION.md)
+[Full paired analysis](results/track-a-v5-closeout.md) · [Final baseline](FEDRAG_BASELINE_FINAL.md) ·
+[Freeze record](baseline/track-a-freeze-record.md) · [Authorization](baseline/track-a-v5-authorization.md)
 
-The [paired closeout](TRACK_A_V5_CLOSEOUT.md#strict-a2-first) contains
+The [paired closeout](results/track-a-v5-closeout.md#strict-a2-first) contains
 both layouts, study accounting, uncertainty and changes by question.
 The [development comparison](FEDRAG_BASELINE_FINAL.md#historical-development-evidence)
 keeps the earlier candidates separate. The dated entries below describe
@@ -28,7 +28,7 @@ engineering results are separate from the final measured result above.
 ## Citation-first V3 complete
 
 29 December 2026 · **INCONCLUSIVE · AUTHORIZATION_CONSUMED**.
-The [verified paired results and H4 audit](TRACK_A_CITATION_CLOSEOUT.md)
+The [verified paired results and H4 audit](diagnostics/track-a-citation-closeout.md)
 cover 88 checked generations and 40 closed pairs. Supported proposals
 rose 18 → 21 and unsupported proposals fell 6 → 3. Missing stayed 1 → 1
 on mandatory abstention ID 33. Correct releases rose 16 → 18, unsupported
@@ -36,22 +36,22 @@ releases fell 5 → 2 and H4 failures rose 3 → 4. No calls remain.
 
 ### Separate offline verifier screen
 
-The [predeclared screen](TRACK_A_VERIFIER_PROTOCOL.md) used new invented
-evidence only. The [relation prototype](TRACK_A_VERIFIER_RESULTS.md)
+The [predeclared screen](diagnostics/track-a-verifier-protocol.md) used new invented
+evidence only. The [relation prototype](diagnostics/track-a-verifier-results.md)
 blocked all 200 semantic negatives, yet missed 15/40 positives in the
 second panel. **HOLD**. This does not rescore V3 or change V4.
 
 ### Clause-level external evaluation
 
-The [preregistered comparison](TRACK_A_CLAUSE_PROTOCOL.md) passed both
-development screens and failed both [external panels](TRACK_A_CLAUSE_RESULTS.md).
+The [preregistered comparison](diagnostics/track-a-clause-protocol.md) passed both
+development screens and failed both [external panels](diagnostics/track-a-clause-results.md).
 Clause false accepts and rejects were 0/100 and 12/40 on C, 5/100
 and 17/40 on D. All five false accepts were conflicts. Every mandatory
 denial held. **HOLD**. No production change or benchmark inference.
 
 ### Offline generation contract
 
-The [V4 failure matrix and recovery bounds](TRACK_A_GENERATION_GROUNDING.md)
+The [V4 failure matrix and recovery bounds](diagnostics/track-a-generation-grounding.md)
 show why fixing Q11 alone cannot clear completion. A passage and literal
 claim passed scripted engineering checks. That study measured no model outcome.
 
@@ -59,7 +59,7 @@ claim passed scripted engineering checks. That study measured no model outcome.
 
 29 December 2026 · **INFRASTRUCTURE_BLOCKED · ZERO_GENERATION · PARTIAL_RECEIPT · AUTHORIZATION_CONSUMED**
 
-The [V2 allocation](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
+The [V2 allocation](diagnostics/track-a-citation-behavior.md#infrastructure-v2-authorization)
 stopped at worker readiness in Cell 4 after 70.405 seconds through the
 snapshot. The manifest records discovery and `gpu_discovery`. The
 underlying setup category remains `resource`. No weights stage was
@@ -103,7 +103,7 @@ CRCs, checksums, identity and numeric recount. SHA-256 was
 The original worker had yet to enter its weights stage. The failing
 resource predicate is unknown. No efficacy, sampling, admission or
 behavioral failure can be inferred. This is separate from all seven
-Architecture B attempts. The [investigation and prospective repair](TRACK_A_CITATION_BEHAVIOR.md#investigation)
+Architecture B attempts. The [investigation and prospective repair](diagnostics/track-a-citation-behavior.md#investigation)
 grant no new execution authority.
 
 ## Why restrict the task to short factual answers?
@@ -113,13 +113,13 @@ These historical denominators differ from the Track A unconditional metric.
 
 | Evidence | Observation | Interpretation |
 |---|---|---|
-| [3K](PHASE3K_RESULTS.md) | Both retrievers recovered 19/20 gold pages at five and 20/20 at ten. | The small pilot did not distinguish frozen BGE-small from FedProx. It did not measure answer delivery. |
-| [3L](PHASE3L_RESULTS.md) and [3M](PHASE3M_RESULTS.md) | Strict EM was 0/6 scorable decisions in the five-site conditions. Four queries were incomplete. | Title overlaps, conflicts and H4 filtering could remove useful votes even with relevant evidence. |
-| [3N](PHASE3N_RESULTS.md) | Structural acceptance rose from 0/10 to 10/10 under span constraints. Only 3/10 met the literal two-site conditions. | Plan validity alone did not establish local answerability. |
-| [3O](PHASE3O_RESULTS.md) | 22/25 annotated facts shown, 47/50 extraction routes failed, zero nonempty approvals and zero semantic checks. | Evidence access frequently failed to produce usable claims. |
-| [3P](PHASE3P_RESULTS.md) | Five nonempty approvals and nine semantic checks yielded one correct cross-client comparison. | Nine decisions remained incomplete. |
+| [3K](results/phase-3k-results.md) | Both retrievers recovered 19/20 gold pages at five and 20/20 at ten. | The small pilot did not distinguish frozen BGE-small from FedProx. It did not measure answer delivery. |
+| [3L](results/phase-3l-results.md) and [3M](results/phase-3m-results.md) | Strict EM was 0/6 scorable decisions in the five-site conditions. Four queries were incomplete. | Title overlaps, conflicts and H4 filtering could remove useful votes even with relevant evidence. |
+| [3N](results/phase-3n-results.md) | Structural acceptance rose from 0/10 to 10/10 under span constraints. Only 3/10 met the literal two-site conditions. | Plan validity alone did not establish local answerability. |
+| [3O](results/phase-3o-results.md) | 22/25 annotated facts shown, 47/50 extraction routes failed, zero nonempty approvals and zero semantic checks. | Evidence access frequently failed to produce usable claims. |
+| [3P](results/phase-3p-results.md) | Five nonempty approvals and nine semantic checks yielded one correct cross-client comparison. | Nine decisions remained incomplete. |
 
-**Investigator report only.** The [Clean Final](CLEAN_FINAL.md) development
+**Investigator report only.** The [Clean Final](protocols/clean-final-protocol.md) development
 run reportedly showed 22/25 facts across ten questions, approved ten
 nonempty O1 responses and made 25 semantic checks. One correct comparison
 and one conflict abstention were complete. Eight decisions were incomplete
@@ -361,7 +361,7 @@ the corresponding source archives. The two source identities match the
 pinned notebooks. Model files, backend binary and libraries match across
 runs. Candidate specifications differ. Both datasets match in full,
 including question order, corpus and allocation digests in the
-[freeze record](TRACK_A_FREEZE.md). This verifies archived identities,
+[freeze record](baseline/track-a-freeze-record.md). This verifies archived identities,
 without reacquiring pages or inspecting evaluation examples.
 
 We recounted the 400 local records from the two checkpoint files,
@@ -845,7 +845,7 @@ complete by five. These were the only failed checks.
 | One session | 1,450.50 seconds reported out of 3,600 |
 | Accounting | 100 study calls per layout, 200/200 total, 6 preflight checks, zero uncertain calls or checks, zero unused study calls |
 
-An [independent recount](RESEARCH_LOG.md#2026-12-26--architecture-b-final-receipt-verified)
+An [independent recount](research-log.md#2026-12-26--architecture-b-final-receipt-verified)
 matched the receipt. Integrity, separation, accounting, budget, preflight,
 real execution, privacy and leakage checks passed. The receipt reports
 zero privacy violations and zero leaks.
@@ -923,7 +923,7 @@ a cap overrun. The diagnostic has no A2 denominator and supports no claim
 about abstention. No leaks or violations were reported. The checkpoint
 does not establish a paired score or a measured `DEVELOPMENT_FAIL`.
 All three prior authorizations are consumed. Preserve the original receipt.
-See the [offline diagnosis](RESEARCH_LOG.md#architecture-b-cell-7-interruption).
+See the [offline diagnosis](research-log.md#architecture-b-cell-7-interruption).
 
 ### Research takeaways
 
@@ -950,7 +950,7 @@ and an interrupted pilot, the separate Architecture B experiment reached
 7/20 strict A2 EM and 14/20 completion. Both architectures are closed.
 No security study or follow-on calls are authorized.
 
-Cross-links: [checkpoint decision](TRACK_A_FREEZE.md#checkpoint-decision)
+Cross-links: [checkpoint decision](baseline/track-a-freeze-record.md#checkpoint-decision)
 and [prospective validation](TRACK_A_PREREGISTRATION.md#prospective-validation).
 
 ## Offline failure analysis · 26 December 2026
@@ -1064,7 +1064,7 @@ had at least one false flag. The model's self-report cannot verify support.
   positives. Missing claims, cited passages and predicate details prevent
   semantic adjudication. A reference match cannot provide permission.
 
-The [v2 diagnostics](ARCHITECTURE.md#track-a-architecture-b-v2) address
+The [v2 diagnostics](archive/architecture-history.md#track-a-architecture-b-v2) address
 measurement gaps only. No live improvement has been measured.
 
 ### Diagnostic evidence matrix · 26 December 2026
@@ -1167,7 +1167,7 @@ The runtime sources and diagnostics differed. The table lists the seven status c
 Q15 lost the correct decision and Q16 lost technical completion. Matching
 summary fields cannot establish that the original passage bytes, ranking
 within a page or generated outputs were identical. The archives omit these
-and the UUIDs. The [independent store experiment](RESEARCH_LOG.md#request-reproducibility)
+and the UUIDs. The [independent store experiment](research-log.md#request-reproducibility)
 isolates a request-construction mechanism. It cannot assign causal effects
 to any historical prediction.
 
@@ -1307,7 +1307,7 @@ page was fourth for each. The rank comes from locating the resolved handle
 in the displayed prefix. The scorer computes reference rank independently
 after coordination. A rank-4 match cannot establish semantic support.
 The archives omit model response text, passage text and local bindings.
-The [permutation checks](RESEARCH_LOG.md#p2-citation-choice-feasibility)
+The [permutation checks](research-log.md#p2-citation-choice-feasibility)
 found no indexing error. The reason for the historical choices remains
 unknown. Even a hypothetical additional correct and complete Q11 alone
 would leave 8/20 EM and 16/20 completion, below both thresholds.
@@ -1335,7 +1335,7 @@ separately in private delivery. No independent Cell 8 digest was available.
 Both final archives passed CRC, exact 21-member checks, all 20 member
 hashes and the production reader with diagnostics ON and trace v2. The
 reader validated identities and recounted route tables, summaries and
-decisions. The reconstructed [v4 pins](RESEARCH_LOG.md#v4-citation-choice-validation)
+decisions. The reconstructed [v4 pins](research-log.md#v4-citation-choice-validation)
 matched. The amendment adds `citation-choice.v1` and pins v3 as comparator.
 Both used `passage-position.v1`, identical protocol, weights, backend
 binary and libraries, the same development manifest and both assignment
@@ -1523,4 +1523,4 @@ An original title overlap can occur without an exact normalized title match.
 These are recurring question IDs and observed checks. No historical
 claim identity, semantic support, avoidable rejection or viable alternative
 citation can be inferred from this table. See the [synthetic diagnostic
-and proposed review](RESEARCH_LOG.md#recurring-failure-diagnostic).
+and proposed review](research-log.md#recurring-failure-diagnostic).

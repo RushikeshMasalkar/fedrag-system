@@ -7,7 +7,7 @@ No API key or attached data is required for the default route.
 
 Pinned runtime `0223ca0914e22b6edd718fbbb7fb31d8a4c19bed`. Default
 plan `ccd70d420fc0cd4ef6afa544283bffe14f91493232a82d52bb1be79d23d2a529`.
-Read the [protocol](PHASE3L_PROTOCOL.md) before approving a run. The plan
+Read the [protocol](protocols/phase-3l-protocol.md) before approving a run. The plan
 signature covers arm choices and retrieval configurations. The private
 checkpoint also binds the runtime, files, backend and retrieval receipts.
 

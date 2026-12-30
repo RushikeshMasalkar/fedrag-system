@@ -1,6 +1,6 @@
 # Phase 3J · Prospective instance-level evaluation
 
-**Planned, no live results.** Test whether the [frozen I6](BASELINE_FREEZE.md)
+**Planned, no live results.** Test whether the [frozen I6](baseline/i6-freeze-record.md)
 preserves supported answers and follows strict abstention rules on new
 instances. We expect H4 to remove unsupported votes relative to J1 while
 preserving more supported votes than the relation screen. No numerical

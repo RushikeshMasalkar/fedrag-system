@@ -1,10 +1,22 @@
 data/
 local_data/
 results/
-# Keep the published pilot report visible while ignoring other results.
-!/docs/results/
-/docs/results/*
-!/docs/results/KAGGLE_FIVE_CLIENT_PILOT.md
+# Public research reports only. Keep generated results private.
+!/docs/research/results/
+/docs/research/results/*
+!/docs/research/results/findings.md
+!/docs/research/results/full-development-results.md
+!/docs/research/results/kaggle-five-client-pilot.md
+!/docs/research/results/phase-3h-results.md
+!/docs/research/results/phase-3i-results.md
+!/docs/research/results/phase-3j-results.md
+!/docs/research/results/phase-3k-results.md
+!/docs/research/results/phase-3l-results.md
+!/docs/research/results/phase-3m-results.md
+!/docs/research/results/phase-3n-results.md
+!/docs/research/results/phase-3o-results.md
+!/docs/research/results/phase-3p-results.md
+!/docs/research/results/track-a-v5-closeout.md
 logs/
 indexes/
 checkpoints/

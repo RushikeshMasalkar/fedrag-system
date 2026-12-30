@@ -12,7 +12,7 @@ exclude absent, spliced, altered and ambiguous copies, including some H4
 would accept. A different generated position and value might jointly
 address citation and generation errors. Scripted comparisons cannot test
 that behavioral hypothesis. An extra rejection can **cost** completion.
-The [citation-order result](TRACK_A_CITATION_CLOSEOUT.md) stays inconclusive.
+The [citation-order result](diagnostics/track-a-citation-closeout.md) stays inconclusive.
 Retire A–D for blind testing. No semantic pattern fitting.
 
 Freeze [V4](TRACK_A_RESULTS.md#v4-p2-pilot-closeout), source

@@ -1,6 +1,6 @@
 # Reproducing the engineering checks
 
-[Setup](setup.md) · [Measured results](research/TRACK_A_V5_CLOSEOUT.md) · [Final decision](research/FEDRAG_BASELINE_FINAL.md)
+[Setup](setup.md) · [Measured results](research/results/track-a-v5-closeout.md) · [Final decision](research/FEDRAG_BASELINE_FINAL.md)
 
 A full Git clone can reconstruct both planners, verify notebook bytes
 and replay invented test cases. It cannot reproduce measured accuracy
@@ -73,7 +73,7 @@ bash run run --offline --frozen --no-sync python tests/grammar_path/verify_groun
 
 ### Recounting private receipts
 
-The [verification record](research/TRACK_A_V5_CLOSEOUT.md#receipt-verification)
+The [verification record](research/results/track-a-v5-closeout.md#receipt-verification)
 lists both external ZIP digests. The archives are private. Reproduction
 of the measured totals requires those original inputs. Reconstruct each
 notebook patch in a separate temporary checkout as above. From the
@@ -101,7 +101,7 @@ Never recompute a pin to make a different release pass.
 
 ## Native gate
 
-The [prior check](research/TRACK_A_SERVER_GRAMMAR.md) covered V4 and citation
+The [prior check](research/diagnostics/track-a-server-grammar.md) covered V4 and citation
 ordering. The final gate used the official b13435 Git checkout with clean HEAD and all
 31 checked source inputs matching. The existing 5,027,783,968-byte GGUF
 matched its full digest. Only the CPU metadata and vocabulary path was
@@ -129,7 +129,7 @@ literal. Local occurrence checking remains necessary.
 ## V5 release
 
 The [preregistration](research/TRACK_A_PREREGISTRATION.md), [frozen amendment](research/TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
-and notebook retain their historical pending labels. The [external authorization](research/TRACK_A_V5_AUTHORIZATION.md)
+and notebook retain their historical pending labels. The [external authorization](research/baseline/track-a-v5-authorization.md)
 was used once and is now consumed. The [pinned notebook](https://github.com/RushikeshMasalkar/fedrag-system/blob/7f4b64924d8bf556f6772ba7636c27bd6b22efd9/notebooks/FedRAG_Track_A_Arch_B_v5_Kaggle.ipynb)
 is preserved for offline audit. Its seven approval switches remain false.
 
@@ -164,7 +164,7 @@ final Architecture B receipts privately. V4 reconstructed with its
 original planner bytes. The only upstream dependency obtained was the
 pinned public llama.cpp source. That engineering check used no experimental assets, benchmark data,
 model inference or GPU allocation. The subsequent authorized pilot is
-reported in the [paired closeout](research/TRACK_A_V5_CLOSEOUT.md).
+reported in the [paired closeout](research/results/track-a-v5-closeout.md).
 
 ### Final closeout checks
 
@@ -191,7 +191,7 @@ require a matching held digest. The generic CLI accepted report settings
 as JSON via `--set` and selected a fresh output root. Private metadata
 and absolute paths stay outside Git.
 
-The [curated synthetic comparison](synthetic-comparison.json) records
+The [curated synthetic comparison](synthetic_comparison.json) records
 metrics and digests. Its single trivial held question cannot estimate
 model performance. The [original checklist](https://github.com/RushikeshMasalkar/fedrag-system/blob/7633a5380da49c9347361de6f223335673d43981/docs/REPRODUCIBILITY.md)
 documents the earlier framework commands separately.

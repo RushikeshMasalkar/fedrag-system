@@ -1,6 +1,6 @@
 # Phase 3G · Controlled ablations
 
-Read [BASELINE_V2.md](BASELINE_V2.md) for the history and notebook procedure and [METRICS.md](METRICS.md) for the inherited metric definitions. The study compares interventions on fixed synthetic records. Freeze configuration choices before opening held-out scores.
+Read [grounded answer study](baseline-v2.md) for the history and notebook procedure and [synthetic metric definitions](METRICS.md) for the inherited metric definitions. The study compares interventions on fixed synthetic records. Freeze configuration choices before opening held-out scores.
 
 ## Design
 

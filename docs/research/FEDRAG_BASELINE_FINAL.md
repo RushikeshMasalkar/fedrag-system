@@ -1,6 +1,6 @@
 # FedRAG engineering closeout
 
-2026-12-30 · [Verified V5 comparison](TRACK_A_V5_CLOSEOUT.md) · [Consumed authorization](TRACK_A_V5_AUTHORIZATION.md) · [Frozen criteria](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
+2026-12-30 · [Verified V5 comparison](results/track-a-v5-closeout.md) · [Consumed authorization](baseline/track-a-v5-authorization.md) · [Frozen criteria](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md)
 
 | Track A decision | Final status |
 |---|---|
@@ -85,20 +85,20 @@ A complete decision still required a packet from every site.
   ambiguous witness from other early failures. The span result cannot
   demonstrate an improvement in semantic support.
 
-See the [question and site comparison](TRACK_A_V5_CLOSEOUT.md#matched-question-and-site-outcomes)
+See the [question and site comparison](results/track-a-v5-closeout.md#matched-question-and-site-outcomes)
 for both layouts, all stage denominators, paired uncertainty, privacy,
 bytes, timings and call accounting.
 
 ### Other interventions and limits
 
-- [Question-only reordering](TRACK_A_EVIDENCE_SELECTION.md) was rejected
+- [Question-only reordering](diagnostics/track-a-evidence-selection.md) was rejected
   after 54/300 invented pairs lost semantic availability. The
   `OPTION_B_REJECTED` decision stands.
-- [Citation first](TRACK_A_CITATION_CLOSEOUT.md) was inconclusive.
+- [Citation first](diagnostics/track-a-citation-closeout.md) was inconclusive.
   Synthetic support rose from 18 to 21 of 40 while missing stayed 1 to 1.
   All three citation-first authorizations are consumed. The two infrastructure
   stops remain separate from the completed comparison.
-- The [relation](TRACK_A_VERIFIER_RESULTS.md) and [clause](TRACK_A_CLAUSE_RESULTS.md)
+- The [relation](diagnostics/track-a-verifier-results.md) and [clause](diagnostics/track-a-clause-results.md)
   prototypes stayed test-only. On C/D, clause rules reduced false accepts
   from 117 to 5 of 200 but increased false rejects from 18 to 29 of 80.
   Five conflicts escaped. A–D are development evidence only.
@@ -112,7 +112,7 @@ blocker in the frozen amendment is historical.
 ## V5 release
 
 The [release identities](../reproducibility.md#v5-release) bind the final
-notebook to the reviewed runtime. The [external authorization](TRACK_A_V5_AUTHORIZATION.md)
+notebook to the reviewed runtime. The [external authorization](baseline/track-a-v5-authorization.md)
 superseded the pending label once and was consumed.
 
 ## Engineering audit
@@ -175,7 +175,7 @@ both reconstructions, previous test counts and private receipt requirements.
 
 The verified system implements all five client paths, local ownership
 checks, bounded generation, private release, strict voting and separate
-post-decision scoring. The [GPU safeguards](TRACK_A_CITATION_BEHAVIOR.md#gpu-discovery-v3)
+post-decision scoring. The [GPU safeguards](diagnostics/track-a-citation-behavior.md#gpu-discovery-v3)
 recheck device identity and resources in a restricted worker. The run
 reached 37-layer offload and completed six checks and 200 study calls
 without uncertain reservations. Atomic checkpoints and independently

@@ -41,6 +41,6 @@ Keep [uv.lock](../uv.lock) unchanged.
 The [offline checks](reproducibility.md) need no GPU, credentials, model
 files, benchmark data or notebook execution. Use a clean clone without
 private receipts. Historical inference used a shared CUDA service and
-pinned model assets. The [host audit](ENVIRONMENT_SETUP.md) describes
+pinned model assets. The [host audit](workstation-audit.md) describes
 an earlier workstation. Its memory observations and LM Studio setup are
 specific to that environment. No live execution is authorized.

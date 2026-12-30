@@ -1,12 +1,12 @@
 # Phase 3I · Controlled development protocol
 
-Prepared 2026-12-19. The [subsequent diagnostic](PHASE3I_RESULTS.md) completed partially.
+Prepared 2026-12-19. The [subsequent diagnostic](results/phase-3i-results.md) completed partially.
 The notebook pins the execution commit. Register each new run using
 the archive manifest and SHA-256. Keep the raw ZIP out of version control.
 
 ## Design and hypotheses
 
-Use the Phase 3H [fixed models and runtime](PHASE3H_RESULTS.md) with the
+Use the Phase 3H [fixed models and runtime](results/phase-3h-results.md) with the
 existing lock and checksums. Keep all five logical clients, independent
 FAISS and BM25 indexes, hybrid RRF and sequential generation. Preserve
 historical E and H arms. Only the I design changes reporting and recovery.

@@ -189,7 +189,8 @@ def test_paired_reproduction_and_regressions():
     assert len({p.truth.subject for p, _ in results}) == len(results) == 300
     assert len(list(ledger(results))) == 1200
     assert (
-        "\n".join(report(results)) == (DOCS / "TRACK_A_SELECTION_TABLES.md").read_text()
+        "\n".join(report(results))
+        == (DOCS / "diagnostics/track-a-selection-tables.md").read_text()
     )
     totals: Counter[str] = Counter()
     losses = set()

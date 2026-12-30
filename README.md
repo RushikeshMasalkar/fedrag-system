@@ -116,7 +116,7 @@ Both runs used the stack above, reciprocal rank fusion, historical H4 and strict
 
 Acceptance required at least **9/20 exact matches and 19/20 complete questions**, plus all integrity, privacy and operational checks. Neither candidate met the criteria. **V4 remains the strongest measured historical comparator.** V5 lost four correct answers to incomplete delivery and one to incorrect agreement. It gained no correct answers.
 
-[Paired analysis](docs/research/TRACK_A_V5_CLOSEOUT.md) · [Historical comparisons](docs/research/FEDRAG_BASELINE_FINAL.md#historical-development-evidence)
+[Paired analysis](docs/research/results/track-a-v5-closeout.md) · [Historical comparisons](docs/research/FEDRAG_BASELINE_FINAL.md#historical-development-evidence)
 
 ## Repository Structure
 

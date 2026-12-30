@@ -12,10 +12,10 @@ The [verified result](TRACK_A_RESULTS.md#v4-p2-pilot-closeout) failed both
 primary criteria. All seven Architecture B authorizations are consumed.
 The baseline remains unfrozen. No further benchmark execution is authorized.
 
-The [v1 synthetic authorization](TRACK_A_CITATION_BEHAVIOR.md#single-use-authorization)
-and [V2 authorization](TRACK_A_CITATION_BEHAVIOR.md#infrastructure-v2-authorization)
-were consumed at setup with zero generations. The [V3 comparison](TRACK_A_CITATION_CLOSEOUT.md)
-completed the [frozen 40-pair design](TRACK_A_CITATION_FIRST.md) with
+The [v1 synthetic authorization](diagnostics/track-a-citation-behavior.md#single-use-authorization)
+and [V2 authorization](diagnostics/track-a-citation-behavior.md#infrastructure-v2-authorization)
+were consumed at setup with zero generations. The [V3 comparison](diagnostics/track-a-citation-closeout.md)
+completed the [frozen 40-pair design](diagnostics/track-a-citation-first.md) with
 88 checked calls. Its authorization is consumed and its outcome is
 inconclusive. No new allocation, retry, resume or benchmark access.
 
@@ -27,7 +27,7 @@ after study calls began. Those three authorizations are consumed. The
 [fresh repaired pilot](#fresh-repaired-architecture-b-pilot) consumed the
 fourth authorization. Its [measured failure](TRACK_A_RESULTS.md#final-architecture-b-closeout)
 closes Architectures A and B under the existing stopping rule.
-See the [registration and budget record](TRACK_A_FREEZE.md#checkpoint-decision) and [decision
+See the [registration and budget record](baseline/track-a-freeze-record.md#checkpoint-decision) and [decision
 report](TRACK_A_RESULTS.md#research-checkpoint).
 
 Approved 23 December 2026 before dataset experiments. Version
@@ -208,7 +208,7 @@ per seed. The 3,000-call ceiling does not authorize execution.
 
 ### Prospective amendment for review only
 
-The [decision record](TRACK_A_FREEZE.md#final-development-disposition)
+The [decision record](baseline/track-a-freeze-record.md#final-development-disposition)
 recommends corrected generation with historical H4 for review. Keep the
 same five logical sites, frozen models, retrieval, protected boundaries,
 direct schema, aggregation policies and corrected surface scoring. Keep
@@ -267,7 +267,7 @@ No new text, hints, relation dictionaries or label-dependent filtering.
 The prompt can change which whole passages fit. Preserve the existing
 title exception and every other disclosure condition. Use historical
 H4 alone after guard approval. The corrected extractive verifier stays
-available for historical reproduction. See [rationale](TRACK_A_FREEZE.md#candidate-b-implementation-decision).
+available for historical reproduction. See [rationale](baseline/track-a-freeze-record.md#candidate-b-implementation-decision).
 
 **Primary response semantics.** An authorized supported claim votes.
 An explicitly generated, validated empty response completes its route
@@ -483,7 +483,7 @@ failure, and at the first time or call cap. Preserve any verified partial
 checkpoint; do not repeat uncertain calls, retry acquisition or restart
 the attempt. Retain the existing ownership, redaction, disclosure, H4,
 evidence and output-sanitization controls without exception.
-See the [attempt records](NEXT_SESSION.md).
+See the [attempt records](archive/attempt-history.md).
 The frozen machine specification and false approval defaults remain unchanged.
 
 ### Corrected Architecture B pilot
@@ -501,7 +501,7 @@ existing 20 questions, 200 pages, five clients, A1 and A2, and seed 42.
 Across both layouts combined, allow at most **200 study calls, 6 preflight
 calls and 3,600 seconds** from GPU allocation, including setup, acquisition,
 preflight and study. Keep the pinned runtime, data, models and architecture.
-Both [earlier infrastructure blocks](NEXT_SESSION.md) remain closed.
+Both [earlier infrastructure blocks](archive/attempt-history.md) remain closed.
 
 Preserve all acceptance criteria and privacy gates. Require complete
 accounting for both layouts, verified integrity, A2 strict EM of at least
@@ -543,7 +543,7 @@ preflight, integrity, privacy or accounting failure, at any cap or at the
 first paired result. Preserve verified checkpoints. A pass permits manual
 review only. No retry, tuning, held-out access, evaluation or lock is authorized.
 
-The [three earlier attempts](NEXT_SESSION.md) remain closed. The first
+The [three earlier attempts](archive/attempt-history.md) remain closed. The first
 Cell 5 block had no preserved diagnostic. The second failed development
 approval before acquisition. The third stopped in Cell 7 with 6 checks,
 10 recorded study calls, up to 5 uncertain and 185 unused. The reservation
@@ -573,7 +573,7 @@ consumed. Keep labels outside prediction and withhold invalid packets.
 **Prospective candidate** `track-a.arch-b.v2` adds optional bounded
 diagnostics and corrects descriptive accounting. The local v4 generation
 contract, model and dataset pins, H4, guards, coordinator and acceptance
-thresholds remain fixed. The [engineering record](RESEARCH_LOG.md#architecture-b-v2-offline-checkpoint)
+thresholds remain fixed. The [engineering record](research-log.md#architecture-b-v2-offline-checkpoint)
 identifies the build. Its diagnostic flag defaults false and enters the
 execution identity. Never relabel or merge v1 receipts into v2.
 
@@ -584,7 +584,7 @@ This historical amendment is closed.
 
 The user explicitly approved one fresh development session at runtime commit
 `a9e25c9d7d852c62c981843a9702776426eea893` using
-[`track-a.arch-b.v2.1`](RESEARCH_LOG.md#architecture-b-v21-readiness-checkpoint)
+[`track-a.arch-b.v2.1`](research-log.md#architecture-b-v21-readiness-checkpoint)
 with schema `track-a.arch-b.trace.v2` and specification
 `b4b8523dd5b2293530a2627cb1d5c6ba58906fd5642fda119f4ff7872121abdc`.
 Retain the pinned Qwen3-8B Q4_K_M, BGE-small, Natural Questions revision,
@@ -633,7 +633,7 @@ change or experiment needs separate review and prospective approval.
 **27 December 2026 · Historical authorization consumed by the verified pilot.**
 The authorization covered only `track-a.arch-b.v3` at runtime commit
 `986fec5ab45d9b86365c25df5355cafac7ae75f9` with `passage-position.v1`.
-Use the [recorded source, specification and patch](RESEARCH_LOG.md#request-reproducibility)
+Use the [recorded source, specification and patch](research-log.md#request-reproducibility)
 and the v3 notebook pinned at that commit. Preserve v2.1 at
 `a9e25c9d7d852c62c981843a9702776426eea893` as the historical comparator.
 
@@ -718,7 +718,7 @@ Compare `track-a.arch-b.v4` (`citation-choice.v1`) only with the measured
 at `986fec5ab45d9b86365c25df5355cafac7ae75f9`. The v4 amendment pins
 the comparator specification to
 `90f065820ce0943d8be5ae3a8d4eeb7334d41eacb2397808c500209f910b5a5c`.
-See the [candidate fingerprints](RESEARCH_LOG.md#v4-citation-choice-validation)
+See the [candidate fingerprints](research-log.md#v4-citation-choice-validation)
 and [inert notebook](../../notebooks/FedRAG_Track_A_Arch_B_v4_Kaggle.ipynb).
 
 **Hypothesis.** Asking for a label recheck on the selected supporting
@@ -730,7 +730,7 @@ system sentence.
 | v3 P0 | Cite only the passage that contains the complete answer. |
 | v4 P2 | Cite the supporting passage and recheck its label. |
 
-The [earlier test prototype](RESEARCH_LOG.md#p2-citation-choice-feasibility)
+The [earlier test prototype](research-log.md#p2-citation-choice-feasibility)
 used “Choose one passage, copy its full literal answer, and recheck the
 citation label against that same passage before emitting the claim.”
 Its “full” wording risked changing answer length and the longer request

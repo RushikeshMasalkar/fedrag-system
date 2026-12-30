@@ -230,7 +230,7 @@ def table(results, stage):
 def report(results):
     yield "# Synthetic paired evidence tables"
     yield ""
-    yield "See the [study](TRACK_A_EVIDENCE_SELECTION.md) for definitions and the decision."
+    yield "See the [study](track-a-evidence-selection.md) for definitions and the decision."
     yield "Each pair column lists both succeed / control only / treatment only / neither."
     yield "Useful entries and exits count original local rows. Fit loss counts useful"
     yield "rows trimmed in each arm. Promotions separate new inclusion from earlier"

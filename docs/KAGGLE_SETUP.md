@@ -2,7 +2,7 @@
 
 ## Grounded baseline and ablations
 
-For Phase 3G use the [separate V2 notebook](../notebooks/FedRAG_Baseline_V2_Kaggle.ipynb). Follow [the V2 launch and recovery instructions](BASELINE_V2.md). It uses the same model pins and hardware checks and produces a combined comparison archive. The Phase 3F analysis script expects the older single-configuration archive format.
+For Phase 3G use the [separate V2 notebook](../notebooks/FedRAG_Baseline_V2_Kaggle.ipynb). Follow [the V2 launch and recovery instructions](baseline-v2.md). It uses the same model pins and hardware checks and produces a combined comparison archive. The Phase 3F analysis script expects the older single-configuration archive format.
 
 ## Multi-scenario notebook
 
@@ -12,7 +12,7 @@ For Phase 3F use the [23-section notebook](../notebooks/FedRAG_MultiScenario_Kag
 
 The steps below refer to the original single-query notebook.
 
-This is one synthetic parcel query across five logical clients on a **single cloud machine**. Only synthetic inputs and the approved public weights belong here. A shared kernel, filesystem and generator provide no physical institutional isolation, secure aggregation or formal privacy. One real five-client synthetic pilot passed on a Tesla T4; see the [pilot report](results/KAGGLE_FIVE_CLIENT_PILOT.md). The investigator subsequently reported a successful V1 multi-scenario run. Offline tests also cover model and GPU boundaries.
+This is one synthetic parcel query across five logical clients on a **single cloud machine**. Only synthetic inputs and the approved public weights belong here. A shared kernel, filesystem and generator provide no physical institutional isolation, secure aggregation or formal privacy. One real five-client synthetic pilot passed on a Tesla T4; see the [pilot report](research/results/kaggle-five-client-pilot.md). The investigator subsequently reported a successful V1 multi-scenario run. Offline tests also cover model and GPU boundaries.
 
 ## First run
 

@@ -113,7 +113,7 @@ to the current session. Timing sums do not equal wall time.
 
 ## Worked diagnostic denominators
 
-[Phase 3I](PHASE3I_RESULTS.md) completed 32/40 technical observations.
+[Phase 3I](results/phase-3i-results.md) completed 32/40 technical observations.
 I6 had 19/25 supported local decisions, 4/5 global answer coverage,
 4/4 answerable exact matches and 5/5 policy-compliant decisions including
 one correct abstention. I2 had 2/3 strict compliance among completed cases
@@ -155,7 +155,7 @@ compliance bounds count every missing outcome first as a miss then a hit.
 
 ### clean-pilot.v1
 
-[The pilot protocol](CLEAN_PILOT.md) defines local top-k chunk unions,
+[The pilot protocol](protocols/clean-pilot-protocol.md) defines local top-k chunk unions,
 micro document and sentence recall, citation relevance and matched
 question statistics. Denominators include missing gold documents and
 exclude failed decisions from conditional outcomes. Pilot results must
@@ -240,7 +240,7 @@ only and has no quorum, agreement or conflict fields.
 
 ## Phase 3N · Complementary facts
 
-The [protocol](PHASE3N_PROTOCOL.md) retains 3M answer scoring and evidence
+The [protocol](protocols/phase-3n-protocol.md) retains 3M answer scoring and evidence
 counts. N0_H4 reuses N0 prompts. N1 uses the same ranked top five and,
 where feasible, the same shown prefix. Use `retrieved_facts` for depth
 five. `fact_hits` in local rows is the historical top-ten retrieval
