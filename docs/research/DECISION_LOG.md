@@ -1,8 +1,11 @@
 # Research decisions
 
+Read decisions in their original time frame. The [engineering closeout](FEDRAG_BASELINE_FINAL.md)
+records the final classification. The [research log](RESEARCH_LOG.md) preserves the chronological observations.
+
 ## Track A · 23 December 2026
 
-Pause multi-hop work after the [reported Clean Final shortfall](TRACK_A_RESULTS.md). Test the [registered bounded single-hop protocol](TRACK_A_PREREGISTRATION.md) with disjoint pages as a reference and two copies as the primary configuration. Keep H4 and strict quorum, report support by source, count missing responses against unconditional delivery and require a manual candidate lock. [Freeze pending](TRACK_A_FREEZE.md).
+Pause multi-hop work after the [reported Clean Final shortfall](TRACK_A_RESULTS.md). Test the [registered bounded single-hop protocol](TRACK_A_PREREGISTRATION.md) with disjoint pages as a reference and two copies as the primary configuration. Keep H4 and strict quorum, report support by source, count missing responses against unconditional delivery and require a manual candidate lock. [Subsequent freeze decision](TRACK_A_FREEZE.md).
 
 | Stage and motivation | Hypothesis and comparison | Observation and interpretation | Alternatives, limits and decision |
 |---|---|---|---|

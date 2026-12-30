@@ -7,18 +7,11 @@ Architecture optimization is permanently closed for this cycle.
 [Full paired analysis](TRACK_A_V5_CLOSEOUT.md) · [Final baseline](FEDRAG_BASELINE_FINAL.md) ·
 [Freeze record](TRACK_A_FREEZE.md) · [Authorization](TRACK_A_V5_AUTHORIZATION.md)
 
-| Strict A2 | EM | Complete | Coverage | Selective EM | F1 | Owner Recall@5 |
-|---|---:|---:|---:|---:|---:|---:|
-| V4 comparator | 8/20 | 16/20 | 11/20 | 8/11 | 0.4667 | 40/40 |
-| V5 final | 3/20 | 13/20 | 8/20 | 3/8 | 0.2167 | 40/40 |
-
-The exact production readers verified both private archives. V5 recorded
-six preflight and 200 study calls with zero uncertainty. Q9, Q10, Q15
-and Q17 lost completion after seven schema-stage rejections. Q4 changed
-from correct to incorrect agreement. Q11 regained completion without EM.
-Q2, Q14 and Q19 stayed correct. A1 completion fell from 17/20 to 14/20
-with no answers in either run. The diagnostic target was met, but both
-primary gates failed. V4 remains the historical comparator only.
+The [paired closeout](TRACK_A_V5_CLOSEOUT.md#strict-a2-first) contains
+both layouts, study accounting, uncertainty and changes by question.
+The [development comparison](FEDRAG_BASELINE_FINAL.md#historical-development-evidence)
+keeps the earlier candidates separate. The dated entries below describe
+the evidence available at each decision.
 
 ## Earlier development decisions
 

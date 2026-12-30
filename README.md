@@ -59,6 +59,8 @@ Q4_K_M with direct-answer.v3, unchanged H4 and strict two-client support.
 The shared generator limits isolation. Lexical verification cannot guarantee
 entailment. No independent benchmark conclusion follows.
 
+## System Architecture
+
 ```mermaid
 flowchart TD
     U[User query] --> C[Coordinator]
@@ -181,7 +183,7 @@ fedrag run -c configs/feb.yaml
 fedrag run -c configs/nq.yaml
 ```
 
-These benchmark commands require [local data preparation](docs/DATASETS.md). See [models](docs/MODELS.md), [experiment options](docs/EXPERIMENTS.md), [Flower deployment](docs/FEDERATED_TRAINING.md), [compute](docs/COMPUTE_REQUIREMENTS.md) and [reproduction](docs/REPRODUCIBILITY.md).
+These benchmark commands require [local data preparation](docs/DATASETS.md). See [models](docs/MODELS.md), [experiment options](docs/EXPERIMENTS.md), [Flower deployment](docs/FEDERATED_TRAINING.md), [compute](docs/COMPUTE_REQUIREMENTS.md) and [reproduction](docs/reproducibility.md).
 
 ## APIs
 

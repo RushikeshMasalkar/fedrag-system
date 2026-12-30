@@ -20,8 +20,7 @@ Replay majority and supermajority separately. See [ordering](ARCHITECTURE.md).
 
 This documentation decision changes no defaults. Shared infrastructure
 limits isolation and H4 cannot prove semantic entailment. This is frozen
-federated inference without federated training. Full development completed for I6. Independent
-held-out and real benchmark validation remain outstanding. Production
+federated inference without federated training. Full development completed for I6. The [3J synthetic held-out study](PHASE3J_RESULTS.md) later completed J2. This freeze applies only to synthetic I6. The [Track A decision](TRACK_A_FREEZE.md) is separate. Production
 readiness has not been established.
 
 ## Phase 3L · Separate real-data reference

@@ -1,6 +1,6 @@
-# FedRAG development environment
+# Historical workstation audit
 
-This setup history records earlier checks. See [current validation status](VALIDATION_STATUS.md) for the latest results.
+For a fresh installation, use the [setup guide](setup.md). The [validation checkpoint](VALIDATION_STATUS.md) covers the earlier synthetic framework.
 
 Audited on 2026-12-15. The existing application, pyproject.toml and uv.lock were preserved. No model weights or datasets were downloaded.
 

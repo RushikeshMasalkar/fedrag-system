@@ -1,75 +1,73 @@
-# Research index and evidence map
+# Research history and evidence
 
-**Current study** · [Track A protocol](TRACK_A_PREREGISTRATION.md) · [Historical evidence and pending measurements](TRACK_A_RESULTS.md) · [Reproduction and freeze](TRACK_A_FREEZE.md). The Clean Final negative result is investigator-reported pending the original receipt.
+[Documentation](../README.md) · [Study comparison](RESEARCH_PROGRESS.md) · [Research log](RESEARCH_LOG.md) · [Decision log](DECISION_LOG.md) · [Findings](FINDINGS.md) · [Experiment registry](EXPERIMENT_REGISTRY.md)
 
-Start with [progress](RESEARCH_PROGRESS.md), [chronology](RESEARCH_LOG.md),
-[decisions](DECISION_LOG.md) and the [experiment registry](EXPERIMENT_REGISTRY.md).
+## Final development decision
 
-| Potential paper section | Evidence and status |
+The [engineering closeout](FEDRAG_BASELINE_FINAL.md) records the completed
+implementation and failed development acceptance. Architecture B V4 is
+the historical comparator. V5 was the final candidate. Optimization is
+closed, the scientific freeze was not approved and formal evaluation is
+outstanding. No experimental authority remains.
+
+| Question | Evidence |
 |---|---|
-| Problem and architecture | [Logical silos](ARCHITECTURE.md) implemented and offline tested |
-| Experimental setup | [Model revisions and I6](BASELINE_CONFIGURATION.md), [arm definitions](PHASE3I_PROTOCOL.md), [metrics](METRIC_DEFINITIONS.md) |
-| Baseline and retrieval | [F01–F08](FINDINGS.md), live 3F and partial 3G |
-| Generation, verification and disclosure | [3H](PHASE3H_RESULTS.md) and [3I](PHASE3I_RESULTS.md), partial live diagnostics, F09–F18 |
-| Aggregation and efficiency | [3I counts, policy replays and resources](PHASE3I_RESULTS.md), F19 |
-| Reproducibility | [Limitations](LIMITATIONS.md), F20 earlier attempt unverified |
-| Roadmap | [Full development](FULL_DEVELOPMENT_RESULTS.md) partially observed, [frozen baseline](BASELINE_FREEZE.md) and [3J results](PHASE3J_RESULTS.md) partial overall, J2 complete |
+| What was fixed before measurement? | [Track A preregistration](TRACK_A_PREREGISTRATION.md) · [Final amendment](TRACK_A_FINAL_DEVELOPMENT_PROTOCOL.md) |
+| What was actually run? | [Attempt archive](NEXT_SESSION.md) · [Development ledger](TRACK_A_RESULTS.md) · [V5 authorization consumed](TRACK_A_V5_AUTHORIZATION.md) |
+| How did the final candidate compare? | [Paired results](TRACK_A_V5_CLOSEOUT.md) · [Freeze record](TRACK_A_FREEZE.md) |
+| What can be reproduced? | [Release identities](../reproducibility.md) · [Study limitations](LIMITATIONS.md) |
 
-## Registering a run
+The pending and blocked states inside the amendment, earlier protocols
+and notebook plans are historical. The [native check](../reproducibility.md#native-gate)
+later passed. The separate V5 authorization was used once. Original
+attempts and partial receipts remain separate from completed measurements.
 
-Keep the ZIP outside Git. Compare its SHA-256 with the notebook output.
-From the root run the following preview. Check member hashes, identity,
-original versus replay counts and denominators. Repeat without the last
-flag once reviewed. The utility detects existing run IDs.
+## Diagnostic studies
 
-```bash
-python3 scripts/register_experiment.py --archive FILE.zip --research-dir docs/research --dry-run
-```
+These investigations have distinct populations and decision rules.
+They do not add Natural Questions observations to the final comparison.
 
-Use this entry template in the research log and link supporting findings.
+| Investigation | Design and evidence | Outcome |
+|---|---|---|
+| Post-decision diagnostics | [Privacy review](TRACK_A_DIAGNOSTIC_REVIEW.md) | Limits on what sanitized records reveal |
+| Evidence ordering | [Protocol](TRACK_A_EVIDENCE_SELECTION_PROTOCOL.md) · [Results](TRACK_A_EVIDENCE_SELECTION.md) · [Before and after fitting](TRACK_A_SELECTION_TABLES.md) | `OPTION_B_REJECTED` |
+| Citation order | [Design](TRACK_A_CITATION_FIRST.md) · [Server grammar](TRACK_A_SERVER_GRAMMAR.md) · [Behavior and infrastructure](TRACK_A_CITATION_BEHAVIOR.md) · [Paired closeout](TRACK_A_CITATION_CLOSEOUT.md) | Two setup stops, then an inconclusive comparison |
+| Relation verification | [Protocol](TRACK_A_VERIFIER_PROTOCOL.md) · [Results](TRACK_A_VERIFIER_RESULTS.md) | Held after false rejections |
+| Clause verification | [Protocol](TRACK_A_CLAUSE_PROTOCOL.md) · [Results](TRACK_A_CLAUSE_RESULTS.md) | Held on both external panels |
+| Literal grounding | [Protocol](TRACK_A_GENERATION_GROUNDING_PROTOCOL.md) · [Offline prototype](TRACK_A_GENERATION_GROUNDING.md) | Engineering feasibility preceded the measured V5 failure |
 
-- Date, run ID, execution and notebook commits, archive hash and verification status
-- Question, prior observation, hypothesis, proposed change and fixed controls
-- Dataset version, hash, sample, arms, model revisions, hardware and resource budget
-- Planned, complete, failed and pending counts, original calls and inherited records
-- Eligible numerators, denominators, timings, evidence files and negative results
-- Interpretation, alternatives, uncertainty, limitations and next decision
+## Earlier studies
 
-## Clean pilot v1
+Read each result against its own protocol. The [architecture variants](ARCHITECTURE.md),
+[implementation audit](IMPLEMENTATION_AUDIT.md) and [metric definitions](METRIC_DEFINITIONS.md)
+describe the systems in use at the time. The [I6 configuration](BASELINE_CONFIGURATION.md)
+and [I6 freeze](BASELINE_FREEZE.md) apply to synthetic evaluation only.
 
-See [current status](../../PROJECT_STATUS.md), [audit](IMPLEMENTATION_AUDIT.md),
-[pilot protocol and resource review](CLEAN_PILOT.md) and
-[isolated synthetic fixture](extensions/SYNTHETIC_RESTORE.md).
+| Study | Design or archived runbook | Evidence |
+|---|---|---|
+| 3F–3G | [Multi-scenario](../MULTI_SCENARIO_EVALUATION.md) · [Ablations](../ABLATION_PROTOCOL.md) | [Findings](FINDINGS.md) |
+| 3H | [Diagnostic arms](ARCHITECTURE.md#phase-3h) | [Results](PHASE3H_RESULTS.md) |
+| 3I | [Protocol](PHASE3I_PROTOCOL.md) · [Full development](FULL_DEVELOPMENT_PROTOCOL.md) | [Diagnostic](PHASE3I_RESULTS.md) · [Development](FULL_DEVELOPMENT_RESULTS.md) |
+| 3J | [Synthetic held-out protocol](PHASE3J_HELDOUT_PROTOCOL.md) | [J2 complete, overall partial](PHASE3J_RESULTS.md) |
+| Clean pilot | [Protocol](CLEAN_PILOT.md) · [Test fixture](extensions/SYNTHETIC_RESTORE.md) | [Engineering audit](IMPLEMENTATION_AUDIT.md) |
+| 3K | [Retrieval](PHASE3K_PROTOCOL.md) · [Runbook](PHASE3K_KAGGLE.md) | [Retrieval tie](PHASE3K_RESULTS.md) |
+| 3L | [End-to-end](PHASE3L_PROTOCOL.md) · [Runbook](PHASE3L_KAGGLE.md) | [Partial results and scoring repair](PHASE3L_RESULTS.md) |
+| 3M | [Evidence flow](PHASE3M_PROTOCOL.md) · [Runbook](PHASE3M_KAGGLE.md) | [Partial diagnostic](PHASE3M_RESULTS.md) |
+| 3N | [Composition](PHASE3N_PROTOCOL.md) · [Runbook](PHASE3N_KAGGLE.md) | [Four separate receipts](PHASE3N_RESULTS.md) |
+| 3O | [Verification](PHASE3O_PROTOCOL.md) · [Runbook](PHASE3O_KAGGLE.md) | [Shared extraction failure](PHASE3O_RESULTS.md) |
+| 3P | [Row selection and runbook](PHASE3P_PROTOCOL.md) | [Partial result](PHASE3P_RESULTS.md) |
+| Clean Final | [Protocol and import](CLEAN_FINAL.md) | [Investigator-reported shortfall](TRACK_A_RESULTS.md#why-restrict-the-task-to-short-factual-answers), original receipt unavailable at review |
 
-[Continuation notes](NEXT_SESSION.md) include the pinned CPU notebook
-and the unresolved benchmark requirements.
+## Registry conventions
 
-[Phase 3K](PHASE3K_PROTOCOL.md) registers the separate real-data retrieval
-comparison. See [Kaggle instructions](PHASE3K_KAGGLE.md). [Verified results](PHASE3K_RESULTS.md) show a retrieval tie.
+The [historical registrar](../../scripts/register_experiment.py) supports
+specific archive formats. Its `--dry-run` mode previews a row and detects
+duplicate run IDs. Check external and member hashes, identity, original
+versus replay calls and denominators before recording a compatible result.
+Keep the ZIP private. See the [original registration instructions](https://github.com/RushikeshMasalkar/fedrag-system/blob/7633a5380da49c9347361de6f223335673d43981/docs/research/README.md#registering-a-run).
 
-[Phase 3L protocol](PHASE3L_PROTOCOL.md) · [Private Kaggle instructions](PHASE3L_KAGGLE.md).
-Live end-to-end pilot outcomes remain pending.
-
-[Phase 3L results and scoring repair](PHASE3L_RESULTS.md) · [F30–F32](FINDINGS.md)
-
-[Phase 3M prospective diagnostic](PHASE3M_PROTOCOL.md) · [Kaggle runbook](PHASE3M_KAGGLE.md) · [Evidence-flow definitions](METRIC_DEFINITIONS.md#phase-3m--evidence-flow)
-
-[Phase 3M results](PHASE3M_RESULTS.md) · [F33–F35](FINDINGS.md)
-
-[Phase 3N prospective comparison](PHASE3N_PROTOCOL.md) · [Kaggle runbook](PHASE3N_KAGGLE.md) · [Metrics and bounds](METRIC_DEFINITIONS.md#phase-3n--complementary-facts)
-
-### Phase 3O · 22 December 2026
-
-Verified and registered [four separate 3N receipts](PHASE3N_RESULTS.md).
-[Matched verification protocol](PHASE3O_PROTOCOL.md) and
-[private runbook](PHASE3O_KAGGLE.md). [Partial 3O receipt](PHASE3O_RESULTS.md).
-
-### Phase 3P · Evidence-constrained row selection
-
-[Protocol and private runbook](PHASE3P_PROTOCOL.md). [Verified partial result](PHASE3P_RESULTS.md). One correct comparison, nine incomplete.
-
-### Clean final workflow
-
-[Supervisor summary, protocol, execution and offline import](CLEAN_FINAL.md).
-One notebook, development first and conditional disjoint confirmation.
-Live results pending. No reliability claim.
+A research entry records the date, run ID, commits and verification
+status, hypothesis and controls, dataset and model revisions, hardware
+and budget, planned and observed counts, inherited records, denominators,
+timings, evidence and negative findings. Preserve uncertainty, alternative
+explanations and the decision made at the time.

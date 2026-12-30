@@ -1,4 +1,10 @@
-# Limitations
+# Study-specific limitations
+
+See the [final engineering closeout](FEDRAG_BASELINE_FINAL.md#engineering-achievements-and-scientific-limits)
+for Track A. The observations below retain their original study boundaries.
+Earlier recovery policies and diagnostic proposals grant no authority for reuse.
+
+## Synthetic studies
 
 - Synthetic evaluation is small and uses fixed scenario categories.
 - Logical clients share physical host infrastructure and a shared generator.

@@ -1,4 +1,6 @@
-# Optional resources for a later research setup
+# Historical resource checklist
+
+These options belong to the earlier framework. The [offline setup](setup.md) requires none of them. This checklist grants no execution or acquisition authority.
 
 The offline tests and mock demo use local fixtures. The real-model synthetic checks require the corresponding weights. Review [model revisions](MODELS.md), [dataset terms and layouts](DATASETS.md) and [compute estimates](COMPUTE_REQUIREMENTS.md) before selecting any item. Obtain approval for large downloads and long runs. Run only the chosen commands in Ubuntu from the project root.
 

@@ -1,7 +1,6 @@
 # Phase 3G · Grounded direct answers
 
-For the current shared-service study see the [I6 architecture](research/ARCHITECTURE.md) and [live experiment history](research/RESEARCH_PROGRESS.md). The following material retains its original scope and chronology.
-
+Historical synthetic study. See the [study timeline](research/RESEARCH_PROGRESS.md) for later measurements and [project status](../PROJECT_STATUS.md) for the final decision.
 
 ## Why compare these changes?
 

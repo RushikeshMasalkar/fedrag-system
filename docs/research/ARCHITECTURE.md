@@ -1,29 +1,18 @@
-# Research Architecture
+# Historical architecture variants
 
-```mermaid
-flowchart TD
-    U[User query] --> C[Coordinator]
-    subgraph Local[Five logical silos on one host]
-      S[Five separate SQLite stores and indexes] --> R[Per-client CPU FAISS and BM25]
-      R --> T[Hybrid RRF top five within budget]
-      J[Local structured claim validation] --> P[EgressGuard and citation checks]
-      P -->|Approved packet| V[Local H4 decision]
-      P -->|Rejected| F[Technical failure]
-    end
-    C --> R
-    T --> G[One shared sequential Qwen3-8B CUDA service]
-    G --> J
-    V -->|Approved votes or abstentions| A[Deterministic policy replay]
-    A --> O[Answer or abstention]
-```
+The [system reference](../system-architecture.md) covers the measured
+Track A implementation. This record preserves earlier study-specific
+contracts, including the distinction between synthetic scenario IDs,
+client handles and evidence positions.
 
-- Five logical clients own independent synthetic stores and FAISS/BM25 indexes.
-- Retrieval is CPU-only; one shared CUDA endpoint performs sequential generation.
-- Evidence is sent to the trusted shared generator; aggregation receives only approved packets.
-- Generation, EgressGuard, local verification and aggregation are distinct stages.
-- Strict conflict veto, majority and supermajority are replay policies, not changes to local model weights.
-- The historical Phase 3H diagnostic profile selects S01/S02/S06/S11/S14 (one instance each). H0/H1/H3 are the three generation configurations; H2/H4/H5 derive existing/improved verifier decisions from those outputs. Each configuration replays all three aggregation policies without new generation calls (maximum 75 study calls).
-- This is federated inference, not federated model training.
+## Phase 3H
+
+Five logical clients maintained separate synthetic stores and CPU
+FAISS and BM25 indexes. The shared CUDA service processed requests
+sequentially. EgressGuard screened packets before local verification.
+Strict, majority and supermajority votes were replays over those packets.
+
+The diagnostic profile selected S01/S02/S06/S11/S14 (one instance each). H0/H1/H3 are the three generation configurations while H2/H4/H5 derive existing/improved verifier decisions from those outputs. Each configuration replays all three aggregation policies without new generation calls (maximum 75 study calls).
 
 ## Phase 3I
 
